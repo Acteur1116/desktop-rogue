@@ -1,0 +1,55 @@
+{
+  "alpha": true,
+  "coordinateOrder": [
+    "x",
+    "y"
+  ],
+  "characters": {
+    "file": "characters.png",
+    "frameSize": [
+      28,
+      28
+    ],
+    "rows": [
+      "surveyor",
+      "liang-zhi",
+      "li-qi",
+      "he-duo",
+      "stone-ear-guard"
+    ],
+    "columns": [
+      "idle",
+      "step-left",
+      "step-right",
+      "hit"
+    ],
+    "anchor": [
+      14,
+      25
+    ]
+  },
+  "boss": {
+    "file": "relay-boss.png",
+    "frameSize": [
+      56,
+      56
+    ],
+    "rows": [
+      "relay-guardian"
+    ],
+    "columns": [
+      "idle",
+      "charge",
+      "pulse",
+      "damaged"
+    ],
+    "anchor": [
+      28,
+      51
+    ],
+    "footprintTiles": [
+      2,
+      2
+    ]
+  }
+}
