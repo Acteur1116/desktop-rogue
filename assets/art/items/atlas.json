@@ -1,0 +1,72 @@
+{
+  "file": "items.png",
+  "frameSize": [
+    28,
+    28
+  ],
+  "columns": 5,
+  "rows": 2,
+  "alpha": true,
+  "entries": [
+    {
+      "id": "blue-tonic",
+      "name": "蓝药",
+      "column": 0,
+      "row": 0
+    },
+    {
+      "id": "survey-thread",
+      "name": "红线",
+      "column": 1,
+      "row": 0
+    },
+    {
+      "id": "gate-log",
+      "name": "关闸簿残页",
+      "column": 2,
+      "row": 0
+    },
+    {
+      "id": "full-roster",
+      "name": "二十七人名单",
+      "column": 3,
+      "row": 0
+    },
+    {
+      "id": "azure-crystal",
+      "name": "蓝晶",
+      "column": 4,
+      "row": 0
+    },
+    {
+      "id": "maintenance-lamp",
+      "name": "检修提灯",
+      "column": 0,
+      "row": 1
+    },
+    {
+      "id": "cutoff-lever",
+      "name": "断线扳杆",
+      "column": 1,
+      "row": 1
+    },
+    {
+      "id": "record-spool",
+      "name": "事故原录音盘",
+      "column": 2,
+      "row": 1
+    },
+    {
+      "id": "wound-wrap",
+      "name": "包扎布",
+      "column": 3,
+      "row": 1
+    },
+    {
+      "id": "voice-terminal",
+      "name": "铜听口",
+      "column": 4,
+      "row": 1
+    }
+  ]
+}
