@@ -132,6 +132,15 @@ namespace DesktopRogue
                 Check(read.Data.Muted && read.Data.Volume==4 && read.Data.Gift==0 &&
                     Game.Restore(read.Data.Run).Character==Hero.Oracle,"disk reload");
                 var bytes=File.ReadAllBytes(file);
+                Check(bytes[4]==2,"save format");
+                bytes[4]=1;
+                using(var sha=System.Security.Cryptography.SHA256.Create())
+                    sha.ComputeHash(bytes,0,bytes.Length-32).CopyTo(bytes,bytes.Length-32);
+                File.WriteAllBytes(file,bytes);
+                read=new SaveStore(folder);
+                Check(read.Notice=="" && read.Data.HasRun && read.Save(),"migrate profile");
+                bytes=File.ReadAllBytes(file);
+                Check(bytes[4]==2,"migrated version");
                 bytes[21]^=1;
                 File.WriteAllBytes(file,bytes);
                 read=new SaveStore(folder);

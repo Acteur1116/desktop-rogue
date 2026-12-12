@@ -22,7 +22,7 @@ namespace DesktopRogue
             w.Write(Hp); w.Write(MaxHp); w.Write(Shield); w.Write(Coins); w.Write(Bombs); w.Write(Kills);
             w.Write((int)Active); w.Write(Charge);
             w.Write(Time); w.Write(Haste); w.Write(Invincible); w.Write(Intro);
-            foreach (int count in Inventory) w.Write(count);
+            for(int i=0;i<14;i++) w.Write(Inventory[i]);
             foreach (Room room in Rooms)
             {
                 w.Write(room.Seed);
@@ -36,6 +36,9 @@ namespace DesktopRogue
                     w.Write(drop.Pos.X); w.Write(drop.Pos.Y);
                 }
             }
+            // v1 kept 14 counters before the room data. Extend it only after the last room.
+            for(int i=14;i<Inventory.Length;i++)
+                if(Inventory[i]>0) { w.Write(i); w.Write(Inventory[i]); }
             w.Flush();
             return stream.ToArray();
         }
@@ -66,9 +69,9 @@ namespace DesktopRogue
             game.Coins=Number(10000); game.Bombs=Number(1000); game.Kills=Number(10000);
             game.Active=(Charm)Number(Catalog.Charms.Length-1);
             game.Charge=Number(MaxCharge);
-            game.Time=Scalar(0,float.MaxValue); game.Haste=Scalar(float.MinValue,5);
-            game.Invincible=Scalar(float.MinValue,4); game.Intro=r.ReadBoolean();
-            for(int i=0;i<game.Inventory.Length;i++) game.Inventory[i]=Number(100);
+            game.Time=Scalar(0,float.MaxValue); game.Haste=Scalar(float.MinValue,200);
+            game.Invincible=Scalar(float.MinValue,200); game.Intro=r.ReadBoolean();
+            for(int i=0;i<14;i++) game.Inventory[i]=Number(100);
             foreach(Room room in game.Rooms)
             {
                 if(r.ReadInt32()!=room.Seed) throw new InvalidDataException("Map generator mismatch.");
@@ -95,6 +98,12 @@ namespace DesktopRogue
                     int price=Number(5);
                     room.Drops.Add(new Drop(kind,Position(),price,id));
                 }
+            }
+            int last=13;
+            while(stream.Position<stream.Length)
+            {
+                last=Number(game.Inventory.Length-1,last+1);
+                game.Inventory[last]=Number(100,1);
             }
             // Retain missing HP when a designer changes base health or Wick strength.
             int max=game.Stats.Hp+game.Bonus(Relic.Wick);

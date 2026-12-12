@@ -10,6 +10,21 @@ namespace DesktopRogue
             if (cached != game.Here) BuildArena(game);
             pixels = Frame;
             Array.Copy(arena, Frame, Frame.Length);
+            if(game.Book>=0)
+            {
+                Box(0,0,Width,Height,Ink,240);
+                for(int i=0;i<Game.Rows;i++)
+                {
+                    var item=Game.Entry(game.Book,i,out _);
+                    if(item==null) break;
+                    int y=53+i*22;
+                    Box(17,y-10,446,20,i%2==0?0x202b40:0x192236);
+                    Box(17,y-10,3,20,item.Tint);
+                    Sprite(Gem,76,y,item.Color,0x593850,0);
+                }
+                Box(17,267,446,1,Gold,150);
+                return;
+            }
             if (game.State == Phase.Select)
             {
                 if(journal)
@@ -55,7 +70,41 @@ namespace DesktopRogue
                 Box(x-5,y-9,2,2,accent);
             }
             foreach (var drop in game.Here.Drops) DrawDrop(drop,game.Time);
-            foreach (var enemy in game.Here.Enemies) DrawEnemy(enemy,game);
+            foreach (var enemy in game.Here.Enemies)
+            {
+                DrawEnemy(enemy,game);
+                int x=(int)enemy.Pos.X,y=(int)enemy.Pos.Y;
+                if(enemy.Poison>0) Oval(x-5,y-enemy.Radius-5,2,2,0x95ff71);
+                if(enemy.Burn>0) Oval(x+5,y-enemy.Radius-5,2,3,0xff8e35);
+                if(enemy.Frozen>0 || enemy.Chill>0)
+                    Ring(x,y,enemy.Radius+2,enemy.Frozen>0?0xdbffff:0x58a5fd);
+            }
+            foreach(var beam in game.Beams)
+            {
+                var d=beam.To-beam.From;
+                int n=(int)d.Length;
+                var unit=d.Unit;
+                for(int i=0;i<=n;i++)
+                {
+                    var v=beam.From+unit*i;
+                    Box((int)v.X-2,(int)v.Y-2,5,5,beam.Color,60);
+                    Box((int)v.X,(int)v.Y,1,1,0xfffce2);
+                }
+            }
+            if(game.Count(Relic.Sprite)>0)
+            {
+                int x=(int)game.Bird.X, y=(int)game.Bird.Y;
+                Oval(x,y,4,4,0x62c7ff);
+                Box(x-6,y-3,3,3,0xadeaff);
+                Box(x+2,y-1,2,2,Ink);
+                Box(x+4,y,2,2,Gold);
+            }
+            if(game.Count(Relic.Orbit)>0)
+            {
+                int x=(int)game.Orb.X,y=(int)game.Orb.Y;
+                Glow(x,y,11,0xbd85ff);
+                Sprite(Gem,x,y,0xe5bfff,0x6b4766,0);
+            }
             DrawPlayer(game);
             foreach (var s in game.Shots)
             {
@@ -183,7 +232,7 @@ namespace DesktopRogue
             for (int j = 0; j < game.Inventory.Length; j++)
                 if (game.Inventory[j] > 0)
                 {
-                    Sprite(Gem,336+at%7*11,10+at/7*13,Catalog.Items[j].Color,0x6b4766,0);
+                    Sprite(Gem,336+at%8*10,10+at/8*13,Catalog.Items[j].Color,0x6b4766,0);
                     at++;
                 }
             for (int j=0; j<Game.MaxCharge; j++)

@@ -97,7 +97,7 @@ namespace DesktopRogue
     // an earlier run with later unlock totals. Unknown versions are left untouched.
     internal sealed class SaveStore
     {
-        const int Version=1, Magic=0x45484c57, MaxSize=65536;
+        const int Version=2, Magic=0x45484c57, MaxSize=65536;
         readonly string path;
         public Progress Data { get; private set; } = new Progress();
         public string Notice { get; private set; } = "";
@@ -157,7 +157,8 @@ namespace DesktopRogue
             var bytes=File.ReadAllBytes(file);
             using var r=new BinaryReader(new MemoryStream(bytes));
             if(r.ReadInt32()!=Magic) throw new InvalidDataException();
-            if(r.ReadInt32()!=Version) throw new NotSupportedException();
+            int version=r.ReadInt32();
+            if(version!=1 && version!=Version) throw new NotSupportedException();
             using var sha=SHA256.Create();
             int length=bytes.Length-32;
             if(length<8 || !sha.ComputeHash(bytes,0,length).SequenceEqual(bytes.Skip(length)))

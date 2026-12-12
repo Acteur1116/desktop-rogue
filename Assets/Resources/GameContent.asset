@@ -109,95 +109,460 @@ MonoBehaviour:
       Description: "\u6062\u590D {n} \u70B9\u751F\u547D"
       Power: 2
       Color: 9694602
+      Quality: 0
+      Weight: 100
     - Id: 1
       Name: "\u98CE\u606F\u7B1B"
       Description: "\u6E05\u9664\u654C\u5F39\uFF0C\u75BE\u5C04 {n} \u79D2"
       Power: 5
       Color: 6872039
+      Quality: 1
+      Weight: 100
     - Id: 2
       Name: "\u94DC\u955C"
       Description: "\u65E0\u654C {n} \u79D2"
       Power: 4
       Color: 16755550
+      Quality: 1
+      Weight: 100
     - Id: 3
       Name: "\u661F\u76D8"
       Description: "\u5168\u573A\u654C\u4EBA\u53D7 {n} \u4F24\u5BB3"
       Power: 12
       Color: 13604607
+      Quality: 2
+      Weight: 100
+    - Id: 4
+      Name: "寒钟"
+      Description: "全场冻结{n}秒"
+      Power: 3
+      Color: 10940159
+      Quality: 2
+      Weight: 100
+    - Id: 5
+      Name: "火炬"
+      Description: "全场点燃{n}秒"
+      Power: 5
+      Color: 16745567
+      Quality: 1
+      Weight: 100
+    - Id: 6
+      Name: "雾瓶"
+      Description: "全场中毒{n}秒"
+      Power: 8
+      Color: 10485638
+      Quality: 1
+      Weight: 100
+    - Id: 7
+      Name: "盾徽"
+      Description: "增加{n}护盾"
+      Power: 2
+      Color: 9686015
+      Quality: 1
+      Weight: 100
+    - Id: 8
+      Name: "光环"
+      Description: "十六向散射，每发{n}伤"
+      Power: 5
+      Color: 16770436
+      Quality: 1
+      Weight: 100
+    - Id: 9
+      Name: "十字灯"
+      Description: "四向激光，每束{n}伤"
+      Power: 10
+      Color: 15049983
+      Quality: 2
+      Weight: 100
+    - Id: 10
+      Name: "雷鼓"
+      Description: "连锁打击至多五敌，各{n}伤"
+      Power: 9
+      Color: 16774289
+      Quality: 2
+      Weight: 100
+    - Id: 11
+      Name: "锻炉"
+      Description: "补充{n}枚震爆"
+      Power: 2
+      Color: 16750669
+      Quality: 0
+      Weight: 100
+    - Id: 12
+      Name: "金秤"
+      Description: "花3金币回复{n}生命"
+      Power: 4
+      Color: 16770691
+      Quality: 0
+      Weight: 100
+    - Id: 13
+      Name: "沙漏"
+      Description: "全场减速{n}秒并清弹"
+      Power: 6
+      Color: 10203641
+      Quality: 1
+      Weight: 100
+    - Id: 14
+      Name: "彗尾"
+      Description: "瞄准激光{n}伤并点燃"
+      Power: 12
+      Color: 16752009
+      Quality: 3
+      Weight: 100
     Items:
     - Id: 0
       Name: "\u8D64\u7389"
       Description: "\u4F24\u5BB3 +{n}"
       Power: 1
       Color: 16737627
+      Quality: 0
+      Weight: 100
     - Id: 1
       Name: "\u71D5\u7FBD"
       Description: "\u5C04\u51FB\u95F4\u9694 -{n}%"
       Power: 20
       Color: 7725823
+      Quality: 1
+      Weight: 100
     - Id: 2
       Name: "\u53CC\u6708"
       Description: "\u4FA7\u5F39 +{n}"
       Power: 1
       Color: 12815103
+      Quality: 2
+      Weight: 100
     - Id: 3
       Name: "\u706F\u82AF"
       Description: "\u751F\u547D\u4E0A\u9650 +{n}\uFF0C\u56DE\u6EE1"
       Power: 1
       Color: 16751939
+      Quality: 0
+      Weight: 100
     - Id: 4
       Name: "\u98CE\u94C3"
       Description: "\u79FB\u901F +{n}"
       Power: 15
       Color: 9174921
+      Quality: 0
+      Weight: 100
     - Id: 5
       Name: "\u78C1\u77F3"
       Description: "\u5438\u91D1\u5E01\u8303\u56F4 +{n}"
       Power: 75
       Color: 16766338
+      Quality: 0
+      Weight: 100
     - Id: 6
       Name: "\u94F6\u68AD"
       Description: "\u7A7F\u900F\u76EE\u6807 +{n}"
       Power: 1
       Color: 11789291
+      Quality: 1
+      Weight: 100
     - Id: 7
       Name: "\u68F1\u6676"
       Description: "\u649E\u5899\u53CD\u5F39 +{n}"
       Power: 1
       Color: 7980287
+      Quality: 1
+      Weight: 100
     - Id: 8
       Name: "\u971C\u9732"
       Description: "\u547D\u4E2D\u51CF\u901F\u65F6\u95F4 +{n} \u79D2"
       Power: 0.6
       Color: 7077881
+      Quality: 1
+      Weight: 100
     - Id: 9
       Name: "\u70BD\u6838"
       Description: "\u9707\u7206\u4F24\u5BB3 +{n}\uFF0C\u8865 2 \u679A"
       Power: 6
       Color: 16220240
+      Quality: 1
+      Weight: 100
     - Id: 10
       Name: "\u91D1\u7A57"
       Description: "\u6218\u6597\u5BA4\u989D\u5916\u6389 {n} \u91D1"
       Power: 1
       Color: 16763987
+      Quality: 0
+      Weight: 100
     - Id: 11
       Name: "\u6708\u73AF"
       Description: "\u6BCF\u5C42\u62A4\u76FE +{n}\uFF0C\u7ACB\u5373\u751F\u6548"
       Power: 1
       Color: 10792959
+      Quality: 2
+      Weight: 100
     - Id: 12
       Name: "\u58A8\u7FCE"
       Description: "\u5F39\u901F +{n}"
       Power: 40
       Color: 15899097
+      Quality: 0
+      Weight: 100
     - Id: 13
       Name: "\u82D4\u82BD"
       Description: "\u51FB\u8D25\u5B88\u536B\u989D\u5916\u56DE\u8840 +{n}"
       Power: 1
       Color: 8707957
-    ShrinePool: 000000000100000002000000030000000600000007000000080000000b0000000c00000004000000
-    ShopPool: 0000000005000000040000000a000000090000000d00000001000000030000000c0000000b000000
-    SecretPool: 0200000007000000060000000b0000000900000008000000
+      Quality: 0
+      Weight: 100
+    - Id: 14
+      Name: "苦藤"
+      Description: "施毒{n}秒，每秒2伤"
+      Power: 2
+      Color: 9301126
+      Quality: 1
+      Weight: 100
+    - Id: 15
+      Name: "萤炭"
+      Description: "点燃{n}秒，每秒4伤"
+      Power: 2
+      Color: 16746834
+      Quality: 1
+      Weight: 100
+    - Id: 16
+      Name: "冬葵"
+      Description: "每四次命中冻结{n}秒"
+      Power: 1
+      Color: 9300730
+      Quality: 2
+      Weight: 100
+    - Id: 17
+      Name: "电鳗"
+      Description: "命中连锁{n}伤害"
+      Power: 3
+      Color: 16770408
+      Quality: 2
+      Weight: 100
+    - Id: 18
+      Name: "碎镜"
+      Description: "命中分裂{n}枚碎片"
+      Power: 2
+      Color: 10153471
+      Quality: 2
+      Weight: 100
+    - Id: 19
+      Name: "日棱"
+      Description: "每四轮追加{n}伤激光"
+      Power: 5
+      Color: 16758613
+      Quality: 3
+      Weight: 100
+    - Id: 20
+      Name: "蓄光石"
+      Description: "停火1秒后首轮伤害+{n}"
+      Power: 4
+      Color: 15523980
+      Quality: 1
+      Weight: 100
+    - Id: 21
+      Name: "星雀"
+      Description: "跟随射击，伤害{n}"
+      Power: 2
+      Color: 9035775
+      Quality: 2
+      Weight: 100
+    - Id: 22
+      Name: "卫星"
+      Description: "环绕碰撞伤害{n}"
+      Power: 3
+      Color: 14130943
+      Quality: 2
+      Weight: 100
+    - Id: 23
+      Name: "残烛"
+      Description: "半血以下伤害+{n}"
+      Power: 3
+      Color: 16742548
+      Quality: 1
+      Weight: 100
+    - Id: 24
+      Name: "白誓"
+      Description: "满血伤害+{n}"
+      Power: 2
+      Color: 16709854
+      Quality: 1
+      Weight: 100
+    - Id: 25
+      Name: "王印"
+      Description: "对守卫伤害+{n}"
+      Power: 3
+      Color: 16760685
+      Quality: 1
+      Weight: 100
+    - Id: 26
+      Name: "陨铁"
+      Description: "伤害+{n}，间隔增加25%"
+      Power: 3
+      Color: 14652289
+      Quality: 1
+      Weight: 100
+    - Id: 27
+      Name: "回声"
+      Description: "每三轮追加{n}枚侧弹"
+      Power: 2
+      Color: 7925473
+      Quality: 1
+      Weight: 100
+    - Id: 28
+      Name: "逆羽"
+      Description: "向后追加{n}枚光弹"
+      Power: 1
+      Color: 12886765
+      Quality: 0
+      Weight: 100
+    - Id: 29
+      Name: "牵星"
+      Description: "追踪转向强度+{n}%"
+      Power: 6
+      Color: 12034303
+      Quality: 2
+      Weight: 100
+    - Id: 30
+      Name: "远帆"
+      Description: "光弹寿命+{n}秒"
+      Power: 1
+      Color: 8574696
+      Quality: 0
+      Weight: 100
+    - Id: 31
+      Name: "毒牙"
+      Description: "追击中毒敌人+{n}伤害"
+      Power: 4
+      Color: 10943355
+      Quality: 1
+      Weight: 100
+    - Id: 32
+      Name: "烽火"
+      Description: "燃烧敌人死亡溅射{n}伤"
+      Power: 6
+      Color: 16222562
+      Quality: 2
+      Weight: 100
+    - Id: 33
+      Name: "裂冰"
+      Description: "对减速或冻结目标+{n}伤"
+      Power: 5
+      Color: 8902397
+      Quality: 2
+      Weight: 100
+    - Id: 34
+      Name: "导线"
+      Description: "连锁距离+{n}，附带1伤电弧"
+      Power: 60
+      Color: 16762249
+      Quality: 1
+      Weight: 100
+    - Id: 35
+      Name: "潮汐"
+      Description: "震爆后疾射{n}秒"
+      Power: 4
+      Color: 6868209
+      Quality: 0
+      Weight: 100
+    - Id: 36
+      Name: "岩甲"
+      Description: "震爆后无敌{n}秒"
+      Power: 2
+      Color: 13028830
+      Quality: 1
+      Weight: 100
+    - Id: 37
+      Name: "血契"
+      Description: "每击败10敌回复{n}生命"
+      Power: 1
+      Color: 16743842
+      Quality: 2
+      Weight: 100
+    - Id: 38
+      Name: "蓄电池"
+      Description: "清房额外充能{n}格"
+      Power: 1
+      Color: 13038208
+      Quality: 2
+      Weight: 100
+    - Id: 39
+      Name: "余粮"
+      Description: "每章开始回复{n}生命"
+      Power: 1
+      Color: 11332489
+      Quality: 0
+      Weight: 100
+    - Id: 40
+      Name: "药囊"
+      Description: "红心额外回复{n}生命"
+      Power: 1
+      Color: 16550303
+      Quality: 0
+      Weight: 100
+    - Id: 41
+      Name: "钱匣"
+      Description: "立即获得{n}金币"
+      Power: 5
+      Color: 16768138
+      Quality: 0
+      Weight: 100
+    - Id: 42
+      Name: "砂袋"
+      Description: "立即获得{n}震爆"
+      Power: 3
+      Color: 14658430
+      Quality: 0
+      Weight: 100
+    - Id: 43
+      Name: "锁甲"
+      Description: "立即获得{n}护盾"
+      Power: 2
+      Color: 9943802
+      Quality: 1
+      Weight: 100
+    - Id: 44
+      Name: "棘冠"
+      Description: "受伤全场反击{n}伤害"
+      Power: 5
+      Color: 15698295
+      Quality: 1
+      Weight: 100
+    - Id: 45
+      Name: "暮纱"
+      Description: "受击保护增加{n}秒"
+      Power: 1
+      Color: 12754683
+      Quality: 1
+      Weight: 100
+    - Id: 46
+      Name: "疾靴"
+      Description: "敌人存在时移速+{n}"
+      Power: 35
+      Color: 8645793
+      Quality: 0
+      Weight: 100
+    - Id: 47
+      Name: "静水"
+      Description: "静止射击伤害+{n}"
+      Power: 2
+      Color: 8508671
+      Quality: 1
+      Weight: 100
+    - Id: 48
+      Name: "独灯"
+      Description: "仅剩1血时伤害+{n}"
+      Power: 4
+      Color: 16747392
+      Quality: 2
+      Weight: 100
+    - Id: 49
+      Name: "星冕"
+      Description: "每5件遗物伤害+{n}"
+      Power: 2
+      Color: 14790655
+      Quality: 3
+      Weight: 100
+    ShrinePool: 000000000100000002000000030000000600000007000000080000000b0000000c000000040000000e0000000f0000001000000011000000120000001300000014000000150000001600000017000000180000001a0000001b0000001c0000001d0000001e0000001f000000200000002100000022000000230000002c0000002e0000002f0000003000000031000000
+    ShopPool: 0000000005000000040000000a000000090000000d00000001000000030000000c0000000b0000000f00000014000000150000001700000018000000190000001a0000001b0000001c0000001e00000022000000230000002400000025000000260000002700000028000000290000002a0000002b0000002d0000002e0000002f000000
+    SecretPool: 0200000007000000060000000b00000009000000080000000e0000001000000011000000120000001300000016000000190000001d0000001f0000002000000021000000240000002500000026000000290000002a0000002b0000002c0000002d0000003000000031000000
     Regions:
     - Id: 0
       Name: "\u82D4\u706F\u5730\u7A96"

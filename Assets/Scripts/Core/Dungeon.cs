@@ -28,6 +28,7 @@ namespace DesktopRogue
     {
         public Monster Kind;
         public V Pos, Velocity;
+        public float Poison, Burn, Frozen, PoisonTick, BurnTick;
         public float Cooldown, Flash, Windup, Dash, Chill;
         public int Hp, MaxHp, Pattern;
         public int Radius { get { return Kind == Monster.Keeper ? 17 : 8; } }
@@ -43,6 +44,7 @@ namespace DesktopRogue
             Pos=pos;
             Velocity=default;
             Cooldown=delay;
+            Poison=Burn=Frozen=PoisonTick=BurnTick=0;
             Flash=Windup=Dash=Chill=0;
             Pattern=0;
             var info=Catalog.Monsters[(int)kind];
@@ -182,23 +184,23 @@ namespace DesktopRogue
                     break;
                 case RoomKind.Shrine:
                     var options = Catalog.ShrinePool;
-                    int id = rng.Next(options.Length);
-                    int other = (id + rng.Next(1,options.Length)) % options.Length;
-                    room.Drops.Add(new Drop(Loot.Relic,new V(174,168),0,(int)options[id]));
-                    room.Drops.Add(new Drop(Loot.Relic,new V(306,168),0,(int)options[other]));
+                    int id = Catalog.Draw(rng,options);
+                    int other = Catalog.Draw(rng,options,id);
+                    room.Drops.Add(new Drop(Loot.Relic,new V(174,168),0,id));
+                    room.Drops.Add(new Drop(Loot.Relic,new V(306,168),0,other));
                     break;
                 case RoomKind.Secret:
                     room.Drops.Add(new Drop(Loot.Relic,Room.Center,0,
-                        (int)Catalog.SecretPool[rng.Next(Catalog.SecretPool.Length)]));
+                        Catalog.Draw(rng,Catalog.SecretPool)));
                     room.Drops.Add(new Drop(Loot.Bomb,new V(174,168)));
                     room.Drops.Add(new Drop(Loot.Coin,new V(306,168)));
                     break;
                 case RoomKind.Shop:
                     room.Drops.Add(new Drop(Loot.Heart, new V(90,168), 2));
                     room.Drops.Add(new Drop(Loot.Relic, new V(240,168), 5,
-                        (int)Catalog.ShopPool[rng.Next(Catalog.ShopPool.Length)]));
+                        Catalog.Draw(rng,Catalog.ShopPool)));
                     room.Drops.Add(new Drop(Loot.Bomb, new V(390,168), 2));
-                    room.Drops.Add(new Drop(Loot.Charm, new V(312,110), 4,rng.Next(Catalog.Charms.Length)));
+                    room.Drops.Add(new Drop(Loot.Charm, new V(312,110), 4,Catalog.Draw(rng)));
                     break;
                 case RoomKind.Battle:
                     PopulateBattle(room, floor, area, rng,pool);

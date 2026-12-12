@@ -197,6 +197,7 @@ namespace DesktopRogue
                 Interactions();
                 Content();
                 Routes();
+                EffectChecks.Run();
                 ContentChecks.Run();
             }
             finally { Catalog.Use(active); }

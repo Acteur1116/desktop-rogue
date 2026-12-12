@@ -189,6 +189,32 @@ namespace DesktopRogue
             Controls();
             if(Time.unscaledTime>confirmUntil) confirm="";
             if(confirm!="" && Input.GetKeyDown(KeyCode.Escape)) { confirm=""; return; }
+            if(Input.GetKeyDown(KeyCode.I) || (game.Book>=0 && Input.GetKeyDown(KeyCode.Escape)))
+            {
+                confirm="";
+                if(game.Book>=0) game.Book=-1;
+                else
+                {
+                    if(game.State==Phase.Playing) { game.Pause(); SaveSafe(); }
+                    game.Book=0;
+                }
+                ClearInput();
+                sounds.Play(Cue.Menu);
+                Present();
+                return;
+            }
+            if(game.Book>=0)
+            {
+                int turn=Input.GetKeyDown(KeyCode.RightArrow)||Input.GetKeyDown(KeyCode.D)?1:
+                    Input.GetKeyDown(KeyCode.LeftArrow)||Input.GetKeyDown(KeyCode.A)?-1:0;
+                if(turn!=0)
+                {
+                    game.Book=(game.Book+turn+Game.BookPages)%Game.BookPages;
+                    sounds.Play(Cue.Menu);
+                    Present();
+                }
+                return;
+            }
             if (game.State == Phase.Select) { SelectHero(); return; }
             if (Input.GetKeyDown(KeyCode.C) && (game.State==Phase.Paused ||
                 game.State==Phase.Lost || game.State==Phase.Won))

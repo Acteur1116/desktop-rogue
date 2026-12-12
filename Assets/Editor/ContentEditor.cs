@@ -63,7 +63,7 @@ namespace DesktopRogue
             "Id"=>"固定编号", "Bombs"=>"初始震爆", "Name"=>"名称", "Trait"=>"特性说明",
             "Hp"=>"基础生命", "Speed"=>"基础移速", "Damage"=>"单发伤害", "Color"=>"主题色",
             "Delay"=>"射击间隔（秒）", "Active"=>"初始法器", "Description"=>"效果描述",
-            "Power"=>"效果数值", "Growth"=>"每章增加生命", "SpeedGrowth"=>"每章增加移速",
+            "Quality"=>"品质（0–3）", "Weight"=>"权重（1–1000）", "Power"=>"效果数值", "Growth"=>"每章增加生命", "SpeedGrowth"=>"每章增加移速",
             "Keeper"=>"守卫名称", "Feature"=>"地形提示", "Tile"=>"地板", "Stone"=>"岩石",
             "Moss"=>"植被", "Accent"=>"强调色", "Layout"=>"布局编号", "Ground"=>"地形",
             "Enemies"=>"普通敌人池", _=>key
@@ -138,7 +138,7 @@ namespace DesktopRogue
             if(!asset) { EditorGUILayout.HelpBox("请重新打开 Content Editor 创建配置。",MessageType.Warning); return; }
             using(new EditorGUILayout.HorizontalScope(EditorStyles.toolbar))
             {
-                GUILayout.Label("EMBER HOLLOW   /   v0.2",EditorStyles.boldLabel);
+                GUILayout.Label("EMBER HOLLOW   /   v0.3",EditorStyles.boldLabel);
                 GUILayout.FlexibleSpace();
                 if(GUILayout.Button("定位资源",EditorStyles.toolbarButton)) EditorGUIUtility.PingObject(asset);
                 if(GUILayout.Button("校验",EditorStyles.toolbarButton)) ValidateData();
@@ -188,7 +188,7 @@ namespace DesktopRogue
                         var item=(tab==1 ? asset.data.Items : asset.data.Charms)[row];
                         EditorGUILayout.Space(10);
                         EditorGUILayout.LabelField("游戏内预览",EditorStyles.boldLabel);
-                        EditorGUILayout.HelpBox(item.Name+"    ·    "+item.Effect,MessageType.None);
+                        EditorGUILayout.HelpBox(item.Grade+"    ·    "+item.Name+"    ·    "+item.Effect+"    ·    抽取权重 "+item.DrawWeight,MessageType.None);
                     }
                     EditorGUILayout.EndScrollView();
                 }

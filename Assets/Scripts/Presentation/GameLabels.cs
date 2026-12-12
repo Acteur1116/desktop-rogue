@@ -55,7 +55,8 @@ namespace DesktopRogue
         {
             TextAt("烬 灯 秘 窟",240,24,20,Gold,true);
             TextAt("M  音效 "+p.SoundLabel,65,20,8,0xc5dce3);
-            TextAt("U  传承手记",415,20,9,Mint,true);
+            TextAt("U  传承手记",415,17,9,Mint,true);
+            TextAt("I  物品图鉴",415,34,9,Gold,true);
             TextAt(p.HasRun ? "L  继续冒险    ·    "+p.ResumeLabel : "E M B E R    H O L L O W     /     选择出发者",
                 240,52,p.HasRun?10:8,p.HasRun?Mint:0xc5dce3,true);
             for (int i=0; i<Catalog.Heroes.Length; i++)
@@ -96,12 +97,37 @@ namespace DesktopRogue
             {
                 if(game.Inventory[i]==0) continue;
                 var item=Catalog.Items[i];
-                TextAt(item.Name+"  ×"+game.Inventory[i]+"     "+item.Effect,350,71+line*12,8,item.Color,true);
+                TextAt(item.Name+"  ×"+game.Inventory[i]+"     "+item.Effect,350,71+line*10,8,item.Color,true);
                 line++;
             }
             if(line==0) TextAt("去金色祭坛选择第一件遗物",350,135,9,0xbbc6d7);
             TextAt("伤害 "+game.Damage+"   ·   移速 "+game.Speed+"   ·   护盾 "+game.Shield,350,246,8,0xffefd1);
-            TextAt("每清一间战斗室充能一格      ·      Tab / Esc  返回",240,276,9,Mint,true);
+            TextAt("清房充能 +"+(1+game.Count(Relic.Battery)*(int)Catalog.Items[(int)Relic.Battery].Power)+"      ·      I  图鉴      ·      Tab / Esc  返回",240,276,9,Mint,true);
+        }
+
+        void Guide(Game game)
+        {
+            Game.Entry(game.Book,0,out bool active);
+            TextAt("烬灯图鉴",70,22,16,Gold,true);
+            TextAt(active?"主动法器  /  15":"被动遗物  /  50",237,22,10,Mint,true);
+            TextAt((game.Book+1)+"   /   "+Game.BookPages,417,22,11,Gold,true);
+            for(int i=0;i<Game.Rows;i++)
+            {
+                var item=Game.Entry(game.Book,i,out bool charm);
+                if(item==null) break;
+                int y=53+i*22;
+                var id=(Relic)item.Id;
+                string source=charm?"商店"+(Catalog.Heroes.Any(h=>(int)h.Active==item.Id)?" / 初始":""):
+                    (Catalog.ShrinePool.Contains(id)?"祭 ":"")+(Catalog.ShopPool.Contains(id)?"商 ":"")+
+                    (Catalog.SecretPool.Contains(id)?"秘":"");
+                TextAt(item.Grade,45,y,8,item.Tint,true);
+                TextAt(item.Name,108,y,10,item.Color,true);
+                TextAt(item.Effect,252,y,9,0xfff0d8);
+                TextAt(source,396,y,8,0xb7c8df);
+                if(game.State!=Phase.Select && (charm?(int)game.Active==item.Id:game.Inventory[item.Id]>0))
+                    TextAt(charm?"装备":"×"+game.Inventory[item.Id],445,y,8,Mint,true);
+            }
+            TextAt("A / D  翻页      ·      祭坛 / 商店 / 暗室      ·      I / Esc  返回",240,282,9,Mint,true);
         }
 
         public void Draw(Game game,Progress p,bool journal,string confirm,string notice,string hint,string reward)
@@ -109,6 +135,7 @@ namespace DesktopRogue
             scale = Mathf.Min(Screen.width/(float)PixelScene.Width, Screen.height/(float)PixelScene.Height);
             left = (Screen.width - PixelScene.Width*scale)/2;
             top = (Screen.height - PixelScene.Height*scale)/2;
+            if(game.Book>=0) { Guide(game); return; }
             if (game.State == Phase.Select)
             {
                 if(journal) Journal(p); else Selection(game,p,confirm);
@@ -130,10 +157,11 @@ namespace DesktopRogue
                 TextAt(confirm!="" ? "再按 "+confirm+" 将覆盖续局    ·    Esc 取消" :
                     (paused ? "Esc  继续       " : "") + "R  新地图       F2  同种子重开       C  选人",
                     240,211,10,confirm!="" ? 0xff997a : Mint,true);
-                TextAt("M  音效 "+p.SoundLabel+"     − / +  音量      ·      通关 "+p.Wins+" 次",
+                TextAt("I  物品图鉴     M  音效 "+p.SoundLabel+"     − / +  音量      ·      通关 "+p.Wins+" 次",
                     240,239,9,0xc5dce3);
                 return;
             }
+            if(game.Ready) TextAt("蓄力就绪",150,42,8,Gold,true);
             if(game.MaxHp>10) TextAt(game.Hp+" / "+game.MaxHp,46,11,9,0xffc4be,true);
             TextAt(game.Coins.ToString("00"),32,24,9,Gold,true);
             TextAt(game.Bombs.ToString("00"),70,24,9,0xc1d1e1,true);
@@ -175,7 +203,7 @@ namespace DesktopRogue
                 else if (d.Kind == Loot.Charm)
                 {
                     var charm = Catalog.Charms[d.Id];
-                    TextAt("Q " + charm.Name + "  " + d.Price + " 金",d.Pos.X,d.Pos.Y+17,8,
+                    TextAt(charm.Grade+"  Q " + charm.Name + "  " + d.Price + " 金",d.Pos.X,d.Pos.Y+17,8,
                         game.Coins<d.Price ? 0xff9184 : charm.Color,true);
                     TextAt(charm.Effect,d.Pos.X,d.Pos.Y+28,7,0xdefff9);
                 }
@@ -183,6 +211,7 @@ namespace DesktopRogue
                 {
                     string name = d.Kind == Loot.Relic ? Catalog.Items[d.Id].Name :
                         d.Kind == Loot.Bomb ? "震爆" : "生命";
+                    if(d.Kind==Loot.Relic) name=Catalog.Items[d.Id].Grade+"  "+name;
                     if (d.Price > 0) name += "  " + d.Price + " 金";
                     TextAt(name,d.Pos.X,d.Pos.Y+18,9,game.Coins < d.Price ? 0xff9184 : Gold,true);
                     if (d.Kind == Loot.Relic)

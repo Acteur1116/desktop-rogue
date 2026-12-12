@@ -1,0 +1,231 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace DesktopRogue
+{
+    internal struct Beam
+    {
+        public V From,To;
+        public float Until;
+        public int Color;
+    }
+
+    internal sealed partial class Game
+    {
+        public int Book=-1;
+        public const int Rows=10;
+        public static int BookPages => (Catalog.Items.Length+Rows-1)/Rows+(Catalog.Charms.Length+Rows-1)/Rows;
+        public static ItemInfo Entry(int page,int line,out bool charm)
+        {
+            int pages=(Catalog.Items.Length+Rows-1)/Rows;
+            charm=page>=pages;
+            var entries=charm?Catalog.Charms:Catalog.Items;
+            int index=(charm?page-pages:page)*Rows+line;
+            return index<entries.Length?entries[index]:null;
+        }
+        public readonly List<Beam> Beams=new List<Beam>();
+        readonly List<Enemy> chained=new List<Enemy>(6);
+        int volleys, impacts;
+        float idle, orbitTimer, companionTimer;
+        public bool Ready => Count(Relic.Focus)>0 && idle>=1;
+        public V Orb => Player+new V(31,0).Turn(Time*3.6f);
+        public V Bird => Player+new V(-14,-14+3*(float)Math.Sin(Time*6));
+
+        // Stat queries do not mutate inventory or depend on pickup order.
+        int ConditionalDamage()
+        {
+            int d=Bonus(Relic.Heavy);
+            if(Hp==MaxHp) d+=Bonus(Relic.Oath);
+            if(Hp*2<=MaxHp) d+=Bonus(Relic.Curse);
+            if(Hp==1) d+=Bonus(Relic.Last);
+            if(!Walking) d+=Bonus(Relic.Still);
+            if(Count(Relic.Crown)>0) d+=Inventory.Sum()/5*Bonus(Relic.Crown);
+            return d;
+        }
+
+        void ResetCombat()
+        {
+            Beams.Clear();
+            chained.Clear();
+            idle=orbitTimer=companionTimer=0;
+            volleys=impacts=0;
+        }
+
+        void Trace(V start,V end,int color)
+        {
+            Beams.Add(new Beam { From=start,To=end,Until=Time+.14f,Color=color });
+        }
+
+        Enemy Nearest(V point,float radius,Enemy skip=null,bool chain=false)
+        {
+            Enemy target=null;
+            foreach(var e in Here.Enemies)
+            {
+                if(e==skip || e.Hp<=0 || (chain && chained.Contains(e))) continue;
+                float distance=(point-e.Pos).Length;
+                if(distance>radius) continue;
+                radius=distance;
+                target=e;
+            }
+            return target;
+        }
+
+        void Laser(V dir,int damage,bool ignite=false)
+        {
+            V end=Player;
+            for(int i=1;i<=250;i++)
+            {
+                V p=Player+dir*(2*i);
+                if(p.X<33 || p.X>447 || p.Y<69 || p.Y>267 || Blocked(p,2)) break;
+                end=p;
+            }
+            Trace(Player,end,ignite?0xff9452:0xffda63);
+            foreach(var e in Here.Enemies)
+            {
+                V diff=e.Pos-Player;
+                float projection=diff.X*dir.X+diff.Y*dir.Y;
+                if(projection<0 || projection>(end-Player).Length || (diff-dir*projection).Length>e.Radius+2) continue;
+                Hit(e,damage);
+                if(ignite) e.Burn=Math.Max(e.Burn,3);
+            }
+        }
+
+        void Chain(V from,Enemy skip,int damage,int hops,float radius)
+        {
+            chained.Clear();
+            if(skip!=null) chained.Add(skip);
+            for(int i=0;i<hops;i++)
+            {
+                var next=Nearest(from,radius,null,true);
+                if(next==null) break;
+                chained.Add(next);
+                Trace(from,next.Pos,0x8deaff);
+                Hit(next,damage);
+                from=next.Pos;
+            }
+            chained.Clear();
+        }
+
+        void OnVolley()
+        {
+            volleys++;
+            int damage=Damage+(Ready?Bonus(Relic.Focus):0);
+            idle=0;
+            Shoot(Player,Aim,false,damage:damage);
+            int sides=Bonus(Relic.Moons)+(Character==Hero.Falcon?1:0);
+            if(volleys%3==0) sides+=Bonus(Relic.Echo);
+            for(int j=0;j<sides;j++)
+                Shoot(Player,Aim.Turn((j%2==0?1:-1)*.18f*(1+j/2)),false,damage:damage);
+            int back=Bonus(Relic.Back);
+            for(int i=0;i<back;i++)
+                Shoot(Player,Aim.Turn(3.14159f+(i-(back-1)*.5f)*.23f),false,damage:damage);
+            if(volleys%4==0 && Count(Relic.Lens)>0) Laser(Aim,Bonus(Relic.Lens));
+        }
+
+        // Only direct shots trigger secondary attacks. A fragment cannot split or chain.
+        void OnImpact(Shot shot,Enemy e)
+        {
+            int extra=e.Poison>0?Bonus(Relic.Fang):0;
+            if(e.Frozen>0 || e.Chill>0) extra+=Bonus(Relic.Shatter);
+            Hit(e,shot.Damage+extra);
+            if(shot.Secondary) return;
+            e.Chill=Math.Max(e.Chill,Power(Relic.Frost));
+            e.Poison=Math.Max(e.Poison,Power(Relic.Venom));
+            e.Burn=Math.Max(e.Burn,Power(Relic.Ember));
+            if(++impacts%4==0) e.Frozen=Math.Max(e.Frozen,Power(Relic.Ice));
+            int arc=Bonus(Relic.Shock)+(Count(Relic.Copper)>0?1:0);
+            if(arc>0) Chain(e.Pos,e,arc,1,100+Bonus(Relic.Copper));
+            int n=Math.Min(8,Bonus(Relic.Shard));
+            for(int j=0;j<n;j++)
+            {
+                V d=shot.Speed.Unit.Turn((j%2==0?1:-1)*(.46f+j/2*.24f));
+                Shoot(e.Pos+d*(e.Radius+4),d,false,175,Math.Max(1,shot.Damage/2),true);
+            }
+        }
+
+        void TickEffects()
+        {
+            for(int i=Beams.Count-1;i>=0;i--) if(Beams[i].Until<=Time) Beams.RemoveAt(i);
+            if(Here.Clear) return;
+            companionTimer-=Step;
+            orbitTimer-=Step;
+            if(Count(Relic.Sprite)>0 && companionTimer<=0)
+            {
+                var e=Nearest(Bird,480);
+                if(e!=null) Shoot(Constrain(Bird,4),(e.Pos-Bird).Unit,false,210,Bonus(Relic.Sprite),true);
+                companionTimer=.65f;
+            }
+            if(Count(Relic.Orbit)>0 && orbitTimer<=0)
+            {
+                foreach(var e in Here.Enemies)
+                    if((e.Pos-Orb).Length<=e.Radius+6) Hit(e,Bonus(Relic.Orbit));
+                orbitTimer=.24f;
+            }
+            foreach(var e in Here.Enemies)
+            {
+                if(e.Poison>0)
+                {
+                    e.Poison-=Step;
+                    e.PoisonTick+=Step;
+                    if(e.PoisonTick>=.49999f) { e.PoisonTick-=.5f; Hit(e,1); }
+                }
+                if(e.Burn>0)
+                {
+                    e.Burn-=Step;
+                    e.BurnTick+=Step;
+                    if(e.BurnTick>=.49999f) { e.BurnTick-=.5f; Hit(e,2); }
+                }
+            }
+        }
+
+        void OnKill(Enemy dead)
+        {
+            if(Kills%10==0) Hp=Math.Min(MaxHp,Hp+Bonus(Relic.Heart));
+            if(dead.Burn<=0 || Count(Relic.Cinder)==0) return;
+            Burst(dead.Pos,0xff874d,12);
+            foreach(var e in Here.Enemies)
+                if(e.Hp>0 && (e.Pos-dead.Pos).Length<=65) Hit(e,Bonus(Relic.Cinder));
+        }
+
+        bool ExtraCharm(int power)
+        {
+            if(Active==Charm.Barrier) { Shield=Math.Min(99,Shield+power); return true; }
+            if(Active==Charm.Forge) { Bombs=Math.Min(999,Bombs+power); return true; }
+            if(Active==Charm.Trade)
+            {
+                if(Coins<3 || Hp>=MaxHp) { Notify("需 3 金且生命未满"); return false; }
+                Coins-=3;
+                Hp=Math.Min(MaxHp,Hp+power);
+                return true;
+            }
+            if(Here.Clear) { Notify("房间内没有敌人"); return false; }
+            switch(Active)
+            {
+                case Charm.Blizzard:
+                    foreach(var e in Here.Enemies) e.Frozen=Math.Max(e.Frozen,power);
+                    break;
+                case Charm.Wildfire:
+                    foreach(var e in Here.Enemies) e.Burn=Math.Max(e.Burn,power);
+                    break;
+                case Charm.Miasma:
+                    foreach(var e in Here.Enemies) e.Poison=Math.Max(e.Poison,power);
+                    break;
+                case Charm.Clock:
+                    ClearShots(true);
+                    foreach(var e in Here.Enemies) e.Chill=Math.Max(e.Chill,power);
+                    break;
+                case Charm.Volley:
+                    for(int i=0;i<16;i++) Shoot(Player,Aim.Turn(i*.392699f),false,240,power,true);
+                    break;
+                case Charm.Cross:
+                    foreach(var d in Room.Directions) Laser(d,power);
+                    break;
+                case Charm.Comet: Laser(Aim,power,true); break;
+                case Charm.Chain: Chain(Player,null,power,5,480); break;
+                default: return false;
+            }
+            return true;
+        }
+    }
+}

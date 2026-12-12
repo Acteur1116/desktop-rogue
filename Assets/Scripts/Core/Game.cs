@@ -11,7 +11,7 @@ namespace DesktopRogue
         public V Pos, Speed;
         public int Damage;
         public float Life;
-        public bool Hostile;
+        public bool Hostile, Secondary;
         public int Pierces, Bounces;
         public List<Enemy> HitTargets;
     }
@@ -54,10 +54,10 @@ namespace DesktopRogue
         public bool Intro = true, Walking;
         public string Message = "";
         float fireTimer, portalDelay;
-        public int Damage => Stats.Damage + Bonus(Relic.Ruby);
+        public int Damage => Stats.Damage + Bonus(Relic.Ruby) + ConditionalDamage();
         public float FireDelay => Math.Max(.085f, Stats.Delay * (float)Math.Pow(1-Catalog.Items[(int)Relic.Feather].Power/100.0,Count(Relic.Feather)) *
-            (Haste > 0 ? .55f : 1));
-        public int Speed => Stats.Speed + Bonus(Relic.Bell);
+            (Haste > 0 ? .55f : 1)*(1+.25f*Count(Relic.Heavy)));
+        public int Speed => Stats.Speed + Bonus(Relic.Bell) + (Here!=null && !Here.Clear?Bonus(Relic.Sprint):0);
 
         public Game(int seed, Hero character = Hero.Lantern)
         {
@@ -77,12 +77,14 @@ namespace DesktopRogue
             if (branch == 1) Branches |= 1 << (Floor-2);
             Rooms = Dungeon.Generate(rng, Floor,branch,enemies);
             Shield = Bonus(Relic.Halo);
+            Hp=Math.Min(MaxHp,Hp+Bonus(Relic.Alms));
             Enter(Rooms[0], Room.Center);
         }
 
         void Enter(Room room, V pos)
         {
             Here = room;
+            ResetCombat();
             Events |= room.Kind == RoomKind.Boss && !room.Clear ? Cue.Boss : Cue.Door;
             Here.Visited = true;
             Player = pos;
@@ -129,6 +131,9 @@ namespace DesktopRogue
                     if (Here.Clear) { Notify("房间内没有敌人"); return; }
                     foreach (Enemy enemy in Here.Enemies) Hit(enemy,(int)power);
                     break;
+                default:
+                    if(!ExtraCharm((int)power)) return;
+                    break;
             }
             Events |= Cue.Charm;
             Charge = 0;
@@ -156,24 +161,26 @@ namespace DesktopRogue
             if (exposed && Room.Pulses(Area.Ground) && Pulse >= 2.4f) Hurt();
             if (State != Phase.Playing) return;
             Move(move.Unit * (Speed * Step * (exposed && Room.Slows(Area.Ground) ? .58f : 1)));
+            if(fire.Length>0) Aim=fire.Unit;
             if (activate) Activate();
+            TickEffects();
             if (Here.Clear && ThroughDoor(move)) return;
             if (fire.Length > 0)
             {
-                Aim = fire.Unit;
                 if (fireTimer <= 0)
                 {
                     fireTimer = FireDelay;
                     Events |= Cue.Shot;
-                    Shoot(Player, Aim, false);
-                    for (int j = 0; j < Bonus(Relic.Moons) + (Character == Hero.Falcon ? 1 : 0); j++)
-                        Shoot(Player, Aim.Turn((j % 2 == 0 ? 1 : -1) * .18f * (1 + j / 2)), false);
+                    OnVolley();
                 }
             }
+            else idle+=Step;
             if (bomb && Bombs > 0)
             {
                 Events |= Cue.Blast;
                 Bombs--;
+                Haste=Math.Max(Haste,Power(Relic.Tide));
+                Invincible=Math.Max(Invincible,Power(Relic.Shell));
                 BlastOrigin = Player;
                 Blast = .27f;
                 Shake = .16f;
@@ -203,6 +210,7 @@ namespace DesktopRogue
                 {
                     Here.Enemies.RemoveAt(i);
                     Kills++;
+                    OnKill(enemy);
                     if (enemy.Kind == Monster.Spore)
                         for(int side=-1;side<=1;side+=2)
                         {
@@ -263,19 +271,20 @@ namespace DesktopRogue
             return false;
         }
 
-        void Shoot(V pos, V dir, bool hostile, float speed = 236)
+        void Shoot(V pos, V dir, bool hostile, float speed = 236,int damage=0,bool secondary=false)
         {
-            int pierces = hostile ? 0 : Bonus(Relic.Needle) + (Character == Hero.Bulwark ? 1 : 0);
+            int pierces = hostile || secondary ? 0 : Bonus(Relic.Needle) + (Character == Hero.Bulwark ? 1 : 0);
             if (!hostile) speed += Bonus(Relic.Quill);
             var shot=ammo.Rent();
             shot.Pos=pos;
+            shot.Secondary=secondary;
             shot.Speed=dir*speed;
             shot.Hostile=hostile;
             shot.Pierces=pierces;
-            shot.Bounces=hostile ? 0 : Bonus(Relic.Prism);
+            shot.Bounces=hostile || secondary ? 0 : Bonus(Relic.Prism);
             if(pierces>0 && shot.HitTargets==null) shot.HitTargets=new List<Enemy>(4);
-            shot.Life=hostile ? 6 : 1.8f;
-            shot.Damage=hostile ? 1 : Damage;
+            shot.Life=hostile ? 6 : 1.8f+Power(Relic.Long);
+            shot.Damage=hostile ? 1 : damage>0?damage:Damage;
             Shots.Add(shot);
         }
 
@@ -284,7 +293,7 @@ namespace DesktopRogue
             for (int i = Shots.Count - 1; i >= 0; --i)
             {
                 Shot s = Shots[i];
-                if (!s.Hostile && Character == Hero.Oracle)
+                if (!s.Hostile && (Character == Hero.Oracle || Count(Relic.Snare)>0))
                 {
                     float best = 130;
                     V toward = new V();
@@ -295,7 +304,7 @@ namespace DesktopRogue
                         toward = diff.Unit;
                         best = diff.Length;
                     }
-                    if (best < 130) s.Speed = (s.Speed.Unit + toward*.085f).Unit * s.Speed.Length;
+                    if (best < 130) s.Speed = (s.Speed.Unit + toward*Math.Min(.7f,(Character==Hero.Oracle?.085f:0)+Power(Relic.Snare)/100)).Unit * s.Speed.Length;
                 }
                 s.Pos += s.Speed * Step;
                 s.Life -= Step;
@@ -328,8 +337,7 @@ namespace DesktopRogue
                     {
                         if (e.Hp <= 0 || (s.Pos - e.Pos).Length > e.Radius + 3) continue;
                         if (s.HitTargets != null && s.HitTargets.Contains(e)) continue;
-                        Hit(e, s.Damage);
-                        e.Chill = Power(Relic.Frost);
+                        OnImpact(s,e);
                         if (s.Pierces > 0)
                         {
                             s.Pierces--;
@@ -344,7 +352,8 @@ namespace DesktopRogue
 
         void Hit(Enemy e, int damage)
         {
-            e.Hp -= damage;
+            if(e.Hp<=0) return;
+            e.Hp -= damage+(e.Kind==Monster.Keeper?Bonus(Relic.Hunter):0);
             Events |= Cue.Hit;
             e.Flash = .09f;
             Burst(e.Pos, 0xffb793, 4);
@@ -355,7 +364,8 @@ namespace DesktopRogue
             if (Invincible > 0 || Here.Clear) return;
             if (Shield > 0) Shield--; else Hp--;
             Events |= Cue.Hurt;
-            Invincible = 1.15f;
+            Invincible = 1.15f+Power(Relic.Veil);
+            if(Count(Relic.Spine)>0) foreach(var e in Here.Enemies) Hit(e,Bonus(Relic.Spine));
             Shake = .12f;
             Burst(Player, 0xff4266, 10);
             if (Hp <= 0) { State = Phase.Lost; Events |= Cue.Loss; }
@@ -369,6 +379,7 @@ namespace DesktopRogue
             V diff = Player - e.Pos;
             V dir = diff.Unit;
             e.Flash -= Step;
+            if(e.Frozen>0) { e.Frozen-=Step; return; }
             e.Cooldown -= Step;
             if (e.Dash > 0)
             {
@@ -498,7 +509,7 @@ namespace DesktopRogue
         {
             ClearShots();
             Events |= Here.Kind == RoomKind.Boss ? Cue.Keeper : Cue.Clear;
-            Charge = Math.Min(MaxCharge,Charge+1);
+            Charge = Math.Min(MaxCharge,Charge+1+Bonus(Relic.Battery));
             if (Here.Kind == RoomKind.Boss)
             {
                 if (Floor == Catalog.LastFloor) { State = Phase.Won; Events |= Cue.Win; }
@@ -542,7 +553,7 @@ namespace DesktopRogue
                 switch (d.Kind)
                 {
                     case Loot.Coin: Coins++; break;
-                    case Loot.Heart: Hp++; break;
+                    case Loot.Heart: Hp=Math.Min(MaxHp,Hp+1+Bonus(Relic.Pack)); break;
                     case Loot.Bomb: Bombs++; break;
                     case Loot.Charm:
                         Active = (Charm)d.Id;
@@ -554,8 +565,11 @@ namespace DesktopRogue
                         switch ((Relic)d.Id)
                         {
                             case Relic.Wick: MaxHp+=(int)Catalog.Items[d.Id].Power; Hp=MaxHp; break;
-                            case Relic.Halo: Shield+=(int)Catalog.Items[d.Id].Power; break;
+                            case Relic.Halo: Shield=Math.Min(99,Shield+(int)Catalog.Items[d.Id].Power); break;
                             case Relic.Furnace: Bombs += 2; break;
+                            case Relic.Purse: Coins+=(int)Catalog.Items[d.Id].Power; break;
+                            case Relic.Cache: Bombs+=(int)Catalog.Items[d.Id].Power; break;
+                            case Relic.Mail: Shield=Math.Min(99,Shield+(int)Catalog.Items[d.Id].Power); break;
                         }
                         var item = Catalog.Items[d.Id];
                         Notify(item.Name + "   " + item.Effect);
