@@ -1,4 +1,4 @@
-# 《烬灯秘窟》 · Unity 2022.3.62f3
+# 《烬灯秘窟》 v0.2.0 · Unity 2022.3.62f3
 
 [开发文档总览](docs/README.md) · [原作机制与路线](docs/isaac.md) · [原型玩法](docs/game-flow.md) · [代码结构](docs/architecture.md) · [验收清单](docs/testing.md)
 
@@ -14,6 +14,10 @@
 4. 选中层级中的 **Ember Game** 可以设置固定种子、字体和震动强度。首次试玩建议使用默认值。切换到其他面板会触发暂停，回到 Game 后按 Esc 继续。
 
 Windows x64 版本可从 **Ember Hollow → Build Windows x64** 构建。打开 `Builds/Windows/EmberHollow.exe` 即可游玩，分发时保留它旁边的文件和目录。项目默认使用系统中文字体，支持在 Inspector 中指定自备的中文字体。
+
+## 配置游戏内容
+
+退出 Play 后选择 **Ember Hollow → Content Editor**，编辑人物、遗物、法器、敌人、区域和三个遗物池。校验通过后保存，下次 Play 载入。详见[配置指南](docs/content-editor.md)。
 
 ## 玩完第一局
 

@@ -134,6 +134,7 @@ namespace DesktopRogue
                     240,239,9,0xc5dce3);
                 return;
             }
+            if(game.MaxHp>10) TextAt(game.Hp+" / "+game.MaxHp,46,11,9,0xffc4be,true);
             TextAt(game.Coins.ToString("00"),32,24,9,Gold,true);
             TextAt(game.Bombs.ToString("00"),70,24,9,0xc1d1e1,true);
             TextAt("第 " + game.Floor + " 章    ·    " + game.Area.Name,245,16,11,Gold,true);

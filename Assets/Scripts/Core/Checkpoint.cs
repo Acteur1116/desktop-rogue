@@ -74,11 +74,15 @@ namespace DesktopRogue
                 if(r.ReadInt32()!=room.Seed) throw new InvalidDataException("Map generator mismatch.");
                 room.Visited=r.ReadBoolean();
                 room.Sealed=r.ReadBoolean();
-                if (r.ReadBoolean()) room.Enemies.Clear();
+                if (r.ReadBoolean())
+                {
+                    foreach(var e in room.Enemies) game.enemies.Return(e);
+                    room.Enemies.Clear();
+                }
                 else if (room.Clear || room.Visited) throw new InvalidDataException("Invalid combat state.");
                 if (room.Sealed && (room.Kind!=RoomKind.Secret || room.Visited))
                     throw new InvalidDataException("Invalid sealed room.");
-                int rocks=Number(room.Rocks.Count);
+                int rocks=Number(32);
                 room.Rocks.Clear();
                 for(int i=0;i<rocks;i++) room.Rocks.Add(Position());
                 int drops=Number(100);
@@ -92,8 +96,12 @@ namespace DesktopRogue
                     room.Drops.Add(new Drop(kind,Position(),price,id));
                 }
             }
+            // Retain missing HP when a designer changes base health or Wick strength.
+            int max=game.Stats.Hp+game.Bonus(Relic.Wick);
+            game.Hp=Math.Max(1,max-(game.MaxHp-game.Hp));
+            game.MaxHp=max;
             if(!game.Here.Visited || !game.Here.Clear || game.Blocked(game.Player,7) ||
-               stream.Position!=stream.Length || game.MaxHp!=game.Stats.Hp+game.Count(Relic.Wick))
+               stream.Position!=stream.Length)
                 throw new InvalidDataException("Invalid checkpoint.");
             game.Events=Cue.None;
             game.MessageTime=0;

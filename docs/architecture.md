@@ -10,6 +10,9 @@
 | --- | --- | --- |
 | [Main.unity](../Assets/Scenes/Main.unity) | 首个构建场景，含 Main Camera 和 Ember Game | 脚本与相机引用 |
 | [EmberGame.cs](../Assets/Scripts/EmberGame.cs) | 生命周期、输入、失焦暂停、纹理上传、相机适配与资源释放 | Play、暂停、切换窗口与重开 |
+| [GameContent.cs](../Assets/Scripts/Core/GameContent.cs) | 启动时加载 ScriptableObject | 同一资源参与 Play 和构建检查 |
+| [ContentEditor.cs](../Assets/Editor/ContentEditor.cs) | 八页配置、预览、校验及保存 | [配置指南](content-editor.md) |
+| [CombatPools.cs](../Assets/Scripts/Core/CombatPools.cs) | 按局回收弹体、敌人和粒子 | 穿透去重、状态清理与池容量 |
 | [Catalog.cs](../Assets/Scripts/Core/Catalog.cs) | 人物、法器、遗物、来源池、区域和路线索引 | 枚举与数组顺序、左右出口映射 |
 | [Dungeon.cs](../Assets/Scripts/Core/Dungeon.cs) | 二维向量、房间模型、随机拓扑、内容分配 | 固定种子、反向门、特殊房 |
 | [Game.cs](../Assets/Scripts/Core/Game.cs) | 固定步模拟、AI、伤害、物品、过层和结算 | 清房、交易、构筑和胜负 |
@@ -64,6 +67,12 @@ flowchart TD
 - 玩家沿 X、Y 分轴移动，中心受房界与岩石半径约束。角色半径 7，岩石半径 10，弹体判定半径 3。冲刺锁定预警开始时的方向。
 - 游戏随机源负责生成每层图和房间种子。房间内容、奖励和装饰分别由房间种子初始化，粒子使用另一随机源。相同版本和运行时下，改变绘制帧数不会推进下一层的随机数。
 - `System.Random` 的跨运行时结果不作为兼容承诺。报告缺陷时同时提供构建路径、种子与操作。F2 重用当前种子。进入 Play 前可在 Ember Game 组件勾选 Use Fixed Seed 并设置 Initial Seed。暂停页以十六进制显示，Inspector 填写对应的有符号十进制整数。尚不支持输入回放。
+
+## v0.2 配置与复用
+
+运行时在创建角色和读取存档前加载 GameContent。枚举编号与序列化行号对应，名称可变。ContentData 提供初始化值和基准测试数据。加载或构建遇到无效配置会报告错误。
+
+弹体过期、命中耗尽或清屏后回收，清空穿透记录。敌人死亡时从存活弹体的命中列表中移除引用，换层时回收留在旧房间的敌人。复用时重置速度、冷却、减速、受击、冲刺和招式序号。粒子消失和换房时归还。重开后各池随旧局释放。
 
 ## 存档与恢复
 

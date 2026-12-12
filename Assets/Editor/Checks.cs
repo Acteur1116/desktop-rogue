@@ -178,13 +178,28 @@ namespace DesktopRogue
 
         public static void Run()
         {
-            ProgressChecks.Run();
+            var active=Catalog.Data;
+            active.Validate();
+            ContentChecks.Pairs();
             Maps();
-            Play();
-            Interactions();
-            Content();
-            Routes();
             Render();
+            foreach(Hero hero in Enum.GetValues(typeof(Hero)))
+            {
+                var g=new Game(23,hero);
+                Require(Game.Restore(g.Snapshot()).Snapshot().SequenceEqual(g.Snapshot()),"active content save");
+            }
+            try
+            {
+                // Fixture-specific numerical assertions must not prevent legitimate balancing.
+                Catalog.Use(new ContentData());
+                ProgressChecks.Run();
+                Play();
+                Interactions();
+                Content();
+                Routes();
+                ContentChecks.Run();
+            }
+            finally { Catalog.Use(active); }
         }
 
         static void Content()

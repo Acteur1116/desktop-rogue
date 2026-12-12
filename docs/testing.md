@@ -4,7 +4,7 @@
 
 ## 本地构建
 
-使用 Unity 2022.3.62f3 和 Windows Build Support（Mono）。先保存场景并退出 Play，在编辑器选择 **Ember Hollow → Run Checks**。检查入口会验证编辑器版本、首场景、控制器和摄像机，再调用规则与像素测试。Console 出现 `PASS: Main scene, 9000 maps, 16 routes, combat, items, transitions, saves, unlocks, audio and pixel rendering.` 表示通过。
+使用 Unity 2022.3.62f3 和 Windows Build Support（Mono）。先保存场景并退出 Play，在编辑器选择 **Ember Hollow → Run Checks**。检查入口会验证编辑器版本、首场景、控制器和摄像机，再调用规则与像素测试。Console 出现 `PASS: Main scene, 9000 maps, 16 routes, combat, items, transitions, saves, unlocks, audio, content, 91 relic pairs, pools, v0.1 saves and pixel rendering.` 表示通过。
 
 选择 **Ember Hollow → Build Windows x64** 会先执行同一套检查，再在 `Builds/Windows` 输出播放器。不要单独复制 exe，需要同时保留 UnityPlayer.dll、EmberHollow_Data、MonoBleedingEdge 等文件。
 
@@ -40,10 +40,14 @@ if ($LASTEXITCODE -ne 0) { throw "构建失败，请查看 Logs/BuildWindows.log
 | P01 | 用独立临时目录写入、覆盖、损坏、读取新版本 | 主备恢复、只读保护、静音和音量保持 |
 | P02 | 安全点恢复、购买、暗室、分支换章 | 物品与余额一致，下一张地图不变，战斗不覆盖安全点 |
 | P03 | 四次达成传承条件，轮换开局装备 | 每次只带一件，结算后无续局，不重复记账 |
+| C01 | 实际配置与无效数据 | 校验主表、数值、来源池、区域和敌群，拒绝重复编号及非法值 |
+| C02 | 91 对遗物双向拾取、恢复后射击 | 快照、射速、移动、弹数、伤害、穿透、反弹和速度一致 |
+| C03 | 旧版第二章存档与改动后的基础值 | 默认配置下快照一致，调高生命上限时保留损血量 |
+| C04 | 切换敌人种类、回收粒子和穿透弹 | 对象可复用，不残留上一轮状态与命中目标 |
 | A01 | 合成全部 19 种短音 | 首尾归零，波形非空且单条峰值低于满幅 |
 | V01 | 为固定种子第一层的每个房间生成像素帧 | 尺寸为 480×300，至少 32 种颜色，文字和画面质量另行检查 |
 
-这些检查覆盖了构造场景中的规则分支。它们没有自动从第一间房打到最终首领，也没有代替不同 DPI、键盘硬件和真实手感测试。
+地图、遗物配对、角色初始存档及像素帧测试使用实际配置，固定战斗数值和 16 条路线使用基准配置。这些检查覆盖了构造场景中的规则分支。它们没有自动从第一间房打到最终首领，也没有代替不同 DPI、键盘硬件和真实手感测试。
 
 ## 人工回归
 

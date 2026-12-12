@@ -174,7 +174,8 @@ namespace DesktopRogue
         void Hud(Game game)
         {
             Box(0,0,480,33,Ink);
-            for (int i = 0; i < game.MaxHp; i++)
+            if(game.MaxHp>10) Sprite(Heart,16,11,Red,0x95243e,0);
+            else for (int i = 0; i < game.MaxHp; i++)
                 Sprite(Heart,16+11*i,11,i < game.Hp ? Red : 0x434456,0x95243e,0);
             Coin(16,24);
             Bomb(54,24);

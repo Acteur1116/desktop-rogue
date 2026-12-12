@@ -20,9 +20,9 @@ namespace DesktopRogue
         }
     }
 
-    internal enum RoomKind { Start, Battle, Shrine, Shop, Boss, Secret }
-    internal enum Monster { Wisp, Eye, Beetle, Moth, Spore, Totem, Shade, Keeper }
-    internal enum Loot { Coin, Heart, Bomb, Relic, Portal, Charm }
+    internal enum RoomKind { Start = 0, Battle = 1, Shrine = 2, Shop = 3, Boss = 4, Secret = 5 }
+    internal enum Monster { Wisp = 0, Eye = 1, Beetle = 2, Moth = 3, Spore = 4, Totem = 5, Shade = 6, Keeper = 7 }
+    internal enum Loot { Coin = 0, Heart = 1, Bomb = 2, Relic = 3, Portal = 4, Charm = 5 }
 
     internal sealed class Enemy
     {
@@ -31,14 +31,23 @@ namespace DesktopRogue
         public float Cooldown, Flash, Windup, Dash, Chill;
         public int Hp, MaxHp, Pattern;
         public int Radius { get { return Kind == Monster.Keeper ? 17 : 8; } }
+        public Enemy() { }
         public Enemy(Monster kind, V pos, int floor, float delay)
         {
-            Kind = kind;
-            Pos = pos;
-            Cooldown = delay;
-            MaxHp = Hp = kind == Monster.Keeper ? 44 + 24 * floor :
-                         (kind == Monster.Wisp || kind == Monster.Moth ? 3 :
-                         kind == Monster.Totem ? 7 : 5) + floor;
+            Reset(kind,pos,floor,delay);
+        }
+
+        public Enemy Reset(Monster kind,V pos,int floor,float delay)
+        {
+            Kind=kind;
+            Pos=pos;
+            Velocity=default;
+            Cooldown=delay;
+            Flash=Windup=Dash=Chill=0;
+            Pattern=0;
+            var info=Catalog.Monsters[(int)kind];
+            MaxHp=Hp=info.Hp+floor*info.Growth;
+            return this;
         }
     }
 
@@ -85,7 +94,7 @@ namespace DesktopRogue
     internal static class Dungeon
     {
         // Grow a tree on a 5x5 map. Every later room has exactly one parent.
-        public static List<Room> Generate(Random rng, int floor, int branch = 0)
+        public static List<Room> Generate(Random rng, int floor, int branch = 0, Reuse<Enemy> pool = null)
         {
             Chapter area = Catalog.Regions[(int)Catalog.Route(floor, branch)];
             var rooms = new List<Room> { new Room { Kind = RoomKind.Start, Seed = rng.Next() } };
@@ -134,7 +143,7 @@ namespace DesktopRogue
             leaves[leaves.Count - 1].Kind = RoomKind.Shrine;
             leaves[1].Kind = RoomKind.Shop;
             AddSecret(rooms,rng);
-            foreach (Room room in rooms) Populate(room, floor, area);
+            foreach (Room room in rooms) Populate(room, floor, area,pool);
             return rooms;
         }
 
@@ -163,20 +172,20 @@ namespace DesktopRogue
             rooms.Add(secret);
         }
 
-        static void Populate(Room room, int floor, Chapter area)
+        static void Populate(Room room, int floor, Chapter area, Reuse<Enemy> pool)
         {
             var rng = new Random(room.Seed);
             switch (room.Kind)
             {
                 case RoomKind.Boss:
-                    room.Enemies.Add(new Enemy(Monster.Keeper, Room.Center, floor, 1.2f));
+                    room.Enemies.Add((pool?.Rent() ?? new Enemy()).Reset(Monster.Keeper, Room.Center, floor, 1.2f));
                     break;
                 case RoomKind.Shrine:
-                    var pool = Catalog.ShrinePool;
-                    int id = rng.Next(pool.Length);
-                    int other = (id + rng.Next(1,pool.Length)) % pool.Length;
-                    room.Drops.Add(new Drop(Loot.Relic,new V(174,168),0,(int)pool[id]));
-                    room.Drops.Add(new Drop(Loot.Relic,new V(306,168),0,(int)pool[other]));
+                    var options = Catalog.ShrinePool;
+                    int id = rng.Next(options.Length);
+                    int other = (id + rng.Next(1,options.Length)) % options.Length;
+                    room.Drops.Add(new Drop(Loot.Relic,new V(174,168),0,(int)options[id]));
+                    room.Drops.Add(new Drop(Loot.Relic,new V(306,168),0,(int)options[other]));
                     break;
                 case RoomKind.Secret:
                     room.Drops.Add(new Drop(Loot.Relic,Room.Center,0,
@@ -192,13 +201,13 @@ namespace DesktopRogue
                     room.Drops.Add(new Drop(Loot.Charm, new V(312,110), 4,rng.Next(Catalog.Charms.Length)));
                     break;
                 case RoomKind.Battle:
-                    PopulateBattle(room, floor, area, rng);
+                    PopulateBattle(room, floor, area, rng,pool);
                     break;
             }
         }
 
         // Keep the reward zone and the approach to each door clear.
-        static void PopulateBattle(Room room, int floor, Chapter area, Random rng)
+        static void PopulateBattle(Room room, int floor, Chapter area, Random rng, Reuse<Enemy> pool)
         {
             int mirror = rng.Next(2)==0 ? 1 : -1;
             void Rock(int x, int y) => room.Rocks.Add(Room.Center + new V(mirror*x,y));
@@ -231,7 +240,7 @@ namespace DesktopRogue
             int count = Math.Min(3 + floor/2 + rng.Next(2), spots.Count);
             int first = rng.Next(area.Enemies.Length);
             for (int j=0; j<count; j++)
-                room.Enemies.Add(new Enemy(area.Enemies[(j+first)%area.Enemies.Length],
+                room.Enemies.Add((pool?.Rent() ?? new Enemy()).Reset(area.Enemies[(j+first)%area.Enemies.Length],
                     spots[j],floor,.8f+.28f*j));
         }
     }

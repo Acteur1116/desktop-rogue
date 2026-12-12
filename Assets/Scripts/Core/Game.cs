@@ -54,17 +54,17 @@ namespace DesktopRogue
         public bool Intro = true, Walking;
         public string Message = "";
         float fireTimer, portalDelay;
-        public int Damage => Stats.Damage + Count(Relic.Ruby);
-        public float FireDelay => Math.Max(.085f, Stats.Delay * (float)Math.Pow(.8,Count(Relic.Feather)) *
+        public int Damage => Stats.Damage + Bonus(Relic.Ruby);
+        public float FireDelay => Math.Max(.085f, Stats.Delay * (float)Math.Pow(1-Catalog.Items[(int)Relic.Feather].Power/100.0,Count(Relic.Feather)) *
             (Haste > 0 ? .55f : 1));
-        public int Speed => Stats.Speed + 15 * Count(Relic.Bell);
+        public int Speed => Stats.Speed + Bonus(Relic.Bell);
 
         public Game(int seed, Hero character = Hero.Lantern)
         {
             Character = character;
             Hp = MaxHp = Stats.Hp;
             Active = Stats.Active;
-            Bombs = character == Hero.Lantern ? 5 : 3;
+            Bombs = Stats.Bombs;
             Seed = seed;
             rng = new Random(seed);
             NextFloor(0);
@@ -72,10 +72,11 @@ namespace DesktopRogue
 
         void NextFloor(int branch)
         {
+            ReleaseFloor();
             Location = Catalog.Route(++Floor,branch);
             if (branch == 1) Branches |= 1 << (Floor-2);
-            Rooms = Dungeon.Generate(rng, Floor,branch);
-            Shield = Count(Relic.Halo);
+            Rooms = Dungeon.Generate(rng, Floor,branch,enemies);
+            Shield = Bonus(Relic.Halo);
             Enter(Rooms[0], Room.Center);
         }
 
@@ -86,7 +87,8 @@ namespace DesktopRogue
             Here.Visited = true;
             Player = pos;
             Invincible = Math.Max(Invincible, .75f);
-            Shots.Clear();
+            ClearShots();
+            foreach(var spark in Sparks) particles.Return(spark);
             Sparks.Clear();
             Blast = Shake = MessageTime = 0;
             fireTimer = RoomTime = 0;
@@ -109,22 +111,23 @@ namespace DesktopRogue
         void Activate()
         {
             if (Charge < MaxCharge) { Notify("法器充能不足，清房可补充"); return; }
+            float power=Catalog.Charms[(int)Active].Power;
             switch (Active)
             {
                 case Charm.Bloom:
                     if (Hp == MaxHp) { Notify("生命已满"); return; }
-                    Hp = Math.Min(MaxHp,Hp+2);
+                    Hp = Math.Min(MaxHp,Hp+(int)power);
                     break;
                 case Charm.Gale:
-                    Shots.RemoveAll(s => s.Hostile);
-                    Haste = 5;
+                    ClearShots(true);
+                    Haste = power;
                     break;
                 case Charm.Aegis:
-                    Invincible = 4;
+                    Invincible = power;
                     break;
                 case Charm.Nova:
                     if (Here.Clear) { Notify("房间内没有敌人"); return; }
-                    foreach (Enemy enemy in Here.Enemies) Hit(enemy,12);
+                    foreach (Enemy enemy in Here.Enemies) Hit(enemy,(int)power);
                     break;
             }
             Events |= Cue.Charm;
@@ -163,7 +166,7 @@ namespace DesktopRogue
                     fireTimer = FireDelay;
                     Events |= Cue.Shot;
                     Shoot(Player, Aim, false);
-                    for (int j = 0; j < Count(Relic.Moons) + (Character == Hero.Falcon ? 1 : 0); j++)
+                    for (int j = 0; j < Bonus(Relic.Moons) + (Character == Hero.Falcon ? 1 : 0); j++)
                         Shoot(Player, Aim.Turn((j % 2 == 0 ? 1 : -1) * .18f * (1 + j / 2)), false);
                 }
             }
@@ -174,10 +177,10 @@ namespace DesktopRogue
                 BlastOrigin = Player;
                 Blast = .27f;
                 Shake = .16f;
-                Shots.RemoveAll(s => s.Hostile);
+                ClearShots(true);
                 Here.Rocks.RemoveAll(p => (p - Player).Length <= 84);
                 foreach (Enemy enemy in Here.Enemies)
-                    if ((enemy.Pos - Player).Length <= 84 + enemy.Radius) Hit(enemy, 12 + 6*Count(Relic.Furnace));
+                    if ((enemy.Pos - Player).Length <= 84 + enemy.Radius) Hit(enemy, 12 + Bonus(Relic.Furnace));
                 for (int i=0; i<4; i++)
                 {
                     var neighbor = Here.Exits[i];
@@ -201,9 +204,13 @@ namespace DesktopRogue
                     Here.Enemies.RemoveAt(i);
                     Kills++;
                     if (enemy.Kind == Monster.Spore)
-                        foreach (int side in new[]{-1,1})
-                            Here.Enemies.Add(new Enemy(Monster.Wisp,Constrain(enemy.Pos+new V(12*side,0),8),
-                                Floor,.7f) { Hp = 2, MaxHp = 2 });
+                        for(int side=-1;side<=1;side+=2)
+                        {
+                            var child=enemies.Rent().Reset(Monster.Wisp,Constrain(enemy.Pos+new V(12*side,0),8),Floor,.7f);
+                            child.Hp=child.MaxHp=2;
+                            Here.Enemies.Add(child);
+                        }
+                    ReleaseEnemy(enemy);
                     Burst(enemy.Pos, 0xff756f, 15);
                 }
                 else UpdateEnemy(enemy);
@@ -217,7 +224,7 @@ namespace DesktopRogue
                 p.Pos += p.Speed * Step;
                 p.Speed *= .91f;
                 p.Life -= Step;
-                if (p.Life <= 0) Sparks.RemoveAt(i);
+                if (p.Life <= 0) { Sparks.RemoveAt(i); particles.Return(p); }
             }
         }
 
@@ -258,12 +265,18 @@ namespace DesktopRogue
 
         void Shoot(V pos, V dir, bool hostile, float speed = 236)
         {
-            int pierces = hostile ? 0 : Count(Relic.Needle) + (Character == Hero.Bulwark ? 1 : 0);
-            if (!hostile) speed += 40 * Count(Relic.Quill);
-            Shots.Add(new Shot { Pos = pos, Speed = dir * speed, Hostile = hostile,
-                Pierces = pierces, Bounces = hostile ? 0 : Count(Relic.Prism),
-                HitTargets = pierces > 0 ? new List<Enemy>() : null,
-                Life = hostile ? 6 : 1.8f, Damage = hostile ? 1 : Damage });
+            int pierces = hostile ? 0 : Bonus(Relic.Needle) + (Character == Hero.Bulwark ? 1 : 0);
+            if (!hostile) speed += Bonus(Relic.Quill);
+            var shot=ammo.Rent();
+            shot.Pos=pos;
+            shot.Speed=dir*speed;
+            shot.Hostile=hostile;
+            shot.Pierces=pierces;
+            shot.Bounces=hostile ? 0 : Bonus(Relic.Prism);
+            if(pierces>0 && shot.HitTargets==null) shot.HitTargets=new List<Enemy>(4);
+            shot.Life=hostile ? 6 : 1.8f;
+            shot.Damage=hostile ? 1 : Damage;
+            Shots.Add(shot);
         }
 
         void UpdateShots()
@@ -295,10 +308,10 @@ namespace DesktopRogue
                     s.Pos = Constrain(s.Pos,0);
                     s.Bounces--;
                 }
-                else if (wallX || wallY) { Shots.RemoveAt(i); continue; }
+                else if (wallX || wallY) { RemoveShot(i); continue; }
                 if (s.Life <= 0 || Blocked(s.Pos,3))
                 {
-                    Shots.RemoveAt(i);
+                    RemoveShot(i);
                     continue;
                 }
                 if (s.Hostile)
@@ -306,7 +319,7 @@ namespace DesktopRogue
                     if ((Player - s.Pos).Length < 10)
                     {
                         Hurt();
-                        Shots.RemoveAt(i);
+                        RemoveShot(i);
                     }
                 }
                 else
@@ -316,13 +329,13 @@ namespace DesktopRogue
                         if (e.Hp <= 0 || (s.Pos - e.Pos).Length > e.Radius + 3) continue;
                         if (s.HitTargets != null && s.HitTargets.Contains(e)) continue;
                         Hit(e, s.Damage);
-                        e.Chill = .6f * Count(Relic.Frost);
+                        e.Chill = Power(Relic.Frost);
                         if (s.Pierces > 0)
                         {
                             s.Pierces--;
                             s.HitTargets.Add(e);
                         }
-                        else Shots.RemoveAt(i);
+                        else RemoveShot(i);
                         break;
                     }
                 }
@@ -350,6 +363,8 @@ namespace DesktopRogue
 
         void UpdateEnemy(Enemy e)
         {
+            var info=Catalog.Monsters[(int)e.Kind];
+            float speed=info.Speed+Floor*info.SpeedGrowth;
             V before = e.Pos;
             V diff = Player - e.Pos;
             V dir = diff.Unit;
@@ -366,7 +381,7 @@ namespace DesktopRogue
                 if (e.Windup <= 0) e.Dash = .52f;
             }
             else if (e.Kind == Monster.Wisp)
-                e.Pos += dir * ((28 + 5 * Floor) * Step);
+                e.Pos += dir * (speed * Step);
             else if (e.Kind == Monster.Beetle)
             {
                 if (e.Cooldown <= 0)
@@ -376,11 +391,11 @@ namespace DesktopRogue
                     e.Windup = .55f;
                     e.Cooldown = 2.5f;
                 }
-                else e.Pos += dir * (17 * Step);
+                else e.Pos += dir * (speed * Step);
             }
             else if (e.Kind == Monster.Eye)
             {
-                e.Pos += dir * (Math.Sign(diff.Length - 113) * 19 * Step);
+                e.Pos += dir * (Math.Sign(diff.Length - 113) * speed * Step);
                 if (e.Cooldown <= 0)
                 {
                     Shoot(e.Pos, dir, true, 73 + Floor * 8);
@@ -389,10 +404,10 @@ namespace DesktopRogue
             }
             else if (e.Kind == Monster.Moth)
             {
-                e.Pos += dir.Turn(.92f*(float)Math.Sin(RoomTime*4 + e.MaxHp)) * ((40+Floor*5)*Step);
+                e.Pos += dir.Turn(.92f*(float)Math.Sin(RoomTime*4 + e.MaxHp)) * (speed*Step);
             }
             else if (e.Kind == Monster.Spore)
-                e.Pos += dir * (21*Step);
+                e.Pos += dir * (speed*Step);
             else if (e.Kind == Monster.Totem)
             {
                 if (e.Cooldown <= 0)
@@ -405,7 +420,7 @@ namespace DesktopRogue
             }
             else if (e.Kind == Monster.Shade)
             {
-                e.Pos += dir.Turn(1.15f) * (43*Step);
+                e.Pos += dir.Turn(1.15f) * (speed*Step);
                 if (e.Cooldown <= 0)
                 {
                     Shoot(e.Pos,dir.Turn(.22f),true,88);
@@ -413,7 +428,7 @@ namespace DesktopRogue
                     e.Cooldown=1.95f;
                 }
             }
-            else UpdateKeeper(e,dir);
+            else UpdateKeeper(e,dir,speed);
             if (e.Chill > 0)
             {
                 e.Pos = before + (e.Pos-before)*.55f;
@@ -430,10 +445,10 @@ namespace DesktopRogue
             if ((Player - e.Pos).Length < e.Radius + 6) Hurt();
         }
 
-        void UpdateKeeper(Enemy e,V dir)
+        void UpdateKeeper(Enemy e,V dir,float speed)
         {
             bool enraged = e.Hp*2 <= e.MaxHp;
-            e.Pos += dir * ((19+Floor*3)*Step);
+            e.Pos += dir * (speed*Step);
             if (e.Cooldown > 0) return;
             int pattern = e.Pattern++;
             e.Cooldown = (enraged ? 1.24f : 1.62f) - .08f*Floor;
@@ -481,7 +496,7 @@ namespace DesktopRogue
 
         void Reward()
         {
-            Shots.Clear();
+            ClearShots();
             Events |= Here.Kind == RoomKind.Boss ? Cue.Keeper : Cue.Clear;
             Charge = Math.Min(MaxCharge,Charge+1);
             if (Here.Kind == RoomKind.Boss)
@@ -492,14 +507,14 @@ namespace DesktopRogue
                     portalDelay = .6f;
                     for (int route=0; route<2; route++)
                         Here.Drops.Add(new Drop(Loot.Portal,new V(164+152*route,168),0,route));
-                    Hp = Math.Min(MaxHp,Hp + 2 + Count(Relic.Mercy));
+                    Hp = Math.Min(MaxHp,Hp + 2 + Bonus(Relic.Mercy));
                     Bombs++;
                 }
                 return;
             }
             var random = new Random(Here.Seed);
-            for (int j=0; j<Count(Relic.Coin); j++)
-                Here.Drops.Add(new Drop(Loot.Coin,new V(210+j*15,144)));
+            for (int j=0; j<Bonus(Relic.Coin); j++)
+                Here.Drops.Add(new Drop(Loot.Coin,new V(210+(j%5)*15,144-(j/5)*16)));
             Here.Drops.Add(new Drop(Loot.Coin, new V(210,168)));
             Here.Drops.Add(new Drop(Loot.Coin, new V(270,168)));
             Here.Drops.Add(new Drop(random.Next(3) == 0 ? Loot.Bomb : Loot.Heart, new V(240,198)));
@@ -511,7 +526,7 @@ namespace DesktopRogue
             {
                 Drop d = Here.Drops[i];
                 float distance = (d.Pos - Player).Length;
-                if (d.Kind == Loot.Coin && distance < 75 * Count(Relic.Magnet))
+                if (d.Kind == Loot.Coin && distance < Bonus(Relic.Magnet))
                     d.Pos += (Player - d.Pos).Unit * (210 * Step);
                 if (distance > 13 || Coins < d.Price || (d.Kind == Loot.Heart && Hp >= MaxHp)) continue;
                 if (d.Kind == Loot.Portal)
@@ -538,8 +553,8 @@ namespace DesktopRogue
                         Inventory[d.Id]++;
                         switch ((Relic)d.Id)
                         {
-                            case Relic.Wick: Hp = ++MaxHp; break;
-                            case Relic.Halo: Shield++; break;
+                            case Relic.Wick: MaxHp+=(int)Catalog.Items[d.Id].Power; Hp=MaxHp; break;
+                            case Relic.Halo: Shield+=(int)Catalog.Items[d.Id].Power; break;
                             case Relic.Furnace: Bombs += 2; break;
                         }
                         var item = Catalog.Items[d.Id];
@@ -555,9 +570,14 @@ namespace DesktopRogue
         void Burst(V pos, int color, int count)
         {
             for (int i = 0; i < count; i++)
-                Sparks.Add(new Spark { Pos = pos, Color = color,
-                    Speed = new V(fx.Next(26,118),0).Turn((float)fx.NextDouble() * 6.28f),
-                    Life = .14f + (float)fx.NextDouble() * .22f });
+            {
+                var spark=particles.Rent();
+                spark.Pos=pos;
+                spark.Color=color;
+                spark.Speed=new V(fx.Next(26,118),0).Turn((float)fx.NextDouble()*6.28f);
+                spark.Life=.14f+(float)fx.NextDouble()*.22f;
+                Sparks.Add(spark);
+            }
         }
     }
 }

@@ -1,0 +1,300 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 34ade3772e139bd4243ed27f447f24ed, type: 3}
+  m_Name: GameContent
+  m_EditorClassIdentifier: 
+  data:
+    Monsters:
+    - Id: 0
+      Name: "\u6E38\u706B"
+      Hp: 3
+      Growth: 1
+      Speed: 28
+      SpeedGrowth: 5
+    - Id: 1
+      Name: "\u72EC\u773C"
+      Hp: 5
+      Growth: 1
+      Speed: 19
+      SpeedGrowth: 0
+    - Id: 2
+      Name: "\u7532\u866B"
+      Hp: 5
+      Growth: 1
+      Speed: 17
+      SpeedGrowth: 0
+    - Id: 3
+      Name: "\u98DE\u86FE"
+      Hp: 3
+      Growth: 1
+      Speed: 40
+      SpeedGrowth: 5
+    - Id: 4
+      Name: "\u5B62\u56CA"
+      Hp: 5
+      Growth: 1
+      Speed: 21
+      SpeedGrowth: 0
+    - Id: 5
+      Name: "\u56FE\u817E"
+      Hp: 7
+      Growth: 1
+      Speed: 0
+      SpeedGrowth: 0
+    - Id: 6
+      Name: "\u5E7D\u5F71"
+      Hp: 5
+      Growth: 1
+      Speed: 43
+      SpeedGrowth: 0
+    - Id: 7
+      Name: "\u5B88\u536B"
+      Hp: 44
+      Growth: 24
+      Speed: 19
+      SpeedGrowth: 3
+    Heroes:
+    - Id: 0
+      Bombs: 5
+      Name: "\u5B88\u706F\u4EBA"
+      Trait: "\u591A\u5E26\u4E24\u679A\u9707\u7206"
+      Hp: 6
+      Speed: 110
+      Damage: 2
+      Color: 16756034
+      Delay: 0.24
+      Active: 0
+    - Id: 1
+      Bombs: 3
+      Name: "\u5DE1\u98CE\u5BA2"
+      Trait: "\u75BE\u884C \xB7 \u53CC\u53D1\u6563\u5C04"
+      Hp: 4
+      Speed: 139
+      Damage: 1
+      Color: 6548955
+      Delay: 0.19
+      Active: 1
+    - Id: 2
+      Bombs: 3
+      Name: "\u94F8\u7532\u5E08"
+      Trait: "\u91CD\u5F39 \xB7 \u5929\u751F\u7A7F\u900F"
+      Hp: 8
+      Speed: 90
+      Damage: 4
+      Color: 16742231
+      Delay: 0.39
+      Active: 2
+    - Id: 3
+      Bombs: 3
+      Name: "\u5360\u661F\u5E08"
+      Trait: "\u661F\u5F39\u5FAE\u8FFD\u8E2A"
+      Hp: 5
+      Speed: 115
+      Damage: 2
+      Color: 13736447
+      Delay: 0.26
+      Active: 3
+    Charms:
+    - Id: 0
+      Name: "\u6625\u9732\u74F6"
+      Description: "\u6062\u590D {n} \u70B9\u751F\u547D"
+      Power: 2
+      Color: 9694602
+    - Id: 1
+      Name: "\u98CE\u606F\u7B1B"
+      Description: "\u6E05\u9664\u654C\u5F39\uFF0C\u75BE\u5C04 {n} \u79D2"
+      Power: 5
+      Color: 6872039
+    - Id: 2
+      Name: "\u94DC\u955C"
+      Description: "\u65E0\u654C {n} \u79D2"
+      Power: 4
+      Color: 16755550
+    - Id: 3
+      Name: "\u661F\u76D8"
+      Description: "\u5168\u573A\u654C\u4EBA\u53D7 {n} \u4F24\u5BB3"
+      Power: 12
+      Color: 13604607
+    Items:
+    - Id: 0
+      Name: "\u8D64\u7389"
+      Description: "\u4F24\u5BB3 +{n}"
+      Power: 1
+      Color: 16737627
+    - Id: 1
+      Name: "\u71D5\u7FBD"
+      Description: "\u5C04\u51FB\u95F4\u9694 -{n}%"
+      Power: 20
+      Color: 7725823
+    - Id: 2
+      Name: "\u53CC\u6708"
+      Description: "\u4FA7\u5F39 +{n}"
+      Power: 1
+      Color: 12815103
+    - Id: 3
+      Name: "\u706F\u82AF"
+      Description: "\u751F\u547D\u4E0A\u9650 +{n}\uFF0C\u56DE\u6EE1"
+      Power: 1
+      Color: 16751939
+    - Id: 4
+      Name: "\u98CE\u94C3"
+      Description: "\u79FB\u901F +{n}"
+      Power: 15
+      Color: 9174921
+    - Id: 5
+      Name: "\u78C1\u77F3"
+      Description: "\u5438\u91D1\u5E01\u8303\u56F4 +{n}"
+      Power: 75
+      Color: 16766338
+    - Id: 6
+      Name: "\u94F6\u68AD"
+      Description: "\u7A7F\u900F\u76EE\u6807 +{n}"
+      Power: 1
+      Color: 11789291
+    - Id: 7
+      Name: "\u68F1\u6676"
+      Description: "\u649E\u5899\u53CD\u5F39 +{n}"
+      Power: 1
+      Color: 7980287
+    - Id: 8
+      Name: "\u971C\u9732"
+      Description: "\u547D\u4E2D\u51CF\u901F\u65F6\u95F4 +{n} \u79D2"
+      Power: 0.6
+      Color: 7077881
+    - Id: 9
+      Name: "\u70BD\u6838"
+      Description: "\u9707\u7206\u4F24\u5BB3 +{n}\uFF0C\u8865 2 \u679A"
+      Power: 6
+      Color: 16220240
+    - Id: 10
+      Name: "\u91D1\u7A57"
+      Description: "\u6218\u6597\u5BA4\u989D\u5916\u6389 {n} \u91D1"
+      Power: 1
+      Color: 16763987
+    - Id: 11
+      Name: "\u6708\u73AF"
+      Description: "\u6BCF\u5C42\u62A4\u76FE +{n}\uFF0C\u7ACB\u5373\u751F\u6548"
+      Power: 1
+      Color: 10792959
+    - Id: 12
+      Name: "\u58A8\u7FCE"
+      Description: "\u5F39\u901F +{n}"
+      Power: 40
+      Color: 15899097
+    - Id: 13
+      Name: "\u82D4\u82BD"
+      Description: "\u51FB\u8D25\u5B88\u536B\u989D\u5916\u56DE\u8840 +{n}"
+      Power: 1
+      Color: 8707957
+    ShrinePool: 000000000100000002000000030000000600000007000000080000000b0000000c00000004000000
+    ShopPool: 0000000005000000040000000a000000090000000d00000001000000030000000c0000000b000000
+    SecretPool: 0200000007000000060000000b0000000900000008000000
+    Regions:
+    - Id: 0
+      Name: "\u82D4\u706F\u5730\u7A96"
+      Keeper: "\u82D4\u51A0\u5B88\u536B"
+      Feature: "\u82D4\u85D3\u77F3\u9635"
+      Tile: 2703686
+      Stone: 4544362
+      Moss: 3568728
+      Accent: 8636529
+      Layout: 0
+      Ground: 0
+      Enemies: 000000000100000002000000
+    - Id: 1
+      Name: "\u7D2B\u6676\u6D1E\u7A9F"
+      Keeper: "\u6676\u7FFC\u86DB\u540E"
+      Feature: "\u6676\u7C07\u63A9\u4F53"
+      Tile: 3748684
+      Stone: 5786994
+      Moss: 7953560
+      Accent: 15374827
+      Layout: 1
+      Ground: 1
+      Enemies: 03000000040000000200000001000000
+    - Id: 2
+      Name: "\u6C89\u949F\u6C34\u9053"
+      Keeper: "\u6F6E\u6C50\u4E4B\u773C"
+      Feature: "\u6D45\u6C34\u51CF\u901F"
+      Tile: 1851480
+      Stone: 3626612
+      Moss: 2652048
+      Accent: 6481407
+      Layout: 2
+      Ground: 2
+      Enemies: 01000000030000000500000000000000
+    - Id: 3
+      Name: "\u4F59\u70EC\u7194\u4E95"
+      Keeper: "\u8D64\u7089\u5DE8\u7532"
+      Feature: "\u5468\u671F\u55B7\u706B"
+      Tile: 4993329
+      Stone: 7030344
+      Moss: 10373427
+      Accent: 16750935
+      Layout: 3
+      Ground: 3
+      Enemies: 02000000050000000000000004000000
+    - Id: 4
+      Name: "\u65E0\u58F0\u9675\u6BBF"
+      Keeper: "\u5B88\u5893\u661F\u4F7F"
+      Feature: "\u77F3\u68FA\u5C4F\u969C"
+      Tile: 3748935
+      Stone: 5394017
+      Moss: 7816547
+      Accent: 16745135
+      Layout: 4
+      Ground: 4
+      Enemies: 06000000010000000500000003000000
+    - Id: 5
+      Name: "\u8346\u68D8\u82B1\u56ED"
+      Keeper: "\u88C2\u854A\u5973\u738B"
+      Feature: "\u5468\u671F\u5C16\u523A"
+      Tile: 2506549
+      Stone: 4412759
+      Moss: 4683076
+      Accent: 13756777
+      Layout: 5
+      Ground: 5
+      Enemies: 04000000020000000300000006000000
+    - Id: 6
+      Name: "\u6D6E\u5F71\u88C2\u8C37"
+      Keeper: "\u566C\u5149\u4E4B\u77B3"
+      Feature: "\u6697\u6D41\u51CF\u901F"
+      Tile: 2696779
+      Stone: 4932214
+      Moss: 5587088
+      Accent: 10455807
+      Layout: 6
+      Ground: 6
+      Enemies: 06000000050000000000000001000000
+    - Id: 7
+      Name: "\u6668\u661F\u5723\u5854"
+      Keeper: "\u767D\u663C\u88C1\u51B3\u8005"
+      Feature: "\u5149\u67F1\u8F6E\u8F6C"
+      Tile: 4277072
+      Stone: 6711159
+      Moss: 9469252
+      Accent: 16768136
+      Layout: 7
+      Ground: 7
+      Enemies: 05000000010000000300000002000000
+    - Id: 8
+      Name: "\u6C38\u591C\u6DF1\u6E0A"
+      Keeper: "\u957F\u591C\u4E4B\u738B"
+      Feature: "\u6DF1\u6E0A\u6F6E\u6C50"
+      Tile: 3416120
+      Stone: 5455960
+      Moss: 8467536
+      Accent: 16736383
+      Layout: 8
+      Ground: 8
+      Enemies: 06000000020000000400000005000000

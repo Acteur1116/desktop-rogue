@@ -32,6 +32,7 @@ namespace DesktopRogue
 
         void Awake()
         {
+            GameContent.Load();
             if (!sceneCamera) sceneCamera = Camera.main;
             if (!sceneCamera) throw new InvalidOperationException("Assign the scene camera to EmberGame.");
             sceneCamera.orthographic = true;

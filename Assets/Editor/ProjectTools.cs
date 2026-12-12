@@ -47,8 +47,10 @@ namespace DesktopRogue
             {
                 if (opened) EditorSceneManager.CloseScene(preview, true);
             }
+            GameContent.Load();
+            AssetDatabase.SaveAssetIfDirty(AssetDatabase.LoadAssetAtPath<GameContent>(ContentEditor.Path));
             Checks.Run();
-            Debug.Log("PASS: Main scene, 9000 maps, 16 routes, combat, items, transitions, saves, unlocks, audio and pixel rendering.");
+            Debug.Log("PASS: Main scene, 9000 maps, 16 routes, combat, items, transitions, saves, unlocks, audio, content, 91 relic pairs, pools, v0.1 saves and pixel rendering.");
         }
 
         [MenuItem("Ember Hollow/Build Windows x64")]

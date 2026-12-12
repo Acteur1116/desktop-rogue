@@ -42,7 +42,7 @@ namespace DesktopRogue
             if(Unlocked(Gift))
             {
                 game.Inventory[(int)Gifts[Gift]]=1;
-                if(Gifts[Gift]==Relic.Halo) game.Shield=1;
+                if(Gifts[Gift]==Relic.Halo) game.Shield=(int)Catalog.Items[(int)Relic.Halo].Power;
             }
             Capture(game);
             return game;
