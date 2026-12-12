@@ -89,6 +89,7 @@ namespace DesktopRogue
             });
             if (report.summary.result != BuildResult.Succeeded)
                 throw new InvalidOperationException("Windows build: " + report.summary.result);
+            File.Copy("docs/Font-OFL.txt","Builds/Windows/Font-OFL.txt",true);
             File.Copy("docs/quickstart.txt","Builds/Windows/Quickstart.txt",true);
             Debug.Log("Built " + Output);
         }

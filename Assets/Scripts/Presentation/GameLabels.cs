@@ -139,10 +139,10 @@ namespace DesktopRogue
             int heroIdx = (int)game.Character;
             if (heroIdx >= 0 && heroIdx < HeroMottos.Length)
                 TextAt(HeroMottos[heroIdx],240,220,8,0xd9d2e9);
-            TextAt(keys.Name(9)+"   "+charm.Name+"   ·   "+charm.Effect,240,233,9,hero.Color,true);
+            TextAt(keys.Name(9)+"   "+charm.Name+"   ·   "+charm.Effect,240,237,9,hero.Color,true);
             TextAt("移速 "+hero.Speed+"     ·     发射间隔 "+hero.Delay.ToString("0.00")+" 秒     ·     震爆 "+game.Bombs,
-                240,245,8,0xffedae);
-            TextAt("B  开局遗物   ·   "+p.GiftName+"       K  操作与视听",240,260,9,Mint,true);
+                240,249,8,0xffedae);
+            TextAt("B  开局遗物   ·   "+p.GiftName+"       K  操作与视听",240,262,9,Mint,true);
             TextAt(confirm!="" ? "再次确认出发将覆盖续局    ·    Esc 取消" :
                 "A / D  切换     1 – 6  选择     Enter  新冒险     F1  手册",240,286,10,confirm!="" ? 0xff997a : 0xfff0d5,true);
         }
@@ -172,7 +172,7 @@ namespace DesktopRogue
                 TextAt(item.Name+"  ×"+game.Inventory[i]+"     "+item.Effect,350,71+line*10,8,item.Color,true);
                 line++;
             }
-            if(game.BagPages>1) TextAt("PgUp / PgDn     "+(keys.BagPage+1)+" / "+game.BagPages,350,226,8,Mint,true);
+            if(game.BagPages>1) TextAt("A / D  ·  PgUp / PgDn   "+(keys.BagPage+1)+" / "+game.BagPages,350,226,8,Mint,true);
             if(line==0) TextAt("去金色祭坛选择第一件遗物",350,135,9,0xbbc6d7);
             TextAt("伤害 "+game.Damage+"   ·   移速 "+game.Speed+"   ·   护盾 "+game.Shield,350,246,8,0xffefd1);
             TextAt("清房充能 +"+(1+game.Count(Relic.Battery)*(int)Catalog.Items[(int)Relic.Battery].Power)+"      ·      I  图鉴      ·      "+keys.Name(10)+" / Esc  返回",240,276,9,Mint,true);
@@ -245,7 +245,7 @@ namespace DesktopRogue
                 TextAt(confirm!="" ? "再按 "+confirm+" 将覆盖续局    ·    Esc 取消" :
                     (paused ? "Esc  继续       " : "") + "R  新地图       F2  同种子重开       C  选人",
                     240,211,10,confirm!="" ? 0xff997a : Mint,true);
-                TextAt("F1  手册     I  图鉴     M  音效 "+p.SoundLabel+"     − / +  音量      ·      通关 "+p.Wins+" 次",
+                TextAt("F1  手册     I  图鉴     M  音效 "+p.SoundLabel+"     - / +  音量      ·      通关 "+p.Wins+" 次",
                     240,239,9,0xc5dce3);
                 return;
             }

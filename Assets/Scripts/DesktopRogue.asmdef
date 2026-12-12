@@ -1,4 +1,7 @@
 {
   "name": "DesktopRogue",
-  "rootNamespace": "DesktopRogue"
+  "rootNamespace": "DesktopRogue",
+  "references": [
+    "UnityEngine.UI"
+  ]
 }

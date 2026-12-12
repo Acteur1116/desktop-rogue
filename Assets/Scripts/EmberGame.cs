@@ -35,21 +35,36 @@ namespace DesktopRogue
         }
         public bool Bind(KeyCode key)
         {
-            if(!Allowed.Contains(key) || (key!=Keys[Row] && Keys.Contains(key))) return false;
+            if(Row<0 || Row>=Keys.Length || !Allowed.Contains(key) || (key!=Keys[Row] && Keys.Contains(key))) return false;
             Keys[Row]=key;
             return true;
         }
+        public void ResetKeys() => Defaults.CopyTo(Keys,0);
+
+        public bool CaptureKey()
+        {
+            var key=Allowed.FirstOrDefault(k=>Input.GetKeyDown(k));
+            Waiting=!Bind(key);
+            Tip=Waiting?"按键已占用或保留，请换一个键":"";
+            return !Waiting;
+        }
+
+        public void Save()
+        {
+            for(int i=0;i<Keys.Length;i++) PlayerPrefs.SetInt(Prefix+i,(int)Keys[i]);
+            PlayerPrefs.SetInt(Prefix+"Music",Music);
+            PlayerPrefs.SetInt(Prefix+"Shake",Shake?1:0);
+            PlayerPrefs.SetInt(Prefix+"Calm",Calm?1:0);
+            PlayerPrefs.Save();
+        }
+
         public void Update()
         {
             if(Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.K))
             {
                 if(!Waiting)
                 {
-                    for(int i=0;i<Keys.Length;i++) PlayerPrefs.SetInt(Prefix+i,(int)Keys[i]);
-                    PlayerPrefs.SetInt(Prefix+"Music",Music);
-                    PlayerPrefs.SetInt(Prefix+"Shake",Shake?1:0);
-                    PlayerPrefs.SetInt(Prefix+"Calm",Calm?1:0);
-                    PlayerPrefs.Save();
+                    Save();
                     Row=-1;
                 }
                 Waiting=false;
@@ -59,9 +74,7 @@ namespace DesktopRogue
             if(Waiting)
             {
                 if(!Input.anyKeyDown) return;
-                var key=Allowed.FirstOrDefault(k=>Input.GetKeyDown(k));
-                Waiting=!Bind(key);
-                Tip=Waiting?"按键已占用或保留，请换一个键":"";
+                CaptureKey();
                 return;
             }
             if(Input.GetKeyDown(KeyCode.UpArrow)) Row=(Row+14)%15;
@@ -72,7 +85,7 @@ namespace DesktopRogue
             else if(Row==11) Music=Mathf.Clamp(Music+delta,0,10);
             else if(Row==12 && (accept || delta!=0)) Shake=!Shake;
             else if(Row==13 && (accept || delta!=0)) Calm=!Calm;
-            else if(Row==14 && accept) Defaults.CopyTo(Keys,0);
+            else if(Row==14 && accept) ResetKeys();
         }
     }
 
@@ -103,7 +116,6 @@ namespace DesktopRogue
         Sprite screenSprite;
         SpriteRenderer surface;
         GameLabels labels;
-        Font systemFont;
         double accumulated;
         bool bomb, activate;
 
@@ -111,6 +123,7 @@ namespace DesktopRogue
         {
             GameContent.Load();
             prefs.Load();
+            DisplaySettings.Apply();
             if (!sceneCamera) sceneCamera = Camera.main;
             if (!sceneCamera) throw new InvalidOperationException("Assign the scene camera to EmberGame.");
             sceneCamera.orthographic = true;
@@ -124,11 +137,7 @@ namespace DesktopRogue
                 new Vector2(.5f,.5f), Ppu, 0, SpriteMeshType.FullRect);
             surface = gameObject.AddComponent<SpriteRenderer>();
             surface.sprite = screenSprite;
-            if (!chineseFont)
-                systemFont = Font.CreateDynamicFontFromOSFont(new[] {
-                    "Microsoft YaHei UI", "Microsoft YaHei", "SimHei", "Noto Sans CJK SC", "PingFang SC", "Arial"
-                }, 24);
-            labels = new GameLabels(chineseFont ? chineseFont : systemFont);
+            labels=new GameLabels(chineseFont ? chineseFont : DisplaySettings.Font);
             string folder=System.IO.Path.Combine(Application.persistentDataPath,
                 Application.isEditor ? "Editor" : "Player");
             for(int i=0;i<slots.Length;i++) slots[i]=new SaveStore(folder,i);
@@ -301,28 +310,25 @@ namespace DesktopRogue
 
         void Update()
         {
-            if(Input.GetKeyDown(KeyCode.F11) && !Application.isEditor)
-            {
-                if(Screen.fullScreen) Screen.SetResolution(960,600,FullScreenMode.Windowed);
-                else Screen.SetResolution(Display.main.systemWidth,Display.main.systemHeight,FullScreenMode.FullScreenWindow);
-                return;
-            }
+            if(Input.GetKeyDown(KeyCode.F11)) { DisplaySettings.Toggle(); return; }
             if(prefs.Help)
             {
                 if(Input.GetKeyDown(KeyCode.F1) || Input.GetKeyDown(KeyCode.Escape))
                 {
                     prefs.Help=false;
+                    sounds.Play(Cue.Menu);
                     Present();
                 }
                 return;
             }
             if(cursor>=0) { ChooseSlot(); return; }
-            if(prefs.Open) { prefs.Update(); Present(); return; }
+            if(prefs.Open) { prefs.Update(); if(!prefs.Open) sounds.Play(Cue.Menu); Present(); return; }
             if(Input.GetKeyDown(KeyCode.F1) && !journal && game.Book<0)
             {
                 if(game.State==Phase.Playing) { game.Pause(); SaveSafe(); }
                 confirm="";
                 prefs.Help=true;
+                sounds.Play(Cue.Menu);
                 ClearInput();
                 Present();
                 return;
@@ -333,6 +339,7 @@ namespace DesktopRogue
                 if(game.State==Phase.Playing) { game.Pause(); SaveSafe(); }
                 confirm="";
                 prefs.Row=0;
+                sounds.Play(Cue.Menu);
                 ClearInput();
                 Present();
                 return;
@@ -390,7 +397,8 @@ namespace DesktopRogue
             }
             if(game.State==Phase.Atlas)
             {
-                int turn=Input.GetKeyDown(KeyCode.PageDown)?1:Input.GetKeyDown(KeyCode.PageUp)?-1:0;
+                int turn=Input.GetKeyDown(KeyCode.PageDown) || Input.GetKeyDown(KeyCode.D) || Input.GetKeyDown(KeyCode.RightArrow) ? 1 :
+                    Input.GetKeyDown(KeyCode.PageUp) || Input.GetKeyDown(KeyCode.A) || Input.GetKeyDown(KeyCode.LeftArrow) ? -1 : 0;
                 if(turn!=0)
                 {
                     int pages=game.BagPages;
@@ -474,7 +482,6 @@ namespace DesktopRogue
         {
             SaveSafe();
             sounds?.Dispose();
-            if (systemFont) Destroy(systemFont);
             if (screenSprite) Destroy(screenSprite);
             if (texture) Destroy(texture);
         }

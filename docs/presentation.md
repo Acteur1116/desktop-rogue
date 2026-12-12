@@ -40,3 +40,7 @@
 | 结算与交互 | 通关、失败、解锁、菜单 |
 
 同类发射音至少间隔 65 毫秒，其余同类音效至少间隔 85 毫秒。胜负音优先并停止其他声音。静音时冲刺虚线、受击闪烁、房门和解锁提示依然可见。自动测试检查非静音样本、峰值及首尾归零。设备输出、音量平衡和高密度交战时的辨识度仍需人工试听。
+
+## 像素中文字体
+
+Ember Lantern SC 是 [Fusion Pixel 12px 简体比例字体](https://github.com/TakWolf/fusion-pixel-font) 的改名子集。原始 [WOFF2 字形来源](https://github.com/therighttrousers/bodycheck/blob/6772647a0a7c8162f90e44bc9644cdeda1e74d4a/game/assets/fonts/fusion_pixel/fusion-pixel-12px-proportional-zh_hans.ttf.woff2) 由 TakWolf 等作者提供。按脚本和默认数据用字提取 TrueType 轮廓，保留 ASCII 和本项目用字。使用与再分发遵循 [SIL OFL 1.1](Font-OFL.txt)，Windows 包随附此许可。新增文案时需复查字形覆盖，未加载字库时使用系统字体。
