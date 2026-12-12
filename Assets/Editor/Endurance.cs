@@ -1,0 +1,138 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+
+namespace DesktopRogue
+{
+    // This driver can inspect the map, but advances a run exclusively via Tick inputs.
+    internal static class Endurance
+    {
+        static readonly V[] Moves={new V(1,0),new V(0,1),new V(-1,0),new V(0,-1),
+            new V(1,1),new V(-1,1),new V(-1,-1),new V(1,-1),default};
+
+        static V Aim(V diff)
+        {
+            float x=Math.Abs(diff.X),y=Math.Abs(diff.Y);
+            return new V(x<y*.414f?0:Math.Sign(diff.X),y<x*.414f?0:Math.Sign(diff.Y));
+        }
+
+        static V Dodge(Game g,Enemy target)
+        {
+            V best=default;
+            float high=float.MinValue;
+            foreach(var input in Moves)
+            {
+                V delta=input.Unit*(g.Speed*.1f);
+                float score=0;
+                for(int i=1;i<=3;i++)
+                {
+                    V p=g.Player+delta*i;
+                    if(p.X<41 || p.X>439 || p.Y<77 || p.Y>259) score-=40;
+                    foreach(var rock in g.Here.Rocks)
+                        if((rock-p).Length<18) score-=65;
+                    foreach(var e in g.Here.Enemies)
+                    {
+                        float d=(e.Pos-p).Length-e.Radius;
+                        if(d<32) score-=3*(32-d);
+                    }
+                    foreach(var s in g.Shots)
+                    {
+                        if(!s.Hostile) continue;
+                        float d=(s.Pos+s.Speed*(i*.1f)-p).Length;
+                        if(d<20) score-=6*(20-d);
+                    }
+                    foreach(var patch in g.Here.Patches)
+                        if((patch-p).Length<=23 && g.Pulse>1.6f) score-=30;
+                    V diff=target.Pos-p,axis=Aim(diff).Unit;
+                    score-=Math.Abs(diff.X*axis.Y-diff.Y*axis.X)*.7f+Math.Abs(diff.Length-74)*.35f;
+                }
+                if(score>high) { high=score; best=input; }
+            }
+            return best;
+        }
+
+        // Flood from a safe point just inside the desired exit, avoiding remaining rocks.
+        static V Navigate(Game g,V goal)
+        {
+            if((goal-g.Player).Length<21) return Aim(goal-g.Player);
+            var q=new Queue<V>();
+            var seen=new HashSet<(int,int)>();
+            q.Enqueue(goal);
+            while(q.Count>0)
+            {
+                V p=q.Dequeue();
+                if((p-g.Player).Length<13) return Aim(p-g.Player);
+                foreach(V m in Room.Directions)
+                {
+                    V to=p+m*10;
+                    if(to.X<41 || to.X>439 || to.Y<77 || to.Y>259 || !seen.Add(((int)to.X,(int)to.Y))) continue;
+                    if(g.Here.Rocks.All(r=>(r-to).Length>19)) q.Enqueue(to);
+                }
+            }
+            return Aim(goal-g.Player);
+        }
+
+        static string Play(int seed,Hero hero,int path)
+        {
+            var g=new Game(seed,hero);
+            var previous=g.Here;
+            int entered=0,peak=0;
+            V move=default;
+            for(int tick=0;tick<48000 && g.State==Phase.Playing;tick++)
+            {
+                if(previous!=g.Here) { previous=g.Here; entered=tick; }
+                if(tick-entered>3600) break;
+                if(!g.Here.Clear)
+                {
+                    var target=g.Here.Enemies[0];
+                    foreach(var enemy in g.Here.Enemies)
+                        if((enemy.Pos-g.Player).Length<(target.Pos-g.Player).Length) target=enemy;
+                    if(tick%4==0 || entered==tick)
+                    {
+                        move=Dodge(g,target);
+                        if(target.Kind!=Monster.Keeper && tick-entered>240)
+                        {
+                            if((tick-entered)%300<135 && (target.Pos-g.Player).Length>49)
+                                move=Navigate(g,target.Pos);
+                            else if(tick-entered>600 && tick%300>160)
+                                move=Navigate(g,Room.Center+Room.Directions[(tick/300)%4]*60);
+                        }
+                    }
+                    V diff=target.Pos-g.Player;
+                    bool bomb=(diff.Length<75 && (target.Kind==Monster.Keeper || tick-entered>270)) || (tick-entered>660 && tick%180==0 && g.Here.Rocks.Count>0);
+                    bool use=g.Active!=Charm.Bloom || g.Hp<=g.MaxHp-2;
+                    g.Tick(move,Aim(diff),bomb,use && g.Charge==Game.MaxCharge);
+                }
+                else if(g.Here.Kind==RoomKind.Boss)
+                {
+                    int branch=(path>>(g.Floor-1))&1;
+                    var portal=g.Here.Drops.First(d=>d.Kind==Loot.Portal && d.Id==branch);
+                    V diff=portal.Pos-g.Player;
+                    g.Tick(diff.Length<2?new V(1,0):Aim(diff),default,false);
+                }
+                else
+                {
+                    Room next=g.Rooms.First(r=>r.Kind==RoomKind.Boss);
+                    while(next.Depth>g.Here.Depth+1)
+                        next=next.Exits.First(r=>r!=null && r.Kind!=RoomKind.Secret && r.Depth==next.Depth-1);
+                    int d=Array.IndexOf(g.Here.Exits,next);
+                    if(d<0) throw new InvalidOperationException("Off route");
+                    V goal=Room.Doors[d]-Room.Directions[d]*12;
+                    if((goal-g.Player).Length<10) move=Room.Directions[d];
+                    else if(tick%4==0 || tick==entered) move=Navigate(g,goal);
+                    g.Tick(move,default,tick-entered>800 && tick%240==0 && g.Here.Rocks.Count>0);
+                }
+                peak=Math.Max(peak,g.Shots.Count);
+            }
+            return string.Join(",",seed,(int)hero,path,g.State,g.Floor,g.Kills,(int)g.Time,peak,g.Here.Kind);
+        }
+
+        public static string Run()
+        {
+            var result=new StringBuilder("seed,hero,path,result,floor,kills,seconds,peakShots,room\n");
+            for(int i=0;i<18;i++) result.AppendLine(Play(1600+i,(Hero)(i%6),i%16));
+            return result.ToString();
+        }
+    }
+}

@@ -1,4 +1,4 @@
-# 《烬灯秘窟》 v0.8.0 · Unity 2022.3.62f3
+# 《烬灯秘窟》 v0.9.0 · Unity 2022.3.62f3
 
 [版本记录](docs/releases.md) · [开发文档总览](docs/README.md) · [原作机制与路线](docs/isaac.md) · [原型玩法](docs/game-flow.md) · [代码结构](docs/architecture.md) · [验收清单](docs/testing.md)
 

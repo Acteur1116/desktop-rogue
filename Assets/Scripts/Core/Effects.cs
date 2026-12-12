@@ -40,7 +40,7 @@ namespace DesktopRogue
             if(Hp*2<=MaxHp) d+=Bonus(Relic.Curse);
             if(Hp==1) d+=Bonus(Relic.Last);
             if(!Walking) d+=Bonus(Relic.Still);
-            if(Count(Relic.Crown)>0) d+=Inventory.Sum()/5*Bonus(Relic.Crown);
+            if(Count(Relic.Crown)>0) d+=RelicCount/5*Bonus(Relic.Crown);
             return d;
         }
 

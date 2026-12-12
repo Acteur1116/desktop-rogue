@@ -11,7 +11,8 @@ namespace DesktopRogue
         public static V operator +(V a, V b) { return new V(a.X + b.X, a.Y + b.Y); }
         public static V operator -(V a, V b) { return new V(a.X - b.X, a.Y - b.Y); }
         public static V operator *(V a, float n) { return new V(a.X * n, a.Y * n); }
-        public float Length { get { return (float)Math.Sqrt(X * X + Y * Y); } }
+        public float Squared => X*X+Y*Y;
+        public float Length => (float)Math.Sqrt(Squared);
         public V Unit { get { float d = Length; return d < .001f ? new V() : this * (1 / d); } }
         public V Turn(float angle)
         {

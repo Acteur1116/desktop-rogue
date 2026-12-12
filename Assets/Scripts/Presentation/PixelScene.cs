@@ -72,8 +72,8 @@ namespace DesktopRogue
             }
             Doors(game.Here);
             TerrainArt(game);
-            foreach (int x in new[] { 100,380 })
-                foreach (int y in new[] { 53,265 })
+            for(int x=100;x<=380;x+=280)
+                for(int y=53;y<=265;y+=212)
                 {
                     int bob = (int)(2*Math.Sin(x+y+game.Time*10));
                     Oval(x,y-3,5,6,0xf2692f);
@@ -162,7 +162,13 @@ namespace DesktopRogue
             if (game.State == Phase.Atlas) Atlas(game);
         }
 
-        static bool Visible(Room r) => !r.Sealed && (r.Visited || r.Exits.Any(n => n != null && n.Visited));
+        static bool Visible(Room r)
+        {
+            if(r.Sealed) return false;
+            if(r.Visited) return true;
+            foreach(var n in r.Exits) if(n!=null && n.Visited) return true;
+            return false;
+        }
 
         void Selection(Game game)
         {

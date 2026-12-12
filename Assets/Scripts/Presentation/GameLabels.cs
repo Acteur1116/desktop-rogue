@@ -127,7 +127,7 @@ namespace DesktopRogue
                 TextAt(label,118+r.X*37,140+r.Y*31,9,r==game.Here?Gold:0xf1e6db,true);
             }
             TextAt("试：清战斗房取钥匙  ·  秘：震爆破墙",119,239,8,0xd3cbdc);
-            TextAt(game.Stats.Name + "   /   遗物  "+game.Inventory.Sum(),350,30,12,game.Stats.Color,true);
+            TextAt(game.Stats.Name + "   /   遗物  "+game.RelicCount,350,30,12,game.Stats.Color,true);
             var a = Catalog.Charms[(int)game.Active];
             TextAt(keys.Name(9)+"  "+a.Name+"   "+game.Charge+"/3    "+a.Effect,350,52,9,a.Color,true);
             int line=0;
@@ -193,7 +193,7 @@ namespace DesktopRogue
                 TextAt(paused ? "已暂停" : game.State == Phase.Won ? "烬灯重燃" : "灯火熄灭",
                     240,112,25,Gold,true);
                 TextAt(string.Format("第 {0} 章     ·     击败 {1}     ·     金币 {2}     ·     遗物 {3}",
-                    game.Floor,game.Kills,game.Coins,game.Inventory.Sum()),240,150,10,0xfff3dc);
+                    game.Floor,game.Kills,game.Coins,game.RelicCount),240,150,10,0xfff3dc);
                 TextAt(string.Format("伤害 {0}     ·     移速 {1}     ·     种子 {2:X8}",
                     game.Damage,game.Speed,game.Seed),240,169,9,0xc4c9d5);
                 TextAt(paused ? hint : reward,240,187,9,Gold,true);

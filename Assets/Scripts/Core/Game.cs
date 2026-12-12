@@ -48,8 +48,28 @@ namespace DesktopRogue
         public Room Here;
         public Phase State;
         public V Player, Aim = new V(0,1);
-        public bool HasKey => Rooms.Any(r=>r.Kind==RoomKind.Battle && r.Clear) &&
-            !Rooms.Any(r=>r.Kind==RoomKind.Trial && r.Visited);
+        public bool HasKey
+        {
+            get
+            {
+                bool found=false;
+                foreach(var room in Rooms)
+                {
+                    if(room.Kind==RoomKind.Trial && room.Visited) return false;
+                    if(room.Kind==RoomKind.Battle && room.Clear) found=true;
+                }
+                return found;
+            }
+        }
+        public int RelicCount
+        {
+            get
+            {
+                int total=0;
+                foreach(int n in Inventory) total+=n;
+                return total;
+            }
+        }
         public int Floor, Hp, MaxHp, Coins, Bombs, Kills;
         public float Invincible, Time, MessageTime, Blast, Shake;
         public V BlastOrigin;
@@ -164,7 +184,10 @@ namespace DesktopRogue
             Shake = Math.Max(0, Shake - Step);
             Walking = move.Length > 0;
             if (Walking || fire.Length > 0 || bomb || activate) Intro = false;
-            bool exposed = !Here.Clear && Here.Patches.Exists(p => (p-Player).Length <= Room.PatchRadius);
+            bool exposed=false;
+            if(!Here.Clear)
+                foreach(V patch in Here.Patches)
+                    if((patch-Player).Squared<=Room.PatchRadius*Room.PatchRadius) { exposed=true; break; }
             if (exposed && Room.Pulses(Area.Ground) && Pulse >= 2.4f) Hurt();
             if (State != Phase.Playing) return;
             Move(move.Unit * (Speed * Step * (exposed && Room.Slows(Area.Ground) ? .58f : 1)));
@@ -254,7 +277,7 @@ namespace DesktopRogue
         bool Blocked(V p, float radius)
         {
             foreach (V rock in Here.Rocks)
-                if ((rock - p).Length < radius + 10) return true;
+                if ((rock - p).Squared < (radius+10)*(radius+10)) return true;
             return false;
         }
 
@@ -339,7 +362,7 @@ namespace DesktopRogue
                 }
                 if (s.Hostile)
                 {
-                    if ((Player - s.Pos).Length < 10)
+                    if ((Player - s.Pos).Squared < 100)
                     {
                         Hurt();
                         RemoveShot(i);
@@ -349,7 +372,7 @@ namespace DesktopRogue
                 {
                     foreach (var e in Here.Enemies)
                     {
-                        if (e.Hp <= 0 || (s.Pos - e.Pos).Length > e.Radius + 3) continue;
+                        if (e.Hp <= 0 || (s.Pos - e.Pos).Squared > (e.Radius+3)*(e.Radius+3)) continue;
                         if (s.HitTargets != null && s.HitTargets.Contains(e)) continue;
                         OnImpact(s,e);
                         if (s.Pierces > 0)
@@ -501,6 +524,7 @@ namespace DesktopRogue
             if(enraged && !e.Ascended)
             {
                 e.Ascended=true;
+                ClearShots(true);
                 e.Pattern=0;
                 e.Cooldown=1.05f;
                 Events|=Cue.Warning;

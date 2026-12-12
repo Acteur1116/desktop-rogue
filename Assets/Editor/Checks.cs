@@ -213,6 +213,16 @@ namespace DesktopRogue
                 EffectChecks.Run();
                 TrialChecks();
                 VaultChecks();
+                var stress=new Game(14,Hero.Weaver);
+                foreach(var id in new[]{Relic.Shard,Relic.Moons,Relic.Echo,Relic.Prism,Relic.Feather,Relic.Needle})
+                    stress.Inventory[(int)id]=3;
+                for(int tick=0;tick<3600;tick++)
+                {
+                    stress.Tick(Zero,Room.Directions[tick/60%4],false);
+                    Require(stress.Shots.Count<512,"unbounded shots");
+                }
+                for(int tick=0;tick<180;tick++) stress.Tick(Zero,Zero,false);
+                Require(stress.Shots.Count==0 && stress.Sparks.Count==0,"pool cleanup");
                 ContentChecks.Run();
             }
             finally { Catalog.Use(active); }
@@ -236,6 +246,8 @@ namespace DesktopRogue
                 if (h==Hero.Lantern) Require(hero.Hp==hero.MaxHp,"healing");
                 if (h==Hero.Falcon) Require(hero.Shots.Count==2 && hero.Haste>0,"gale");
                 if (h==Hero.Bulwark) Require(hero.Invincible>3 && hero.Shots.Single().Pierces==1,"shield");
+                if(h==Hero.Frost) Require(enemy.Frozen>0,"ice charm");
+                if(h==Hero.Weaver) Require(hero.Shield==2,"weaver charm");
                 if (h==Hero.Oracle) Require(hero.Here.Clear && hero.Kills==1,"nova");
                 Require(hero.Charge==(h==Hero.Oracle ? 1 : 0),"charge");
             }
@@ -287,7 +299,7 @@ namespace DesktopRogue
             var view = new PixelScene();
             for (int path=0;path<16;path++)
             {
-                var game=new Game(991+path,(Hero)(path%4));
+                var game=new Game(991+path,(Hero)(path%Catalog.Heroes.Length));
                 for(int floor=1;floor<=Catalog.LastFloor;floor++)
                 {
                     var fight=game.Rooms.First(r=>r.Kind==RoomKind.Battle);

@@ -50,13 +50,24 @@ namespace DesktopRogue
             GameContent.Load();
             AssetDatabase.SaveAssetIfDirty(AssetDatabase.LoadAssetAtPath<GameContent>(ContentEditor.Path));
             Checks.Run();
-            Debug.Log("PASS: Main scene, 9000 maps, 16 routes, combat, items, transitions, saves, unlocks, audio, content, 1225 relic pairs, 15 charms, status effects, trials, keeper phases, pools, 3 slots, v1-v3 migration, v0.1 saves and pixel rendering.");
+            Debug.Log("PASS: Main scene, 9000 maps, 16 routes, combat, items, transitions, saves, unlocks, audio, content, 1225 relic pairs, 15 charms, status effects, trials, keeper phases, pools, 3 slots, v1-v4 migration, vault, input, music, endurance, v0.1 saves and pixel rendering.");
+        }
+
+        [MenuItem("Ember Hollow/Simulate 18 Runs")]
+        public static void Simulate()
+        {
+            GameContent.Load();
+            var report=Endurance.Run();
+            Directory.CreateDirectory("Logs");
+            File.WriteAllText("Logs/playthrough.csv",report);
+            Debug.Log(report);
         }
 
         [MenuItem("Ember Hollow/Build Windows x64")]
         public static void BuildWindows()
         {
             Validate();
+            Simulate();
             Directory.CreateDirectory(Path.GetDirectoryName(Output));
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
