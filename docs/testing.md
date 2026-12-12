@@ -4,7 +4,7 @@
 
 ## 本地构建
 
-使用 Unity 2022.3.62f3 和 Windows Build Support（Mono）。先保存场景并退出 Play，在编辑器选择 **Ember Hollow → Run Checks**。检查入口会验证编辑器版本、首场景、控制器和摄像机，再调用规则与像素测试。Console 出现 `PASS: Main scene, 9000 maps, 16 routes, combat, items, transitions, saves, unlocks, audio, content, 1225 relic pairs, 15 charms, status effects, trials, keeper phases, pools, v0.1 saves and pixel rendering.` 表示通过。
+使用 Unity 2022.3.62f3 和 Windows Build Support（Mono）。先保存场景并退出 Play，在编辑器选择 **Ember Hollow → Run Checks**。检查入口会验证编辑器版本、首场景、控制器和摄像机，再调用规则与像素测试。Console 出现 `PASS: Main scene, 9000 maps, 16 routes, combat, items, transitions, saves, unlocks, audio, content, 1225 relic pairs, 15 charms, status effects, trials, keeper phases, pools, 3 slots, v1-v3 migration, v0.1 saves and pixel rendering.` 表示通过。
 
 选择 **Ember Hollow → Build Windows x64** 会先执行同一套检查，再在 `Builds/Windows` 输出播放器。不要单独复制 exe，需要同时保留 UnityPlayer.dll、EmberHollow_Data、MonoBleedingEdge 等文件。
 
@@ -87,3 +87,9 @@ if ($LASTEXITCODE -ne 0) { throw "构建失败，请查看 Logs/BuildWindows.log
 ## v0.4 追加验收
 
 检查 9,000 张地图各有一个试炼叶节点。清理战斗房后进门，验证第一波无奖励、第二波只充能一次。拾取遗物后读档，确认已用钥匙和奖励均不重置。16 条常规路线均跳过试炼，并触发守卫半血招式后过关。
+
+## v0.5 追加验收
+
+- 使用临时目录创建版本 1、2、3 的档案，逐一读入并保存为版本 4，核对种子、携带物和试炼计数。验证损坏主档回退、断写恢复、未知版本只读及档位隔离。
+- 在二号位首次完成试炼，确认解锁蓄光石。重载同一安全点不增加次数。开新局确认只携带一件，再回一号位检查旧进度。
+- 选人页 F 打开列表，上下键切换预览，Esc 取消。确认选择后重启，检查档位和音效设置。编辑器和 Windows 独立版分别验证。

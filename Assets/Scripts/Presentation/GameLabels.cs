@@ -33,11 +33,11 @@ namespace DesktopRogue
         void Journal(Progress p)
         {
             TextAt("传 承 手 记",240,29,20,Gold,true);
-            TextAt("清房 "+p.Clears+"    ·    守卫 "+p.Keepers+"    ·    通关 "+p.Wins+"    ·    失利 "+p.Losses,
+            TextAt("清房 "+p.Clears+"    ·    试炼 "+p.Trials+"    ·    守卫 "+p.Keepers+"    ·    通关 "+p.Wins+"    ·    失利 "+p.Losses,
                 240,55,9,0xc5dce3);
             for(int i=0;i<Progress.Gifts.Length;i++)
             {
-                int y=92+i*38;
+                int y=84+i*32;
                 var item=Catalog.Items[(int)Progress.Gifts[i]];
                 bool unlocked=p.Unlocked(i);
                 TextAt(item.Name,87,y,12,unlocked ? item.Color : 0x8792ab,true);
@@ -51,10 +51,31 @@ namespace DesktopRogue
             TextAt("A / D  切换遗物       U / Esc  返回",240,286,10,0xfff0d5,true);
         }
 
-        void Selection(Game game,Progress p,string confirm)
+        void SlotMenu(SaveStore[] slots,int active,int cursor)
+        {
+            TextAt("冒 险 档 案",240,27,18,Gold,true);
+            for(int i=0;i<slots.Length;i++)
+            {
+                var slot=slots[i];
+                var p=slot.Data;
+                int y=82+65*i;
+                int color=slot.ReadOnly?0xff9184:i==cursor?Gold:0xb0c3d4;
+                TextAt("档案 0"+(i+1),102,y-8,11,color,true);
+                TextAt(slot.ReadOnly?"只读":i==active?"使用中":slot.Exists?"已保存":"新档案",102,y+10,8,Mint);
+                string status=p.HasRun?p.ResumeLabel:slot.Exists?"暂无续局":"开启一段新旅程";
+                TextAt(slot.Notice!=""?slot.Notice:status,282,y-10,10,slot.Notice!=""?0xff9184:0xfff1db,true);
+                TextAt("清房 "+p.Clears+"   ·   试炼 "+p.Trials+"   ·   通关 "+p.Wins+"   ·   传承 "+
+                    Enumerable.Range(0,Progress.Gifts.Length).Count(p.Unlocked)+"/"+Progress.Gifts.Length,
+                    282,y+10,9,0xb2c8da);
+            }
+            TextAt("W / S  选择       Enter  使用档案       F / Esc  返回",240,279,10,Mint,true);
+        }
+
+        void Selection(Game game,Progress p,string confirm,int active)
         {
             TextAt("烬 灯 秘 窟",240,24,20,Gold,true);
-            TextAt("M  音效 "+p.SoundLabel,65,20,8,0xc5dce3);
+            TextAt("M  音效 "+p.SoundLabel,65,17,8,0xc5dce3);
+            TextAt("F  档案 0"+(active+1),65,34,9,Mint,true);
             TextAt("U  传承手记",415,17,9,Mint,true);
             TextAt("I  物品图鉴",415,34,9,Gold,true);
             TextAt(p.HasRun ? "L  继续冒险    ·    "+p.ResumeLabel : "E M B E R    H O L L O W     /     选择出发者",
@@ -130,15 +151,18 @@ namespace DesktopRogue
             TextAt("A / D  翻页      ·      祭坛 / 商店 / 暗室 / 试炼      ·      I / Esc  返回",240,282,9,Mint,true);
         }
 
-        public void Draw(Game game,Progress p,bool journal,string confirm,string notice,string hint,string reward)
+        public void Draw(Game game,SaveStore[] slots,int activeSlot,int cursor,bool journal,string confirm,string hint,string reward)
         {
+            Progress p=slots[activeSlot].Data;
+            string notice=slots[activeSlot].Notice;
             scale = Mathf.Min(Screen.width/(float)PixelScene.Width, Screen.height/(float)PixelScene.Height);
             left = (Screen.width - PixelScene.Width*scale)/2;
             top = (Screen.height - PixelScene.Height*scale)/2;
             if(game.Book>=0) { Guide(game); return; }
             if (game.State == Phase.Select)
             {
-                if(journal) Journal(p); else Selection(game,p,confirm);
+                if(cursor>=0) { SlotMenu(slots,activeSlot,cursor); return; }
+                if(journal) Journal(p); else Selection(game,p,confirm,activeSlot);
                 if(notice!="") TextAt(notice,240,67,8,0xff967c,true);
                 return;
             }

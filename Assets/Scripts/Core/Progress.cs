@@ -7,9 +7,9 @@ namespace DesktopRogue
 {
     internal sealed class Progress
     {
-        public static readonly Relic[] Gifts={Relic.Bell,Relic.Magnet,Relic.Halo,Relic.Moons};
-        public static readonly string[] Goals={"累计清空 3 间战斗室","首次进入暗室","首次击败守卫","首次通关第五章"};
-        public int Clears, Secrets, Keepers, Wins, Losses;
+        public static readonly Relic[] Gifts={Relic.Bell,Relic.Magnet,Relic.Halo,Relic.Moons,Relic.Focus};
+        public static readonly string[] Goals={"累计清空 3 间战斗室","首次进入暗室","首次击败守卫","首次通关第五章","首次完成两波试炼"};
+        public int Trials, Clears, Secrets, Keepers, Wins, Losses;
         public int Volume=7, Gift=-1;
         public bool Muted;
         public byte[] Run;
@@ -26,6 +26,7 @@ namespace DesktopRogue
                 case 1: return Secrets>0;
                 case 2: return Keepers>0;
                 case 3: return Wins>0;
+                case 4: return Trials>0;
                 default: return false;
             }
         }
@@ -74,7 +75,14 @@ namespace DesktopRogue
             var e=game.Events;
             if ((e & changes)==0) return false;
             int reward=-1;
-            if ((e & Cue.Clear)!=0 && game.Here.Kind!=RoomKind.Trial && ++Clears==3) reward=0;
+            if ((e & Cue.Clear)!=0)
+            {
+                if(game.Here.Kind==RoomKind.Trial)
+                {
+                    if(++Trials==1) reward=4;
+                }
+                else if(++Clears==3) reward=0;
+            }
             if ((e & Cue.Door)!=0 && game.Here.Kind==RoomKind.Secret && Secrets==0)
             {
                 Secrets=1;
@@ -97,23 +105,29 @@ namespace DesktopRogue
     // an earlier run with later unlock totals. Unknown versions are left untouched.
     internal sealed class SaveStore
     {
-        const int Version=3, Magic=0x45484c57, MaxSize=65536;
+        const int Version=4, Magic=0x45484c57, MaxSize=65536;
         readonly string path;
+        bool recoveredWriting;
         public Progress Data { get; private set; } = new Progress();
         public string Notice { get; private set; } = "";
         public bool ReadOnly { get; private set; }
 
-        public SaveStore(string folder)
+        public const int SlotCount=3;
+        public bool Exists { get; private set; }
+
+        public SaveStore(string folder,int slot=0)
         {
-            path=Path.Combine(folder,"journey.sav");
+            if(slot<0 || slot>=SlotCount) throw new ArgumentOutOfRangeException(nameof(slot));
+            path=Path.Combine(folder,slot==0?"journey.sav":"journey-"+(slot+1)+".sav");
             bool found=false;
-            foreach(string file in new[]{path,path+".bak",path+".tmp"})
+            foreach(string file in new[]{path,path+".bak",path+".tmp",path+".writing"})
             {
                 if(!File.Exists(file)) continue;
-                found=true;
+                found=Exists=true;
                 try
                 {
                     Data=Read(file);
+                    recoveredWriting=file==path+".writing";
                     if(file!=path) Notice="已从备用存档恢复";
                     return;
                 }
@@ -142,6 +156,7 @@ namespace DesktopRogue
             w.Write(Magic); w.Write(Version);
             w.Write(p.Clears); w.Write(p.Secrets); w.Write(p.Keepers); w.Write(p.Wins); w.Write(p.Losses);
             w.Write(p.Volume); w.Write(p.Muted); w.Write(p.Gift);
+            w.Write(p.Trials);
             w.Write(p.Run?.Length ?? 0);
             if(p.HasRun) w.Write(p.Run);
             w.Flush();
@@ -168,9 +183,10 @@ namespace DesktopRogue
                 Wins=r.ReadInt32(), Losses=r.ReadInt32(), Volume=r.ReadInt32(),
                 Muted=r.ReadBoolean(), Gift=r.ReadInt32()
             };
+            if(version>=4) p.Trials=r.ReadInt32();
             int count=r.ReadInt32();
             if (count!=length-r.BaseStream.Position || count<0 || p.Volume<0 || p.Volume>10 ||
-                p.Clears<0 || p.Wins<0 || p.Keepers<0 || p.Losses<0 || p.Secrets<0 ||
+                p.Trials<0 || p.Clears<0 || p.Wins<0 || p.Keepers<0 || p.Losses<0 || p.Secrets<0 ||
                 (p.Gift!=-1 && !p.Unlocked(p.Gift))) throw new InvalidDataException("Invalid profile.");
             if(count>0)
             {
@@ -194,13 +210,22 @@ namespace DesktopRogue
                 Directory.CreateDirectory(Path.GetDirectoryName(path));
                 byte[] bytes=Encode(Data);
                 string tmp=path+".tmp";
-                using (var f=new FileStream(tmp,FileMode.Create,FileAccess.Write,FileShare.None))
+                string pending=path+".writing";
+                if(recoveredWriting)
+                {
+                    Replace(pending,tmp);
+                    recoveredWriting=false;
+                }
+                using (var f=new FileStream(pending,FileMode.Create,FileAccess.Write,FileShare.None))
                 {
                     f.Write(bytes,0,bytes.Length);
                     f.Flush(true);
                 }
-                if (!File.ReadAllBytes(tmp).SequenceEqual(bytes)) throw new IOException("Write mismatch.");
+                if (!File.ReadAllBytes(pending).SequenceEqual(bytes)) throw new IOException("Write mismatch.");
+                // Preserve a recovered .tmp until its replacement is complete.
+                Replace(pending,tmp);
                 Replace(tmp,path);
+                Exists=true;
                 // Mirror the committed result so a damaged main file cannot revive a finished run.
                 File.Copy(path,tmp,true);
                 Replace(tmp,path+".bak");

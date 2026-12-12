@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using UnityEngine;
 
 namespace DesktopRogue
@@ -15,7 +16,10 @@ namespace DesktopRogue
         const int Ppu = 100;
         readonly PixelScene view = new PixelScene();
         Game game;
-        SaveStore saves;
+        readonly SaveStore[] slots=new SaveStore[SaveStore.SlotCount];
+        int activeSlot, cursor=-1;
+        SaveStore saves => slots[activeSlot];
+        static string SlotPref => Application.isEditor ? "Ember.Editor.Slot" : "Ember.Player.Slot";
         Progress profile => saves.Data;
         SoundBank sounds;
         bool journal;
@@ -51,8 +55,10 @@ namespace DesktopRogue
                     "Microsoft YaHei UI", "Microsoft YaHei", "SimHei", "Noto Sans CJK SC", "PingFang SC", "Arial"
                 }, 24);
             labels = new GameLabels(chineseFont ? chineseFont : systemFont);
-            saves=new SaveStore(System.IO.Path.Combine(Application.persistentDataPath,
-                Application.isEditor ? "Editor" : "Player"));
+            string folder=System.IO.Path.Combine(Application.persistentDataPath,
+                Application.isEditor ? "Editor" : "Player");
+            for(int i=0;i<slots.Length;i++) slots[i]=new SaveStore(folder,i);
+            activeSlot=Mathf.Clamp(PlayerPrefs.GetInt(SlotPref,0),0,slots.Length-1);
             sounds=new SoundBank(gameObject);
             sounds.Volume(profile.Volume,profile.Muted);
             StartRun(useFixedSeed ? initialSeed : Environment.TickCount,Hero.Lantern,true);
@@ -142,6 +148,32 @@ namespace DesktopRogue
         static bool Accept() => Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter)
             || Input.GetKeyDown(KeyCode.Space);
 
+        void ChooseSlot()
+        {
+            if(Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.F))
+            {
+                cursor=-1;
+                sounds.Play(Cue.Menu);
+                Present();
+                return;
+            }
+            int delta=Input.GetKeyDown(KeyCode.UpArrow)||Input.GetKeyDown(KeyCode.W)?-1:
+                Input.GetKeyDown(KeyCode.DownArrow)||Input.GetKeyDown(KeyCode.S)?1:0;
+            if(delta!=0)
+            {
+                cursor=(cursor+slots.Length+delta)%slots.Length;
+                sounds.Play(Cue.Menu);
+                Present();
+            }
+            if(!Accept() || slots[cursor].ReadOnly) return;
+            activeSlot=cursor;
+            cursor=-1;
+            PlayerPrefs.SetInt(SlotPref,activeSlot);
+            PlayerPrefs.Save();
+            sounds.Volume(profile.Volume,profile.Muted);
+            StartRun(game.Seed,game.Character,true);
+        }
+
         void SelectHero()
         {
             int delta = Input.GetKeyDown(KeyCode.LeftArrow) || Input.GetKeyDown(KeyCode.A) ? -1 :
@@ -160,11 +192,20 @@ namespace DesktopRogue
                 profile.Cycle(delta<0 ? -1 : 1);
                 sounds.Play(Cue.Menu);
                 saves.Save();
-                if(!profile.Unlocked(0) && !profile.Unlocked(1) && !profile.Unlocked(2)) journal=true;
+                if(profile.Gift<0 && !Enumerable.Range(0,Progress.Gifts.Length).Any(profile.Unlocked)) journal=true;
                 Present();
                 return;
             }
             if(journal) return;
+            if(Input.GetKeyDown(KeyCode.F))
+            {
+                cursor=activeSlot;
+                confirm="";
+                sounds.Play(Cue.Menu);
+                Present();
+                return;
+            }
+            if(saves.ReadOnly) return;
             if (profile.HasRun && Input.GetKeyDown(KeyCode.L))
             {
                 game=Game.Restore(profile.Run);
@@ -186,6 +227,7 @@ namespace DesktopRogue
 
         void Update()
         {
+            if(cursor>=0) { ChooseSlot(); return; }
             Controls();
             if(Time.unscaledTime>confirmUntil) confirm="";
             if(confirm!="" && Input.GetKeyDown(KeyCode.Escape)) { confirm=""; return; }
@@ -289,7 +331,7 @@ namespace DesktopRogue
 
         void Present()
         {
-            view.Draw(game,journal);
+            view.Draw(game,journal,cursor);
             texture.SetPixelData(view.Frame,0);
             texture.Apply(false,false);
             float shake = game.Shake * 19 * Mathf.Sin(game.Time*75) * shakeStrength;
@@ -299,7 +341,7 @@ namespace DesktopRogue
         void OnGUI()
         {
             if (Event.current.type == EventType.Repaint && game != null)
-                labels.Draw(game,profile,journal,confirm,saves.Notice,saveHint,reward);
+                labels.Draw(game,slots,activeSlot,cursor,journal,confirm,saveHint,reward);
         }
 
         void OnDestroy()

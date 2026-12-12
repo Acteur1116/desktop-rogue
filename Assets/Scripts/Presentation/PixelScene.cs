@@ -5,7 +5,7 @@ namespace DesktopRogue
 {
     internal sealed partial class PixelScene
     {
-        public void Draw(Game game,bool journal=false)
+        public void Draw(Game game,bool journal=false,int cursor=-1)
         {
             if (cached != game.Here) BuildArena(game);
             pixels = Frame;
@@ -27,15 +27,30 @@ namespace DesktopRogue
             }
             if (game.State == Phase.Select)
             {
-                if(journal)
+                if(cursor>=0)
+                {
+                    Box(0,0,Width,Height,Ink,240);
+                    for(int i=0;i<SaveStore.SlotCount;i++)
+                    {
+                        int y=82+i*65;
+                        int tint=i==cursor?Gold:0x648098;
+                        Box(34,y-28,412,56,tint,i==cursor?255:100);
+                        Box(36,y-26,408,52,i==cursor?0x25334b:0x192236);
+                        Box(36,y-26,4,52,tint);
+                        Glow(61,y,19,tint);
+                        Sprite(Gem,61,y,tint,0x73566b,0);
+                    }
+                    Box(34,258,412,1,Gold,130);
+                }
+                else if(journal)
                 {
                     Box(0,0,480,300,Ink,231);
-                    for(int i=0;i<4;i++)
+                    for(int i=0;i<Progress.Gifts.Length;i++)
                     {
-                        int y=92+38*i;
+                        int y=84+32*i;
                         var tint=Catalog.Items[(int)Progress.Gifts[i]].Color;
-                        Box(34,y-16,412,32,0x1d2538);
-                        Box(34,y-16,3,32,tint);
+                        Box(34,y-14,412,28,0x1d2538);
+                        Box(34,y-14,3,28,tint);
                         Sprite(Gem,57,y,tint,0x6b4766,0);
                     }
                     Box(0,271,480,1,Gold,140);

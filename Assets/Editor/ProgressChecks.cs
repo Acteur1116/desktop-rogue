@@ -132,15 +132,52 @@ namespace DesktopRogue
                 Check(read.Data.Muted && read.Data.Volume==4 && read.Data.Gift==0 &&
                     Game.Restore(read.Data.Run).Character==Hero.Oracle,"disk reload");
                 var bytes=File.ReadAllBytes(file);
-                Check(bytes[4]==3,"save format");
-                bytes[4]=1;
-                using(var sha=System.Security.Cryptography.SHA256.Create())
-                    sha.ComputeHash(bytes,0,bytes.Length-32).CopyTo(bytes,bytes.Length-32);
-                File.WriteAllBytes(file,bytes);
-                read=new SaveStore(folder);
-                Check(read.Notice=="" && read.Data.HasRun && read.Save(),"migrate profile");
-                bytes=File.ReadAllBytes(file);
-                Check(bytes[4]==3,"migrated version");
+                Check(bytes[4]==4,"save format");
+                // Versions 1–3 had no trial counter between gift and snapshot length.
+                var legacy=bytes.Take(37).Concat(bytes.Skip(41)).ToArray();
+                for(int v=1;v<=3;v++)
+                {
+                    bytes=legacy.ToArray();
+                    bytes[4]=(byte)v;
+                    using(var sha=System.Security.Cryptography.SHA256.Create())
+                        sha.ComputeHash(bytes,0,bytes.Length-32).CopyTo(bytes,bytes.Length-32);
+                    File.WriteAllBytes(file,bytes);
+                    read=new SaveStore(folder);
+                    Check(read.Notice=="" && read.Data.HasRun && read.Save(),"migrate profile");
+                    bytes=File.ReadAllBytes(file);
+                    Check(bytes[4]==4 && read.Data.Trials==0 && read.Data.Gift==0 &&
+                        Game.Restore(read.Data.Run).Seed==999,"migrated version");
+                }
+                var other=new SaveStore(folder,1);
+                Check(!other.Exists && !other.Data.HasRun && !other.Data.Unlocked(0),"slot isolation");
+                var g=other.Data.Begin(801,Hero.Lantern);
+                g.Here=g.Rooms.Single(r=>r.Kind==RoomKind.Trial);
+                g.Here.Visited=true;
+                for(int i=0;i<6 && !g.Here.Clear;i++)
+                {
+                    foreach(var enemy in g.Here.Enemies) enemy.Hp=0;
+                    g.Tick(Zero,Zero,false);
+                }
+                Check(other.Data.Observe(g,out var gift) && gift==Catalog.Items[(int)Relic.Focus].Name &&
+                    other.Data.Trials==1 && other.Data.Clears==0,"trial milestone");
+                other.Data.Cycle(1);
+                Check(other.Data.Gift==4 && other.Save(),"save trial");
+                other=new SaveStore(folder,1);
+                var resume=Game.Restore(other.Data.Run);
+                resume.Pause();
+                resume.Tick(Zero,Zero,false);
+                other.Data.Observe(resume,out _);
+                Check(other.Data.Trials==1 && other.Data.Begin(802,Hero.Lantern).Count(Relic.Focus)==1,
+                    "duplicate trial or lost gift");
+                Check(Game.Restore(new SaveStore(folder).Data.Run).Seed==999,"cross slot overwrite");
+                string third=Path.Combine(folder,"journey-3.sav");
+                File.WriteAllBytes(third+".tmp",new byte[]{1});
+                File.WriteAllBytes(third+".writing",bytes);
+                var temp=new SaveStore(folder,2);
+                Check(temp.Notice!="" && temp.Data.HasRun && temp.Save(),"interrupted write");
+                File.WriteAllBytes(third,new byte[]{1});
+                File.WriteAllBytes(third+".bak",new byte[]{1});
+                Check(new SaveStore(folder,2).ReadOnly && !new SaveStore(folder,1).ReadOnly,"damage isolation");
                 bytes[21]^=1;
                 File.WriteAllBytes(file,bytes);
                 read=new SaveStore(folder);
@@ -156,7 +193,8 @@ namespace DesktopRogue
             }
             finally
             {
-                foreach(var path in new[]{file,file+".tmp",file+".bak"}) File.Delete(path);
+                if(Directory.Exists(folder))
+                    foreach(var path in Directory.GetFiles(folder,"journey*.sav*")) File.Delete(path);
                 if(Directory.Exists(folder)) Directory.Delete(folder);
             }
         }
