@@ -81,7 +81,7 @@ namespace DesktopRogue
                 {
                     if(++Trials==1) reward=4;
                 }
-                else if(++Clears==3) reward=0;
+                else if(game.Here.Kind==RoomKind.Battle && ++Clears==3) reward=0;
             }
             if ((e & Cue.Door)!=0 && game.Here.Kind==RoomKind.Secret && Secrets==0)
             {
@@ -105,7 +105,7 @@ namespace DesktopRogue
     // an earlier run with later unlock totals. Unknown versions are left untouched.
     internal sealed class SaveStore
     {
-        const int Version=4, Magic=0x45484c57, MaxSize=65536;
+        const int Version=5, Magic=0x45484c57, MaxSize=65536;
         readonly string path;
         bool recoveredWriting;
         public Progress Data { get; private set; } = new Progress();

@@ -100,7 +100,7 @@ namespace DesktopRogue
             for (int i=0; i<Catalog.Heroes.Length; i++)
             {
                 var h=Catalog.Heroes[i];
-                int x=84+i*104;
+                int x=45+i*78;
                 TextAt((i+1)+"   "+h.Name,x,162,11,h.Color,true);
                 TextAt(h.Trait,x,182,8,0xffedcf);
                 TextAt("生命 "+h.Hp+"   伤害 "+h.Damage,x,198,8,0xc9cfdf);
@@ -112,10 +112,10 @@ namespace DesktopRogue
                 240,241,8,0xffedae);
             TextAt("B  开局遗物   ·   "+p.GiftName+"       K  操作与视听",240,258,9,Mint,true);
             TextAt(confirm!="" ? "再次确认出发将覆盖续局    ·    Esc 取消" :
-                "A / D  切换      1 – 4  选择      Enter  新冒险",240,286,10,confirm!="" ? 0xff997a : 0xfff0d5,true);
+                "A / D  切换      1 – 6  选择      Enter  新冒险",240,286,10,confirm!="" ? 0xff997a : 0xfff0d5,true);
         }
 
-        static readonly string[] RoomNames = { "起","战","祭","商","王","秘","试" };
+        static readonly string[] RoomNames = { "起","战","祭","商","王","秘","试","库" };
 
         void Atlas(Game game)
         {
@@ -240,7 +240,9 @@ namespace DesktopRogue
                 TextAt(game.Area.Feature,240,52,8,game.Area.Accent,true);
             foreach (var d in room.Drops)
             {
-                if (d.Kind == Loot.Portal)
+                if(d.Kind==Loot.Gate)
+                    TextAt(d.Id==0?"金色回廊":d.Id==1?"返回暗室":"前往守卫",d.Pos.X,d.Pos.Y+17,9,Gold,true);
+                else if (d.Kind == Loot.Portal)
                 {
                     Chapter next = Catalog.Regions[(int)Catalog.Route(game.Floor+1,d.Id)];
                     TextAt(next.Name,d.Pos.X,197,11,next.Accent,true);
@@ -249,7 +251,7 @@ namespace DesktopRogue
                 else if (d.Kind == Loot.Charm)
                 {
                     var charm = Catalog.Charms[d.Id];
-                    TextAt(charm.Grade+"  Q " + charm.Name + "  " + d.Price + " 金",d.Pos.X,d.Pos.Y+17,8,
+                    TextAt(charm.Grade+"  "+keys.Name(9)+" " + charm.Name + "  " + d.Price + " 金",d.Pos.X,d.Pos.Y+17,8,
                         game.Coins<d.Price ? 0xff9184 : charm.Color,true);
                     TextAt(charm.Effect,d.Pos.X,d.Pos.Y+28,7,0xdefff9);
                 }

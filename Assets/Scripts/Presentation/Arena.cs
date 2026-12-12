@@ -195,6 +195,7 @@ namespace DesktopRogue
         {
             switch (r.Kind)
             {
+                case RoomKind.Vault: return Gold;
                 case RoomKind.Trial: return 0x42e8ff;
                 case RoomKind.Secret: return 0xcf99ff;
                 case RoomKind.Boss: return Red;

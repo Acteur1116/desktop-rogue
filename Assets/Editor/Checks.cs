@@ -212,6 +212,7 @@ namespace DesktopRogue
                 Routes();
                 EffectChecks.Run();
                 TrialChecks();
+                VaultChecks();
                 ContentChecks.Run();
             }
             finally { Catalog.Use(active); }
@@ -322,6 +323,42 @@ namespace DesktopRogue
                     Require(game.Location==Catalog.Route(floor+1,next),"wrong destination");
                 }
                 Require(game.State==Phase.Won,"route end");
+            }
+        }
+
+        static void VaultChecks()
+        {
+            var g=new Game(78,Hero.Frost);
+            var secret=g.Rooms.Single(r=>r.Kind==RoomKind.Secret);
+            secret.Sealed=false;
+            secret.Visited=true;
+            g.Here=secret;
+            var trial=g.Rooms.Single(r=>r.Kind==RoomKind.Trial);
+            trial.Enemies.Clear();
+            trial.Visited=true;
+            g=Game.Restore(g.Snapshot());
+            g.Pause();
+            for(int i=0;i<42;i++) g.Tick(Zero,Zero,false);
+            g.Player=g.Here.Drops.Single(d=>d.Kind==Loot.Gate).Pos;
+            g.Tick(new V(1,0),Zero,false);
+            Require(g.Here.Kind==RoomKind.Vault && g.Here.Enemies.Count==3,"vault entry");
+            g.Invincible=10;
+            for(int i=0;i<105;i++) g.Tick(Zero,Zero,false);
+            Require(g.Here.Enemies.All(m=>m.Pattern>0),"vault attack cycle");
+            foreach(var m in g.Here.Enemies) m.Hp=0;
+            g.Tick(Zero,Zero,false);
+            g.Player=Room.Center;
+            g.Tick(Zero,Zero,false);
+            var data=g.Snapshot();
+            foreach(int gate in new[]{1,2})
+            {
+                var copy=Game.Restore(data);
+                Require(copy.Here.Drops.Count==2 && copy.Snapshot().SequenceEqual(data),"vault checkpoint");
+                copy.Pause();
+                for(int i=0;i<42;i++) copy.Tick(Zero,Zero,false);
+                copy.Player=copy.Here.Drops.Single(d=>d.Id==gate).Pos;
+                copy.Tick(new V(1,0),Zero,false);
+                Require(copy.Here.Kind==(gate==1?RoomKind.Secret:RoomKind.Boss),"vault destination");
             }
         }
 

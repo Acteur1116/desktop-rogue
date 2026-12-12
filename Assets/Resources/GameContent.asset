@@ -62,6 +62,18 @@ MonoBehaviour:
       Growth: 24
       Speed: 19
       SpeedGrowth: 3
+    - Id: 8
+      Name: "回旋蝶"
+      Hp: 4
+      Growth: 1
+      Speed: 54
+      SpeedGrowth: 0
+    - Id: 9
+      Name: "鸣钟兽"
+      Hp: 7
+      Growth: 2
+      Speed: 16
+      SpeedGrowth: 0
     Heroes:
     - Id: 0
       Bombs: 5
@@ -103,6 +115,26 @@ MonoBehaviour:
       Color: 13736447
       Delay: 0.26
       Active: 3
+    - Id: 4
+      Bombs: 3
+      Name: "霜行者"
+      Trait: "命中附带寒意"
+      Hp: 5
+      Speed: 122
+      Damage: 2
+      Color: 7658751
+      Delay: 0.25
+      Active: 4
+    - Id: 5
+      Bombs: 3
+      Name: "织灯师"
+      Trait: "每三轮追加双弹"
+      Hp: 6
+      Speed: 105
+      Damage: 2
+      Color: 16746420
+      Delay: 0.27
+      Active: 7
     Charms:
     - Id: 0
       Name: "\u6625\u9732\u74F6"
@@ -585,7 +617,7 @@ MonoBehaviour:
       Accent: 15374827
       Layout: 1
       Ground: 1
-      Enemies: 03000000040000000200000001000000
+      Enemies: 0300000004000000020000000100000008000000
     - Id: 2
       Name: "\u6C89\u949F\u6C34\u9053"
       Keeper: "\u6F6E\u6C50\u4E4B\u773C"
@@ -607,7 +639,7 @@ MonoBehaviour:
       Accent: 16750935
       Layout: 3
       Ground: 3
-      Enemies: 02000000050000000000000004000000
+      Enemies: 0200000005000000000000000400000009000000
     - Id: 4
       Name: "\u65E0\u58F0\u9675\u6BBF"
       Keeper: "\u5B88\u5893\u661F\u4F7F"
@@ -629,7 +661,7 @@ MonoBehaviour:
       Accent: 13756777
       Layout: 5
       Ground: 5
-      Enemies: 04000000020000000300000006000000
+      Enemies: 0400000002000000030000000600000008000000
     - Id: 6
       Name: "\u6D6E\u5F71\u88C2\u8C37"
       Keeper: "\u566C\u5149\u4E4B\u77B3"
@@ -662,4 +694,4 @@ MonoBehaviour:
       Accent: 16736383
       Layout: 8
       Ground: 8
-      Enemies: 06000000020000000400000005000000
+      Enemies: 0600000002000000040000000500000009000000

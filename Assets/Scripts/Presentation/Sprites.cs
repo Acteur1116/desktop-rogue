@@ -105,6 +105,19 @@ namespace DesktopRogue
             void Part(int dx,int dy,int w,int h,int c) => Box(x+dx*z,y+dy*z,w*z,h*z,c);
             switch (hero)
             {
+                case Hero.Frost:
+                    Part(-7,-9,14,3,shade);
+                    for(int i=-1;i<=1;i++) Part(i*5-1,-12+Math.Abs(i)*2,3,6,color);
+                    Part(-1,-11,1,4,0xffffff);
+                    break;
+                case Hero.Weaver:
+                    for(int i=-1;i<=1;i+=2)
+                    {
+                        Part(i*7-3,-10,6,6,color);
+                        Part(i*7-1,-9,2,12,Gold);
+                    }
+                    Part(-5,-7,10,2,shade);
+                    break;
                 case Hero.Falcon:
                     for (int j=0;j<3;j++)
                     {
@@ -241,6 +254,23 @@ namespace DesktopRogue
             if (enemy.Chill>0) Box(x-6,y+r+1,12,2,0x79e9ff);
             switch (enemy.Kind)
             {
+                case Monster.Dancer:
+                    int wing=(int)(3*Math.Sin(game.Time*14));
+                    for(int side=-1;side<=1;side+=2)
+                    {
+                        Oval(x+side*7,y-3+wing,5,4,0x7743a0);
+                        Oval(x+side*8,y-4+wing,3,2,0xff9ed6);
+                    }
+                    Sprite(Wisp,x,y,0xff9ed6,0xcb5090,0x664280,1,hit);
+                    break;
+                case Monster.Chime:
+                    if(enemy.Cooldown<.48f) Ring(x,y,10+(int)(enemy.Cooldown*20),Gold);
+                    Oval(x,y-1,7,8,hit?0xffffff:0x967139);
+                    Box(x-9,y+3,18,3,Gold);
+                    Box(x-5,y-3,10,4,Ink);
+                    Box(x-2,y-3,4,3,Red);
+                    Box(x-2,y+6,4,3,0xffab44);
+                    break;
                 case Monster.Wisp: Sprite(Wisp,x,y,0xffaa70,Red,0x752b58,1,hit); break;
                 case Monster.Eye: Sprite(Eye,x,y,0xe399ff,0x883f93,0xec4268,1,hit); break;
                 case Monster.Moth: Sprite(Moth,x,y,0x64ebd2,0x287291,0x69557e,1,hit); break;
@@ -308,6 +338,11 @@ namespace DesktopRogue
                     Glow(x,y,18,c);
                     Ring(x,y+bob,10,c);
                     Sprite(Gem,x,y+bob,c,0x694b61,0);
+                    break;
+                case Loot.Gate:
+                    Glow(x,y,24,Gold);
+                    Ring(x,y,13+bob,Gold);
+                    Sprite(Gem,x,y,Gold,0xd47736,0);
                     break;
                 case Loot.Portal:
                     int tint = drop.Id == 0 ? Mint : 0xcd9aff;

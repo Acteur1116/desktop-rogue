@@ -88,6 +88,7 @@ namespace DesktopRogue
         void Enter(Room room, V pos)
         {
             Here = room;
+            if(room.Kind==RoomKind.Secret) RevealGate();
             ResetCombat();
             Events |= room.Kind == RoomKind.Boss && !room.Clear ? Cue.Boss : Cue.Door;
             Here.Visited = true;
@@ -457,6 +458,26 @@ namespace DesktopRogue
                     e.Cooldown=1.95f;
                 }
             }
+            else if(e.Kind==Monster.Dancer)
+            {
+                e.Pos+=dir.Turn((e.Pattern%2==0?1:-1)*1.05f)*(speed*Step);
+                if(e.Cooldown<=0)
+                {
+                    e.Pattern++;
+                    Shoot(e.Pos,dir,true,84);
+                    e.Cooldown=1.65f;
+                }
+            }
+            else if(e.Kind==Monster.Chime)
+            {
+                if(e.Cooldown>.48f) e.Pos+=dir*(speed*Step);
+                if(e.Cooldown<=0)
+                {
+                    for(int j=0;j<6;j++) Shoot(e.Pos,new V(1,0).Turn(j*1.0472f+e.Pattern*.5236f),true,78);
+                    e.Pattern++;
+                    e.Cooldown=2.5f;
+                }
+            }
             else UpdateKeeper(e,dir,speed);
             if (e.Chill > 0)
             {
@@ -613,8 +634,17 @@ namespace DesktopRogue
                 return;
             }
             var random = new Random(Here.Seed);
+            if(Here.Kind==RoomKind.Vault)
+            {
+                Here.Drops.Add(new Drop(Loot.Relic,Room.Center,0,Catalog.Draw(random,Catalog.ShopPool)));
+                Here.Drops.Add(new Drop(Loot.Gate,new V(118,168),0,1));
+                Here.Drops.Add(new Drop(Loot.Gate,new V(362,168),0,2));
+                portalDelay=.65f;
+                return;
+            }
             if(Here.Kind==RoomKind.Trial)
             {
+                Notify("试炼完成  ·  暗室中出现了金色回廊");
                 Here.Drops.Add(new Drop(Loot.Relic,Room.Center,0,Catalog.Draw(random,Catalog.SecretPool)));
                 Here.Drops.Add(new Drop(Loot.Heart,new V(240,211)));
                 return;
@@ -626,6 +656,33 @@ namespace DesktopRogue
             Here.Drops.Add(new Drop(random.Next(3) == 0 ? Loot.Bomb : Loot.Heart, new V(240,198)));
         }
 
+        void RevealGate()
+        {
+            if(Here.Kind==RoomKind.Secret && Rooms.Exists(r=>r.Kind==RoomKind.Trial && r.Clear) &&
+                !Here.Drops.Exists(d=>d.Kind==Loot.Gate))
+                Here.Drops.Add(new Drop(Loot.Gate,new V(240,218)));
+        }
+
+        Room Vault()
+        {
+            var vault=Rooms.Find(r=>r.Kind==RoomKind.Vault);
+            if(vault!=null) return vault;
+            vault=new Room {Kind=RoomKind.Vault,Seed=Rooms[0].Seed^0x5be7};
+            for(int n=0;n<25;n++)
+            {
+                vault.X=n%5-2; vault.Y=n/5-2;
+                if(!Rooms.Exists(r=>r.X==vault.X && r.Y==vault.Y)) break;
+            }
+            vault.Enemies.Add(enemies.Rent().Reset(Monster.Chime,new V(240,111),Floor,1.4f));
+            for(int side=-1;side<=1;side+=2)
+            {
+                vault.Enemies.Add(enemies.Rent().Reset(Monster.Dancer,new V(240+side*110,164),Floor,1));
+                vault.Rocks.Add(new V(240+side*54,154));
+            }
+            Rooms.Add(vault);
+            return vault;
+        }
+
         void Collect()
         {
             for (int i = Here.Drops.Count - 1; i >= 0; --i)
@@ -635,6 +692,15 @@ namespace DesktopRogue
                 if (d.Kind == Loot.Coin && distance < Bonus(Relic.Magnet))
                     d.Pos += (Player - d.Pos).Unit * (210 * Step);
                 if (distance > 13 || Coins < d.Price || (d.Kind == Loot.Heart && Hp >= MaxHp)) continue;
+                if(d.Kind==Loot.Gate)
+                {
+                    if(!Walking || portalDelay>0) continue;
+                    if(Here.Kind==RoomKind.Secret) Enter(Vault(),new V(240,240));
+                    else if(d.Id==1) Enter(Rooms.Find(r=>r.Kind==RoomKind.Secret),new V(240,120));
+                    else Enter(Rooms.Find(r=>r.Kind==RoomKind.Boss),new V(240,238));
+                    portalDelay=.65f;
+                    return;
+                }
                 if (d.Kind == Loot.Portal)
                 {
                     if (!Walking || portalDelay > 0) continue;

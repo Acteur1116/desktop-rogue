@@ -75,22 +75,30 @@ namespace DesktopRogue
             if(index!=p.intValue) p.intValue=index;
         }
 
-        void Pool(SerializedProperty table,string title,string[] names,int min)
+        void Pool(SerializedProperty table,string title,string[] names,int min,bool monsters=false)
         {
             EditorGUILayout.LabelField(title,EditorStyles.boldLabel);
             int remove=-1;
             for(int i=0;i<table.arraySize;i++)
             using(new EditorGUILayout.HorizontalScope())
             {
-                Choice(table.GetArrayElementAtIndex(i),"位置 "+(i+1),names);
+                var entry=table.GetArrayElementAtIndex(i);
+                if(monsters)
+                {
+                    int keeper=(int)Monster.Keeper;
+                    int row=EditorGUILayout.Popup("位置 "+(i+1),entry.intValue>keeper?entry.intValue-1:entry.intValue,names);
+                    if(row>=0) entry.intValue=row>=keeper?row+1:row;
+                }
+                else Choice(entry,"位置 "+(i+1),names);
                 using(new EditorGUI.DisabledScope(table.arraySize<=min))
                     if(GUILayout.Button("移除",GUILayout.Width(52))) remove=i;
             }
             if(remove>=0) table.DeleteArrayElementAtIndex(remove);
             if(table.arraySize<names.Length && GUILayout.Button("添加条目"))
             {
-                for(int id=0;id<names.Length;id++)
+                for(int id=0;id<names.Length+(monsters?1:0);id++)
                 {
+                    if(monsters && id==(int)Monster.Keeper) continue;
                     bool used=false;
                     for(int i=0;i<table.arraySize;i++)
                         if(table.GetArrayElementAtIndex(i).intValue==id) used=true;
@@ -106,7 +114,7 @@ namespace DesktopRogue
         {
             if(p.name=="Enemies")
             {
-                Pool(p,Label(p.name),Array.ConvertAll(Array.FindAll(asset.data.Monsters,m=>m.Id!=(int)Monster.Keeper),m=>m.Name),1);
+                Pool(p,Label(p.name),Array.ConvertAll(Array.FindAll(asset.data.Monsters,m=>m.Id!=(int)Monster.Keeper),m=>m.Name),1,true);
                 return;
             }
             if(p.name=="Active")
@@ -138,7 +146,7 @@ namespace DesktopRogue
             if(!asset) { EditorGUILayout.HelpBox("请重新打开 Content Editor 创建配置。",MessageType.Warning); return; }
             using(new EditorGUILayout.HorizontalScope(EditorStyles.toolbar))
             {
-                GUILayout.Label("EMBER HOLLOW   /   v0.7",EditorStyles.boldLabel);
+                GUILayout.Label("EMBER HOLLOW   /   v0.8",EditorStyles.boldLabel);
                 GUILayout.FlexibleSpace();
                 if(GUILayout.Button("定位资源",EditorStyles.toolbarButton)) EditorGUIUtility.PingObject(asset);
                 if(GUILayout.Button("校验",EditorStyles.toolbarButton)) ValidateData();

@@ -114,7 +114,7 @@ namespace DesktopRogue
             idle=0;
             Shoot(Player,Aim,false,damage:damage);
             int sides=Bonus(Relic.Moons)+(Character==Hero.Falcon?1:0);
-            if(volleys%3==0) sides+=Bonus(Relic.Echo);
+            if(volleys%3==0) sides+=Bonus(Relic.Echo)+(Character==Hero.Weaver?2:0);
             for(int j=0;j<sides;j++)
                 Shoot(Player,Aim.Turn((j%2==0?1:-1)*.18f*(1+j/2)),false,damage:damage);
             int back=Bonus(Relic.Back);
@@ -130,7 +130,7 @@ namespace DesktopRogue
             if(e.Frozen>0 || e.Chill>0) extra+=Bonus(Relic.Shatter);
             Hit(e,shot.Damage+extra);
             if(shot.Secondary) return;
-            e.Chill=Math.Max(e.Chill,Power(Relic.Frost));
+            e.Chill=Math.Max(e.Chill,Power(Relic.Frost)+(Character==Hero.Frost?.7f:0));
             e.Poison=Math.Max(e.Poison,Power(Relic.Venom));
             e.Burn=Math.Max(e.Burn,Power(Relic.Ember));
             if(++impacts%4==0) e.Frozen=Math.Max(e.Frozen,Power(Relic.Ice));

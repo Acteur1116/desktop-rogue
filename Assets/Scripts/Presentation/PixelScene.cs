@@ -171,20 +171,20 @@ namespace DesktopRogue
                 Box(x,68,2,1,Gold,115);
             for (int i=0; i<Catalog.Heroes.Length; i++)
             {
-                int x=84+i*104;
+                int x=45+i*78;
                 var hero = Catalog.Heroes[i];
                 bool active = i == (int)game.Character;
-                Box(x-48,82,96,132,Ink);
-                Box(x-47,83,94,130,hero.Color,active ? 250 : 70);
-                Box(x-45,85,90,126,0x171d2c);
-                Box(x-45,85,90,126,hero.Color,active ? 37 : 5);
+                Box(x-37,82,74,132,Ink);
+                Box(x-36,83,72,130,hero.Color,active ? 250 : 70);
+                Box(x-35,85,70,126,0x171d2c);
+                Box(x-35,85,70,126,hero.Color,active ? 37 : 5);
                 for(int j=0;j<16;j++)
                 {
                     V spoke=new V(29+j%2*4,0).Turn(j*.3927f);
                     Box(x+(int)spoke.X-1,122+(int)spoke.Y,3,2,hero.Color,active?195:70);
                 }
-                Box(x-39,172,78,1,hero.Color,active?170:60);
-                Glow(x,124,39,hero.Color);
+                Box(x-31,172,62,1,hero.Color,active?170:60);
+                Glow(x,124,33,hero.Color);
                 Oval(x,145,22,4,Ink,175);
                 Portrait((Hero)i,x,123,2,new V());
                 if (active) Sprite(Gem,x,82,Gold,0x91552d,0);

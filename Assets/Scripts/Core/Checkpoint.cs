@@ -18,8 +18,9 @@ namespace DesktopRogue
             w.Write(Floor);
             w.Write(Branches);
             // A negative index signals that the optional final room has been visited.
-            bool trial=Rooms[Rooms.Count-1].Visited;
+            bool trial=Rooms.Find(r=>r.Kind==RoomKind.Trial).Visited;
             int index=Rooms.IndexOf(Here);
+            if(Rooms[Rooms.Count-1].Kind==RoomKind.Vault) index|=256;
             w.Write(trial?~index:index);
             w.Write(Player.X); w.Write(Player.Y);
             w.Write(Hp); w.Write(MaxHp); w.Write(Shield); w.Write(Coins); w.Write(Bombs); w.Write(Kills);
@@ -70,6 +71,11 @@ namespace DesktopRogue
             int index=r.ReadInt32();
             bool trial=index<0;
             if(trial) index=~index;
+            if(trial && (index&256)!=0)
+            {
+                game.Vault();
+                index&=~256;
+            }
             if(index>=game.Rooms.Count-(trial?0:1)) throw new InvalidDataException("Invalid room index.");
             game.Here=game.Rooms[index];
             game.Player=Position();
@@ -106,13 +112,22 @@ namespace DesktopRogue
                 room.Drops.Clear();
                 for(int i=0;i<drops;i++)
                 {
-                    var kind=(Loot)Number((int)Loot.Charm);
+                    var kind=(Loot)Number((int)Loot.Gate);
                     int id=Number(kind==Loot.Relic ? Catalog.Items.Length-1 :
-                        kind==Loot.Charm ? Catalog.Charms.Length-1 : kind==Loot.Portal ? 1 : 0);
+                        kind==Loot.Charm ? Catalog.Charms.Length-1 : kind==Loot.Portal ? 1 : kind==Loot.Gate ? 2 : 0);
+                    if(kind==Loot.Gate && (room.Kind==RoomKind.Secret?id!=0:room.Kind!=RoomKind.Vault || id==0))
+                        throw new InvalidDataException("Invalid gateway.");
                     int price=Number(5);
                     room.Drops.Add(new Drop(kind,Position(),price,id));
                 }
             }
+            var vault=game.Rooms.Find(r=>r.Kind==RoomKind.Vault);
+            if(vault!=null && (!vault.Visited || !vault.Clear ||
+                !game.Rooms.Exists(r=>r.Kind==RoomKind.Secret && r.Visited) ||
+                !vault.Drops.Exists(d=>d.Kind==Loot.Gate && d.Id==1) ||
+                !vault.Drops.Exists(d=>d.Kind==Loot.Gate && d.Id==2)))
+                throw new InvalidDataException("Invalid vault.");
+            game.RevealGate();
             int last=13;
             while(stream.Position<stream.Length)
             {

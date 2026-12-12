@@ -3,7 +3,7 @@ using System.Linq;
 
 namespace DesktopRogue
 {
-    internal enum Hero { Lantern = 0, Falcon = 1, Bulwark = 2, Oracle = 3 }
+    internal enum Hero { Lantern = 0, Falcon = 1, Bulwark = 2, Oracle = 3, Frost = 4, Weaver = 5 }
     internal enum Charm { Bloom = 0, Gale = 1, Aegis = 2, Nova = 3,
         Blizzard = 4, Wildfire = 5, Miasma = 6, Barrier = 7, Volley = 8, Cross = 9, Chain = 10, Forge = 11, Trade = 12, Clock = 13, Comet = 14 }
     internal enum Relic { Ruby = 0, Feather = 1, Moons = 2, Wick = 3, Bell = 4, Magnet = 5, Needle = 6, Prism = 7, Frost = 8, Furnace = 9, Coin = 10, Halo = 11, Quill = 12, Mercy = 13,
@@ -82,13 +82,16 @@ namespace DesktopRogue
             new EnemyInfo(0,"游火",3,1,28,5), new EnemyInfo(1,"独眼",5,1,19),
             new EnemyInfo(2,"甲虫",5,1,17), new EnemyInfo(3,"飞蛾",3,1,40,5),
             new EnemyInfo(4,"孢囊",5,1,21), new EnemyInfo(5,"图腾",7,1,0),
-            new EnemyInfo(6,"幽影",5,1,43), new EnemyInfo(7,"守卫",44,24,19,3)
+            new EnemyInfo(6,"幽影",5,1,43), new EnemyInfo(7,"守卫",44,24,19,3),
+            new EnemyInfo(8,"回旋蝶",4,1,54), new EnemyInfo(9,"鸣钟兽",7,2,16)
         };
         public HeroInfo[] Heroes = {
             new HeroInfo(0,"守灯人","多带两枚震爆",6,110,2,.24f,0xffad42,Charm.Bloom),
             new HeroInfo(1,"巡风客","疾行 · 双发散射",4,139,1,.19f,0x63eddb,Charm.Gale),
             new HeroInfo(2,"铸甲师","重弹 · 天生穿透",8,90,4,.39f,0xff7757,Charm.Aegis),
-            new HeroInfo(3,"占星师","星弹微追踪",5,115,2,.26f,0xd199ff,Charm.Nova)
+            new HeroInfo(3,"占星师","星弹微追踪",5,115,2,.26f,0xd199ff,Charm.Nova),
+            new HeroInfo(4,"霜行者","命中附带寒意",5,122,2,.25f,0x74dcff,Charm.Blizzard),
+            new HeroInfo(5,"织灯师","每三轮追加双弹",6,105,2,.27f,0xff87b4,Charm.Barrier)
         };
         public ItemInfo[] Charms = {
             new ItemInfo(0,2f,"春露瓶","恢复 {n} 点生命",0x93ed8a, 0),
@@ -180,21 +183,21 @@ namespace DesktopRogue
             new Chapter(0,"苔灯地窖","苔冠守卫","苔藓石阵", Terrain.Moss,0,0x294146,0x45576a,0x367458,0x83c871,
                 Monster.Wisp,Monster.Eye,Monster.Beetle),
             new Chapter(1,"紫晶洞窟","晶翼蛛后","晶簇掩体", Terrain.Crystal,1,0x39334c,0x584d72,0x795c98,0xea99eb,
-                Monster.Moth,Monster.Spore,Monster.Beetle,Monster.Eye),
+                Monster.Moth,Monster.Spore,Monster.Beetle,Monster.Eye,Monster.Dancer),
             new Chapter(2,"沉钟水道","潮汐之眼","浅水减速", Terrain.Water,2,0x1c4058,0x375674,0x287790,0x62e5ff,
                 Monster.Eye,Monster.Moth,Monster.Totem,Monster.Wisp),
             new Chapter(3,"余烬熔井","赤炉巨甲","周期喷火", Terrain.Heat,3,0x4c3131,0x6b4648,0x9e4933,0xff9957,
-                Monster.Beetle,Monster.Totem,Monster.Wisp,Monster.Spore),
+                Monster.Beetle,Monster.Totem,Monster.Wisp,Monster.Spore,Monster.Chime),
             new Chapter(4,"无声陵殿","守墓星使","石棺屏障", Terrain.Seal,4,0x393447,0x524e61,0x774563,0xff82af,
                 Monster.Shade,Monster.Eye,Monster.Totem,Monster.Moth),
             new Chapter(5,"荆棘花园","裂蕊女王","周期尖刺", Terrain.Thorns,5,0x263f35,0x435557,0x477544,0xd1e969,
-                Monster.Spore,Monster.Beetle,Monster.Moth,Monster.Shade),
+                Monster.Spore,Monster.Beetle,Monster.Moth,Monster.Shade,Monster.Dancer),
             new Chapter(6,"浮影裂谷","噬光之瞳","暗流减速", Terrain.Void,6,0x29264b,0x4b4276,0x554090,0x9f8aff,
                 Monster.Shade,Monster.Totem,Monster.Wisp,Monster.Eye),
             new Chapter(7,"晨星圣塔","白昼裁决者","光柱轮转", Terrain.Light,7,0x414350,0x666777,0x907d44,0xffdc88,
                 Monster.Totem,Monster.Eye,Monster.Moth,Monster.Beetle),
             new Chapter(8,"永夜深渊","长夜之王","深渊潮汐", Terrain.Shadow,8,0x342038,0x534058,0x813450,0xff607f,
-                Monster.Shade,Monster.Beetle,Monster.Spore,Monster.Totem)
+                Monster.Shade,Monster.Beetle,Monster.Spore,Monster.Totem,Monster.Chime)
         };
 
         public void Validate()
@@ -240,7 +243,7 @@ namespace DesktopRogue
                 Check(a.Layout>=0 && a.Layout<9 && Enum.IsDefined(typeof(Terrain),a.Ground) &&
                     !string.IsNullOrWhiteSpace(a.Keeper) && !string.IsNullOrWhiteSpace(a.Feature) &&
                     Color(a.Tile) && Color(a.Stone) && Color(a.Moss) && Color(a.Accent) &&
-                    a.Enemies!=null && a.Enemies.Length>0 && a.Enemies.All(e=>e>=Monster.Wisp && e<Monster.Keeper),
+                    a.Enemies!=null && a.Enemies.Length>0 && a.Enemies.All(e=>e>=Monster.Wisp && e!=Monster.Keeper && (int)e<Monsters.Length),
                     a.Name+" 地形、颜色、守卫或敌群无效");
             void Pool(Relic[] pool,int min,string name)
             {
