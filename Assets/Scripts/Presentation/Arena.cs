@@ -169,6 +169,14 @@ namespace DesktopRogue
                     Box(-4,-12,8,2,hue);
                     Box(-2,-14,4,2,hue);
                     Box(-2,-8,4,4,hue);
+                    if(target.Kind==RoomKind.Trial && !target.Visited)
+                    {
+                        Box(-6,-17,12,11,Ink);
+                        Box(-4,-16,8,7,hue);
+                        Box(-2,-14,4,5,Ink);
+                        Box(-6,-11,12,7,hue);
+                        Box(-1,-9,2,4,Ink);
+                    }
                 }
                 else
                 {
@@ -187,6 +195,7 @@ namespace DesktopRogue
         {
             switch (r.Kind)
             {
+                case RoomKind.Trial: return 0x42e8ff;
                 case RoomKind.Secret: return 0xcf99ff;
                 case RoomKind.Boss: return Red;
                 case RoomKind.Shop: return Mint;

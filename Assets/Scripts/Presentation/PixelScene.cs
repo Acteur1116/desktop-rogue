@@ -204,7 +204,7 @@ namespace DesktopRogue
                     }
                 }
             }
-            if(game.Here.Kind==RoomKind.Battle)
+            if(game.Here.Kind==RoomKind.Battle || game.Here.Kind==RoomKind.Trial)
             {
                 foreach(var rock in game.Here.Rocks)
                 {

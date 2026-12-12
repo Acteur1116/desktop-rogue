@@ -4,7 +4,7 @@
 
 ## 本地构建
 
-使用 Unity 2022.3.62f3 和 Windows Build Support（Mono）。先保存场景并退出 Play，在编辑器选择 **Ember Hollow → Run Checks**。检查入口会验证编辑器版本、首场景、控制器和摄像机，再调用规则与像素测试。Console 出现 `PASS: Main scene, 9000 maps, 16 routes, combat, items, transitions, saves, unlocks, audio, content, 1225 relic pairs, 15 charms, status effects, pools, v0.1 saves and pixel rendering.` 表示通过。
+使用 Unity 2022.3.62f3 和 Windows Build Support（Mono）。先保存场景并退出 Play，在编辑器选择 **Ember Hollow → Run Checks**。检查入口会验证编辑器版本、首场景、控制器和摄像机，再调用规则与像素测试。Console 出现 `PASS: Main scene, 9000 maps, 16 routes, combat, items, transitions, saves, unlocks, audio, content, 1225 relic pairs, 15 charms, status effects, trials, keeper phases, pools, v0.1 saves and pixel rendering.` 表示通过。
 
 选择 **Ember Hollow → Build Windows x64** 会先执行同一套检查，再在 `Builds/Windows` 输出播放器。不要单独复制 exe，需要同时保留 UnityPlayer.dll、EmberHollow_Data、MonoBleedingEdge 等文件。
 
@@ -83,3 +83,7 @@ if ($LASTEXITCODE -ne 0) { throw "构建失败，请查看 Logs/BuildWindows.log
 
 - 自动检查覆盖全部法器、金秤资源不足时保留充能、星冕加成、毒与火同时结算、冰冻、连锁、碎片数量、岩石挡光束、伙伴与蓄力，以及扩展背包读写。两件遗物的顺序测试检查基础属性与射击结果，不能代替整局平衡测试。
 - 选人时按 I，向左切到第七页，再向右回到第一页。检查第七页只有五件法器，第一页没有残留条目。局内打开图鉴应暂停，返回后确认持有标记与背包一致。
+
+## v0.4 追加验收
+
+检查 9,000 张地图各有一个试炼叶节点。清理战斗房后进门，验证第一波无奖励、第二波只充能一次。拾取遗物后读档，确认已用钥匙和奖励均不重置。16 条常规路线均跳过试炼，并触发守卫半血招式后过关。

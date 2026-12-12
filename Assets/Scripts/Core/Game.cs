@@ -48,6 +48,8 @@ namespace DesktopRogue
         public Room Here;
         public Phase State;
         public V Player, Aim = new V(0,1);
+        public bool HasKey => Rooms.Any(r=>r.Kind==RoomKind.Battle && r.Clear) &&
+            !Rooms.Any(r=>r.Kind==RoomKind.Trial && r.Visited);
         public int Floor, Hp, MaxHp, Coins, Bombs, Kills;
         public float Invincible, Time, MessageTime, Blast, Shake;
         public V BlastOrigin;
@@ -265,6 +267,11 @@ namespace DesktopRogue
                 V d = Room.Directions[i], diff = Room.Doors[i] - Player;
                 if (next == null || next.Sealed || d.X * move.X + d.Y * move.Y <= 0) continue;
                 if (Math.Abs(diff.X * d.X + diff.Y * d.Y) > 7.1f || diff.Length > 19) continue;
+                if(next.Kind==RoomKind.Trial && !next.Visited && !HasKey)
+                {
+                    Notify("试炼锁门  ·  清理一间普通战斗房获得钥匙");
+                    return false;
+                }
                 Enter(next, Room.Doors[(i + 2) % 4] + d * 13);
                 return true;
             }
@@ -409,7 +416,12 @@ namespace DesktopRogue
                 e.Pos += dir * (Math.Sign(diff.Length - 113) * speed * Step);
                 if (e.Cooldown <= 0)
                 {
-                    Shoot(e.Pos, dir, true, 73 + Floor * 8);
+                    if(Floor>=3 && ++e.Pattern%2==0)
+                    {
+                        Shoot(e.Pos,dir.Turn(.21f),true,85);
+                        Shoot(e.Pos,dir.Turn(-.21f),true,85);
+                    }
+                    else Shoot(e.Pos, dir, true, 73 + Floor * 8);
                     e.Cooldown = 1.9f - .12f * Floor;
                 }
             }
@@ -424,7 +436,7 @@ namespace DesktopRogue
                 if (e.Cooldown <= 0)
                 {
                     for (int i=0; i<4; i++)
-                        Shoot(e.Pos,Room.Directions[i].Turn(e.Pattern%2*.7854f),true,78);
+                        Shoot(e.Pos,Room.Directions[i].Turn(e.Pattern*(Floor>=4?.3927f:.7854f)),true,78);
                     e.Pattern++;
                     e.Cooldown = 2.45f;
                 }
@@ -459,10 +471,24 @@ namespace DesktopRogue
         void UpdateKeeper(Enemy e,V dir,float speed)
         {
             bool enraged = e.Hp*2 <= e.MaxHp;
+            if(enraged && !e.Ascended)
+            {
+                e.Ascended=true;
+                e.Pattern=0;
+                e.Cooldown=1.05f;
+                Events|=Cue.Warning;
+                Notify(Area.Keeper+"  ·  第二阶段");
+                Burst(e.Pos,Area.Accent,18);
+            }
             e.Pos += dir * (speed*Step);
             if (e.Cooldown > 0) return;
             int pattern = e.Pattern++;
             e.Cooldown = (enraged ? 1.24f : 1.62f) - .08f*Floor;
+            if(enraged && pattern%3==0)
+            {
+                Signature(e,dir,pattern);
+                return;
+            }
             if (pattern%3 == 0)
             {
                 for (int i=0; i<7+Floor; i++)
@@ -505,9 +531,66 @@ namespace DesktopRogue
             for (int i=-Floor; i<=Floor; i++) Shoot(e.Pos,dir.Turn(.24f*i),true,94);
         }
 
+        void Signature(Enemy e,V dir,int pattern)
+        {
+            void Fan(V origin,V aim,int half,float spread,int speed)
+            {
+                for(int i=-half;i<=half;i++) Shoot(origin,aim.Turn(i*spread),true,speed);
+            }
+            switch(Location)
+            {
+                case Region.Cellar: Fan(e.Pos,dir,2,.4f,85); break;
+                case Region.Grotto:
+                    Fan(e.Pos,dir.Turn(1.57f),1,.35f,85);
+                    Fan(e.Pos,dir.Turn(-1.57f),1,.35f,85);
+                    break;
+                case Region.Canal:
+                    Fan(e.Pos,dir,2,.32f,70);
+                    Fan(e.Pos,dir,1,.48f,123);
+                    break;
+                case Region.Foundry:
+                    for(int i=0;i<4;i++) Fan(e.Pos,Room.Directions[i],1,.2f,90);
+                    break;
+                case Region.Crypt:
+                    for(int i=-2;i<=2;i++)
+                        Shoot(Constrain(e.Pos+dir.Turn(1.57f)*(i*22),4),dir,true,87);
+                    break;
+                case Region.Garden:
+                    for(int i=0;i<3;i++) Fan(e.Pos,dir.Turn(i*2.0944f),1,.31f,99);
+                    break;
+                case Region.Rift:
+                    foreach(int side in new[]{-1,1})
+                    {
+                        V p=Constrain(e.Pos+dir.Turn(1.57f)*(side*60),4);
+                        Fan(p,(Player-p).Unit,2,.3f,89);
+                    }
+                    break;
+                case Region.Spire:
+                    for(int i=0;i<16;i++) Shoot(e.Pos,dir.Turn(i*.3927f+pattern*.15f),true,i%2==0?76:112);
+                    break;
+                case Region.Abyss:
+                    Fan(e.Pos,dir.Turn(.85f),2,.19f,96);
+                    Fan(e.Pos,dir.Turn(-.85f),2,.19f,96);
+                    e.Velocity=dir*213;
+                    e.Windup=.68f;
+                    Events|=Cue.Warning;
+                    break;
+            }
+        }
+
         void Reward()
         {
             ClearShots();
+            if(Here.Kind==RoomKind.Trial && Here.Wave==1)
+            {
+                Dungeon.Wave(Here,Floor,Area,enemies,Player);
+                Invincible=Math.Max(Invincible,.85f);
+                Events|=Cue.Warning;
+                Notify("第二波  ·  击败余敌领取遗物");
+                return;
+            }
+            if(Here.Kind==RoomKind.Battle && HasKey && Rooms.Count(r=>r.Kind==RoomKind.Battle && r.Clear)==1)
+                Notify("获得试炼钥匙  ·  寻找青色锁门");
             Events |= Here.Kind == RoomKind.Boss ? Cue.Keeper : Cue.Clear;
             Charge = Math.Min(MaxCharge,Charge+1+Bonus(Relic.Battery));
             if (Here.Kind == RoomKind.Boss)
@@ -524,6 +607,12 @@ namespace DesktopRogue
                 return;
             }
             var random = new Random(Here.Seed);
+            if(Here.Kind==RoomKind.Trial)
+            {
+                Here.Drops.Add(new Drop(Loot.Relic,Room.Center,0,Catalog.Draw(random,Catalog.SecretPool)));
+                Here.Drops.Add(new Drop(Loot.Heart,new V(240,211)));
+                return;
+            }
             for (int j=0; j<Bonus(Relic.Coin); j++)
                 Here.Drops.Add(new Drop(Loot.Coin,new V(210+(j%5)*15,144-(j/5)*16)));
             Here.Drops.Add(new Drop(Loot.Coin, new V(210,168)));

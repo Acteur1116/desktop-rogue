@@ -75,7 +75,9 @@ namespace DesktopRogue
                     foreach (V rock in room.Rocks)
                         Require(room.Enemies.All(e => (e.Pos-rock).Length > 19), "spawn overlap");
                 }
-                Require(reached.Count == 8 + f && reached.Count == rooms.Count,"unreachable");
+                Require(reached.Count == 9 + f && reached.Count == rooms.Count,"unreachable");
+                var trial=rooms.Single(r=>r.Kind==RoomKind.Trial);
+                Require(trial.Exits.Count(n=>n!=null)==1 && !trial.Clear && trial.Wave==1,"optional trial");
                 var secret = rooms.Single(r => r.Kind==RoomKind.Secret);
                 Require(secret.Sealed && rooms.Skip(1).Where(r => !r.Sealed).All(r =>
                     r.Exits.Any(n => n != null && !n.Sealed && n.Depth==r.Depth-1)), "secret required");
@@ -198,6 +200,7 @@ namespace DesktopRogue
                 Content();
                 Routes();
                 EffectChecks.Run();
+                TrialChecks();
                 ContentChecks.Run();
             }
             finally { Catalog.Use(active); }
@@ -295,6 +298,9 @@ namespace DesktopRogue
                     game.Invincible=20;
                     for(int j=0;j<300;j++) game.Tick(Zero,Zero,false);
                     Require(game.Here.Enemies.Single().Pattern>=3,"keeper attack cycle");
+                    game.Here.Enemies[0].Hp=game.Here.Enemies[0].MaxHp/2;
+                    for(int tick=0;tick<130;tick++) game.Tick(Zero,Zero,false);
+                    Require(game.Here.Enemies[0].Ascended && game.Here.Enemies[0].Pattern>0,"phase two");
                     game.Here.Enemies[0].Hp=0;
                     game.Tick(Zero,Zero,false);
                     if(floor==Catalog.LastFloor) break;
@@ -306,6 +312,46 @@ namespace DesktopRogue
                 }
                 Require(game.State==Phase.Won,"route end");
             }
+        }
+
+        static void TrialChecks()
+        {
+            var g=new Game(77);
+            var trial=g.Rooms.Single(r=>r.Kind==RoomKind.Trial);
+            var parent=trial.Exits.Single(r=>r!=null);
+            int d=Array.IndexOf(parent.Exits,trial);
+            var fight=g.Rooms.First(r=>r.Kind==RoomKind.Battle);
+            if(parent==fight) fight=g.Rooms.First(r=>r.Kind==RoomKind.Battle && r!=parent);
+            Require(!g.HasKey,"free key");
+            parent.Enemies.Clear();
+            fight.Enemies.Clear();
+            parent.Visited=true;
+            g.Here=parent;
+            g.Player=Room.Doors[d]-Room.Directions[d]*7;
+            Require(g.HasKey,"trial key");
+            g.Tick(Room.Directions[d],Zero,false);
+            Require(g.Here==trial && !g.HasKey,"unlock");
+            g.Charge=0;
+            foreach(var e in trial.Enemies) e.Hp=0;
+            for(int step=0;step<3 && trial.Wave==1;step++)
+            {
+                g.Tick(Zero,Zero,false);
+                foreach(var e in trial.Enemies) if(e.Kind==Monster.Wisp) e.Hp=0;
+            }
+            Require(!trial.Clear && trial.Drops.Count==0 && g.Charge==0,"premature reward");
+            for(int i=0;i<3 && !trial.Clear;i++)
+            {
+                foreach(var e in trial.Enemies) e.Hp=0;
+                g.Tick(Zero,Zero,false);
+            }
+            var copy=Game.Restore(g.Snapshot());
+            Require(copy.Here.Clear && !copy.HasKey && copy.Charge==1 &&
+                copy.Here.Drops.Count(r=>r.Kind==Loot.Relic)==1,"trial save");
+            copy.Pause();
+            copy.Player=Room.Center;
+            copy.Tick(Zero,Zero,false);
+            var again=Game.Restore(copy.Snapshot());
+            Require(again.Inventory.Sum()==1 && again.Here.Drops.All(r=>r.Kind!=Loot.Relic),"duplicate reward");
         }
 
         static void Render()

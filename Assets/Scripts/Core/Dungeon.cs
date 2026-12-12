@@ -20,7 +20,7 @@ namespace DesktopRogue
         }
     }
 
-    internal enum RoomKind { Start = 0, Battle = 1, Shrine = 2, Shop = 3, Boss = 4, Secret = 5 }
+    internal enum RoomKind { Start = 0, Battle = 1, Shrine = 2, Shop = 3, Boss = 4, Secret = 5, Trial = 6 }
     internal enum Monster { Wisp = 0, Eye = 1, Beetle = 2, Moth = 3, Spore = 4, Totem = 5, Shade = 6, Keeper = 7 }
     internal enum Loot { Coin = 0, Heart = 1, Bomb = 2, Relic = 3, Portal = 4, Charm = 5 }
 
@@ -31,6 +31,7 @@ namespace DesktopRogue
         public float Poison, Burn, Frozen, PoisonTick, BurnTick;
         public float Cooldown, Flash, Windup, Dash, Chill;
         public int Hp, MaxHp, Pattern;
+        public bool Ascended;
         public int Radius { get { return Kind == Monster.Keeper ? 17 : 8; } }
         public Enemy() { }
         public Enemy(Monster kind, V pos, int floor, float delay)
@@ -47,6 +48,7 @@ namespace DesktopRogue
             Poison=Burn=Frozen=PoisonTick=BurnTick=0;
             Flash=Windup=Dash=Chill=0;
             Pattern=0;
+            Ascended=false;
             var info=Catalog.Monsters[(int)kind];
             MaxHp=Hp=info.Hp+floor*info.Growth;
             return this;
@@ -69,7 +71,7 @@ namespace DesktopRogue
 
     internal sealed class Room
     {
-        public int X, Y, Seed, Depth;
+        public int X, Y, Seed, Depth, Wave;
         public RoomKind Kind;
         public bool Visited, Sealed;
         public readonly List<V> Patches = new List<V>();
@@ -145,8 +147,48 @@ namespace DesktopRogue
             leaves[leaves.Count - 1].Kind = RoomKind.Shrine;
             leaves[1].Kind = RoomKind.Shop;
             AddSecret(rooms,rng);
+            AddTrial(rooms);
             foreach (Room room in rooms) Populate(room, floor, area,pool);
             return rooms;
+        }
+
+        // Append one optional leaf without advancing the route RNG used by old saves.
+        static void AddTrial(List<Room> rooms)
+        {
+            foreach(var parent in rooms.OrderBy(r=>r.Kind==RoomKind.Battle?0:r.Kind==RoomKind.Start?1:2))
+            {
+                if(parent.Kind==RoomKind.Secret || parent.Kind==RoomKind.Boss) continue;
+                for(int d=0;d<4;d++)
+                {
+                    int x=parent.X+(int)Room.Directions[d].X, y=parent.Y+(int)Room.Directions[d].Y;
+                    if(Math.Abs(x)>2 || Math.Abs(y)>2 || rooms.Any(r=>r.X==x && r.Y==y)) continue;
+                    var trial=new Room { X=x,Y=y,Kind=RoomKind.Trial,Depth=parent.Depth+1,
+                        Seed=parent.Seed^0x531ab };
+                    trial.Exits[(d+2)%4]=parent;
+                    parent.Exits[d]=trial;
+                    rooms.Add(trial);
+                    return;
+                }
+            }
+            throw new InvalidOperationException("No trial site");
+        }
+
+        public static void Wave(Room room,int floor,Chapter area,Reuse<Enemy> pool,V player)
+        {
+            room.Wave++;
+            var rng=new Random(room.Seed+room.Wave);
+            int offset=rng.Next(area.Enemies.Length);
+            int count=2+floor/3+room.Wave;
+            var spots=new List<V>();
+            foreach(int x in new[]{112,176,304,368})
+                foreach(int y in new[]{118,218}) spots.Add(new V(x,y));
+            int i=0;
+            foreach(var p in spots.OrderByDescending(p=>(p-player).Length))
+            {
+                Monster kind=area.Enemies[(offset+i)%area.Enemies.Length];
+                room.Enemies.Add((pool?.Rent()??new Enemy()).Reset(kind,p,floor,1+.24f*i));
+                if(++i==count) break;
+            }
         }
 
         // Score empty sites by adjacency. Opening one crack reveals all its passages.
@@ -179,6 +221,19 @@ namespace DesktopRogue
             var rng = new Random(room.Seed);
             switch (room.Kind)
             {
+                case RoomKind.Trial:
+                    Wave(room,floor,area,pool,Room.Center);
+                    if(Room.Pulses(area.Ground) || Room.Slows(area.Ground))
+                    {
+                        room.Patches.Add(new V(190,168));
+                        room.Patches.Add(new V(290,168));
+                    }
+                    else
+                    {
+                        room.Rocks.Add(new V(190,168));
+                        room.Rocks.Add(new V(290,168));
+                    }
+                    break;
                 case RoomKind.Boss:
                     room.Enemies.Add((pool?.Rent() ?? new Enemy()).Reset(Monster.Keeper, Room.Center, floor, 1.2f));
                     break;

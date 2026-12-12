@@ -17,7 +17,10 @@ namespace DesktopRogue
             w.Write((int)Character);
             w.Write(Floor);
             w.Write(Branches);
-            w.Write(Rooms.IndexOf(Here));
+            // A negative index signals that the optional final room has been visited.
+            bool trial=Rooms[Rooms.Count-1].Visited;
+            int index=Rooms.IndexOf(Here);
+            w.Write(trial?~index:index);
             w.Write(Player.X); w.Write(Player.Y);
             w.Write(Hp); w.Write(MaxHp); w.Write(Shield); w.Write(Coins); w.Write(Bombs); w.Write(Kills);
             w.Write((int)Active); w.Write(Charge);
@@ -25,6 +28,7 @@ namespace DesktopRogue
             for(int i=0;i<14;i++) w.Write(Inventory[i]);
             foreach (Room room in Rooms)
             {
+                if(room.Kind==RoomKind.Trial && !trial) continue;
                 w.Write(room.Seed);
                 w.Write(room.Visited); w.Write(room.Sealed); w.Write(room.Clear);
                 w.Write(room.Rocks.Count);
@@ -63,7 +67,11 @@ namespace DesktopRogue
             var game=new Game(r.ReadInt32(),(Hero)Number(Catalog.Heroes.Length-1));
             int floor=Number(Catalog.LastFloor,1), branches=Number((1<<(floor-1))-1);
             for(int f=2;f<=floor;f++) game.NextFloor((branches>>(f-2))&1);
-            game.Here=game.Rooms[Number(game.Rooms.Count-1)];
+            int index=r.ReadInt32();
+            bool trial=index<0;
+            if(trial) index=~index;
+            if(index>=game.Rooms.Count-(trial?0:1)) throw new InvalidDataException("Invalid room index.");
+            game.Here=game.Rooms[index];
             game.Player=Position();
             game.Hp=Number(100,1); game.MaxHp=Number(100,game.Hp); game.Shield=Number(100);
             game.Coins=Number(10000); game.Bombs=Number(1000); game.Kills=Number(10000);
@@ -74,6 +82,7 @@ namespace DesktopRogue
             for(int i=0;i<14;i++) game.Inventory[i]=Number(100);
             foreach(Room room in game.Rooms)
             {
+                if(room.Kind==RoomKind.Trial && !trial) continue;
                 if(r.ReadInt32()!=room.Seed) throw new InvalidDataException("Map generator mismatch.");
                 room.Visited=r.ReadBoolean();
                 room.Sealed=r.ReadBoolean();
@@ -83,6 +92,11 @@ namespace DesktopRogue
                     room.Enemies.Clear();
                 }
                 else if (room.Clear || room.Visited) throw new InvalidDataException("Invalid combat state.");
+                if(room.Kind==RoomKind.Trial)
+                {
+                    if(!room.Visited || !room.Clear) throw new InvalidDataException("Invalid trial.");
+                    room.Wave=2;
+                }
                 if (room.Sealed && (room.Kind!=RoomKind.Secret || room.Visited))
                     throw new InvalidDataException("Invalid sealed room.");
                 int rocks=Number(32);

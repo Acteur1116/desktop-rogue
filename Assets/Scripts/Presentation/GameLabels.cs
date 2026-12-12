@@ -77,7 +77,7 @@ namespace DesktopRogue
                 "A / D  切换      1 – 4  选择      Enter  新冒险",240,286,10,confirm!="" ? 0xff997a : 0xfff0d5,true);
         }
 
-        static readonly string[] RoomNames = { "起","战","祭","商","王","秘" };
+        static readonly string[] RoomNames = { "起","战","祭","商","王","秘","试" };
 
         void Atlas(Game game)
         {
@@ -88,7 +88,7 @@ namespace DesktopRogue
                 string label = r == game.Here ? "你" : RoomNames[(int)r.Kind];
                 TextAt(label,118+r.X*37,140+r.Y*31,9,r==game.Here?Gold:0xf1e6db,true);
             }
-            TextAt("金框为当前位置   ·   紫裂纹旁可震爆",119,239,8,0xd3cbdc);
+            TextAt("试：清战斗房取钥匙  ·  秘：震爆破墙",119,239,8,0xd3cbdc);
             TextAt(game.Stats.Name + "   /   遗物  "+game.Inventory.Sum(),350,30,12,game.Stats.Color,true);
             var a = Catalog.Charms[(int)game.Active];
             TextAt("Q  "+a.Name+"   "+game.Charge+"/3    "+a.Effect,350,52,9,a.Color,true);
@@ -119,7 +119,7 @@ namespace DesktopRogue
                 var id=(Relic)item.Id;
                 string source=charm?"商店"+(Catalog.Heroes.Any(h=>(int)h.Active==item.Id)?" / 初始":""):
                     (Catalog.ShrinePool.Contains(id)?"祭 ":"")+(Catalog.ShopPool.Contains(id)?"商 ":"")+
-                    (Catalog.SecretPool.Contains(id)?"秘":"");
+                    (Catalog.SecretPool.Contains(id)?"秘 试":"");
                 TextAt(item.Grade,45,y,8,item.Tint,true);
                 TextAt(item.Name,108,y,10,item.Color,true);
                 TextAt(item.Effect,252,y,9,0xfff0d8);
@@ -127,7 +127,7 @@ namespace DesktopRogue
                 if(game.State!=Phase.Select && (charm?(int)game.Active==item.Id:game.Inventory[item.Id]>0))
                     TextAt(charm?"装备":"×"+game.Inventory[item.Id],445,y,8,Mint,true);
             }
-            TextAt("A / D  翻页      ·      祭坛 / 商店 / 暗室      ·      I / Esc  返回",240,282,9,Mint,true);
+            TextAt("A / D  翻页      ·      祭坛 / 商店 / 暗室 / 试炼      ·      I / Esc  返回",240,282,9,Mint,true);
         }
 
         public void Draw(Game game,Progress p,bool journal,string confirm,string notice,string hint,string reward)
@@ -163,6 +163,7 @@ namespace DesktopRogue
             }
             if(game.Ready) TextAt("蓄力就绪",150,42,8,Gold,true);
             if(game.MaxHp>10) TextAt(game.Hp+" / "+game.MaxHp,46,11,9,0xffc4be,true);
+            if(game.HasKey) TextAt("试炼钥匙",55,41,8,0x42e8ff,true);
             TextAt(game.Coins.ToString("00"),32,24,9,Gold,true);
             TextAt(game.Bombs.ToString("00"),70,24,9,0xc1d1e1,true);
             TextAt("第 " + game.Floor + " 章    ·    " + game.Area.Name,245,16,11,Gold,true);
@@ -177,13 +178,15 @@ namespace DesktopRogue
             }
             Room room = game.Here;
             if (room.Kind == RoomKind.Boss && !room.Clear)
-                TextAt(game.Area.Keeper,108,291,9,0xffcabc,true);
+                TextAt(game.Area.Keeper+(room.Enemies[0].Ascended?"  II":"  I"),108,291,9,0xffcabc,true);
             else
                 TextAt("WASD 移动    方向键 射击    空格 震爆    Q 法器    Tab 地图    Esc 暂停",240,291,8,0xbecedd,true);
             if (game.MessageTime > 0)
                 TextAt(game.Message,240,95,11,Gold,true);
             else if (room.Kind == RoomKind.Shrine && room.Drops.Count > 0)
                 TextAt("祭坛    ·    靠近选择一件遗物",240,95,10,Gold,true);
+            else if(room.Kind==RoomKind.Trial)
+                TextAt(room.Clear?"试炼完成":"烬灯试炼    "+room.Wave+" / 2",240,92,10,0x42e8ff,true);
             else if (room.Kind == RoomKind.Shop)
                 TextAt("商店   ·   靠近购买，法器将替换",158,93,9,Mint,true);
             else if (room.Kind == RoomKind.Secret)
