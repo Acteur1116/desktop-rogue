@@ -172,7 +172,7 @@ namespace DesktopRogue
                 }
             }
             y += bob - 4;
-            if (game.Invincible > 0 && !game.Intro && (int)(game.Time*14)%2==0)
+            if (game.Invincible > 0 && !game.Intro && (Calm || (int)(game.Time*14)%2==0))
                 Oval(x,y,13,13,Mint,92);
             int side = game.Aim.X < 0 ? 1 : -1;
             for(int i=0;i<10;i++)
@@ -236,7 +236,8 @@ namespace DesktopRogue
                 }
                 x += (int)(2*Math.Sin(game.Time*55));
             }
-            bool hit = enemy.Flash > 0 || (enemy.Windup > 0 && (int)(game.Time*12)%2 == 0);
+            bool hit = !Calm && (enemy.Flash > 0 || (enemy.Windup > 0 && (int)(game.Time*12)%2 == 0));
+            if(Calm && enemy.Windup>0) Ring(x,y,r+2,Red);
             if (enemy.Chill>0) Box(x-6,y+r+1,12,2,0x79e9ff);
             switch (enemy.Kind)
             {

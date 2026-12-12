@@ -21,6 +21,14 @@ namespace DesktopRogue
                 Check(pcm.All(s=>Math.Abs(s)<1) && pcm.Any(s=>Math.Abs(s)>.05f) &&
                     pcm[0]==0 && pcm[pcm.Length-1]==0,"bad audio "+c);
             }
+            for(int t=0;t<3;t++)
+            {
+                var song=Synth.Score(t);
+                Check(song[0]==0 && song[song.Length-1]==0 && song.Max()>.1f && song.All(s=>Math.Abs(s)<.6),"music loop");
+            }
+            var keys=new Preferences { Row=0 };
+            Check(!keys.Bind(UnityEngine.KeyCode.S) && !keys.Bind(UnityEngine.KeyCode.K) &&
+                keys.Bind(UnityEngine.KeyCode.Z),"key conflicts");
             var p=new Progress();
             p.Cycle(1);
             Check(p.Gift==-1,"locked gift");

@@ -30,6 +30,23 @@ namespace DesktopRogue
             GUI.Label(bounds,text,style);
         }
 
+        Preferences keys;
+        static readonly string[] Actions={"向上","向下","向左","向右","向上射击","向下射击","向左射击","向右射击","震爆","法器","地图","音乐音量","震动","低闪烁","重置按键"};
+        void Options()
+        {
+            TextAt("操作与视听",240,25,17,Gold,true);
+            for(int i=0;i<Actions.Length;i++)
+            {
+                int x=25+220*(i/8),y=62+24*(i%8);
+                string value=i<11?keys.Name(i):i==11?keys.Music*10+"%":i==12?(keys.Shake?"开":"关"):
+                    i==13?(keys.Calm?"开":"关"):"Enter";
+                TextAt(Actions[i],x+54,y,10,i==keys.Row?Gold:0xcedbe9,true);
+                TextAt(i==keys.Row && keys.Waiting?"…":value,x+158,y,10,Mint,true);
+            }
+            TextAt(keys.Waiting?(keys.Tip!=""?keys.Tip:"按下新键，Esc 取消"):"上下选择    Enter 改键    左右调整    K / Esc 保存返回",240,270,10,Gold,true);
+            TextAt("可用字母、方向键、空格、Tab、Shift、Ctrl      ·      M / I / R / K 保留",240,287,8,0xafc3d6);
+        }
+
         void Journal(Progress p)
         {
             TextAt("传 承 手 记",240,29,20,Gold,true);
@@ -90,10 +107,10 @@ namespace DesktopRogue
             }
             var hero = game.Stats;
             var charm = Catalog.Charms[(int)hero.Active];
-            TextAt("Q   "+charm.Name+"   ·   "+charm.Effect,240,226,9,hero.Color,true);
+            TextAt(keys.Name(9)+"   "+charm.Name+"   ·   "+charm.Effect,240,226,9,hero.Color,true);
             TextAt("移速 "+hero.Speed+"     ·     发射间隔 "+hero.Delay.ToString("0.00")+" 秒     ·     震爆 "+game.Bombs,
                 240,241,8,0xffedae);
-            TextAt("B  开局遗物   ·   "+p.GiftName,240,258,9,Mint,true);
+            TextAt("B  开局遗物   ·   "+p.GiftName+"       K  操作与视听",240,258,9,Mint,true);
             TextAt(confirm!="" ? "再次确认出发将覆盖续局    ·    Esc 取消" :
                 "A / D  切换      1 – 4  选择      Enter  新冒险",240,286,10,confirm!="" ? 0xff997a : 0xfff0d5,true);
         }
@@ -112,7 +129,7 @@ namespace DesktopRogue
             TextAt("试：清战斗房取钥匙  ·  秘：震爆破墙",119,239,8,0xd3cbdc);
             TextAt(game.Stats.Name + "   /   遗物  "+game.Inventory.Sum(),350,30,12,game.Stats.Color,true);
             var a = Catalog.Charms[(int)game.Active];
-            TextAt("Q  "+a.Name+"   "+game.Charge+"/3    "+a.Effect,350,52,9,a.Color,true);
+            TextAt(keys.Name(9)+"  "+a.Name+"   "+game.Charge+"/3    "+a.Effect,350,52,9,a.Color,true);
             int line=0;
             for(int i=0;i<game.Inventory.Length;i++)
             {
@@ -151,13 +168,15 @@ namespace DesktopRogue
             TextAt("A / D  翻页      ·      祭坛 / 商店 / 暗室 / 试炼      ·      I / Esc  返回",240,282,9,Mint,true);
         }
 
-        public void Draw(Game game,SaveStore[] slots,int activeSlot,int cursor,bool journal,string confirm,string hint,string reward)
+        public void Draw(Game game,SaveStore[] slots,int activeSlot,int cursor,bool journal,string confirm,string hint,string reward,Preferences prefs)
         {
             Progress p=slots[activeSlot].Data;
             string notice=slots[activeSlot].Notice;
             scale = Mathf.Min(Screen.width/(float)PixelScene.Width, Screen.height/(float)PixelScene.Height);
             left = (Screen.width - PixelScene.Width*scale)/2;
             top = (Screen.height - PixelScene.Height*scale)/2;
+            keys=prefs;
+            if(keys.Open) { Options(); return; }
             if(game.Book>=0) { Guide(game); return; }
             if (game.State == Phase.Select)
             {
@@ -192,7 +211,7 @@ namespace DesktopRogue
             TextAt(game.Bombs.ToString("00"),70,24,9,0xc1d1e1,true);
             TextAt("第 " + game.Floor + " 章    ·    " + game.Area.Name,245,16,11,Gold,true);
             var active = Catalog.Charms[(int)game.Active];
-            TextAt("Q  " + active.Name,150,12,8,active.Color,true);
+            TextAt(keys.Name(9)+"  " + active.Name,150,12,8,active.Color,true);
             if(game.Shield > 0) TextAt("盾 +" + game.Shield,102,24,8,0x97cdff,true);
             if (game.Intro)
             {
@@ -204,7 +223,7 @@ namespace DesktopRogue
             if (room.Kind == RoomKind.Boss && !room.Clear)
                 TextAt(game.Area.Keeper+(room.Enemies[0].Ascended?"  II":"  I"),108,291,9,0xffcabc,true);
             else
-                TextAt("WASD 移动    方向键 射击    空格 震爆    Q 法器    Tab 地图    Esc 暂停",240,291,8,0xbecedd,true);
+                TextAt(keys.Name(8)+" 震爆      "+keys.Name(9)+" 法器      "+keys.Name(10)+" 地图      K 设置      Esc 暂停",240,291,8,0xbecedd,true);
             if (game.MessageTime > 0)
                 TextAt(game.Message,240,95,11,Gold,true);
             else if (room.Kind == RoomKind.Shrine && room.Drops.Count > 0)

@@ -4,6 +4,77 @@ using UnityEngine;
 
 namespace DesktopRogue
 {
+    internal sealed class Preferences
+    {
+        static readonly KeyCode[] Defaults={KeyCode.W,KeyCode.S,KeyCode.A,KeyCode.D,
+            KeyCode.UpArrow,KeyCode.DownArrow,KeyCode.LeftArrow,KeyCode.RightArrow,
+            KeyCode.Space,KeyCode.Q,KeyCode.Tab};
+        static readonly KeyCode[] Allowed=Enumerable.Range((int)KeyCode.A,26).Select(i=>(KeyCode)i)
+            .Concat(Defaults).Concat(new[]{KeyCode.LeftShift,KeyCode.RightShift,KeyCode.LeftControl,KeyCode.RightControl})
+            .Distinct().Where(k=>k!=KeyCode.M && k!=KeyCode.I && k!=KeyCode.R && k!=KeyCode.K).ToArray();
+        public readonly KeyCode[] Keys=(KeyCode[])Defaults.Clone();
+        public int Row=-1, Music=5;
+        public bool Waiting, Calm, Shake=true;
+        public string Tip="";
+        public bool Open => Row>=0;
+        const string Prefix="Ember.Controls.";
+        public string Name(int i) => Keys[i] switch
+        {
+            KeyCode.UpArrow=>"↑",KeyCode.DownArrow=>"↓",KeyCode.LeftArrow=>"←",KeyCode.RightArrow=>"→",
+            KeyCode.Space=>"空格",KeyCode.LeftControl=>"左Ctrl",KeyCode.RightControl=>"右Ctrl",
+            KeyCode.LeftShift=>"左Shift",KeyCode.RightShift=>"右Shift",_=>Keys[i].ToString()
+        };
+        public void Load()
+        {
+            Music=Mathf.Clamp(PlayerPrefs.GetInt(Prefix+"Music",5),0,10);
+            Shake=PlayerPrefs.GetInt(Prefix+"Shake",1)!=0;
+            Calm=PlayerPrefs.GetInt(Prefix+"Calm",0)!=0;
+            for(int i=0;i<Keys.Length;i++) Keys[i]=(KeyCode)PlayerPrefs.GetInt(Prefix+i,(int)Defaults[i]);
+            if(Keys.Distinct().Count()!=Keys.Length || !Keys.All(k=>Allowed.Contains(k))) Defaults.CopyTo(Keys,0);
+        }
+        public bool Bind(KeyCode key)
+        {
+            if(!Allowed.Contains(key) || (key!=Keys[Row] && Keys.Contains(key))) return false;
+            Keys[Row]=key;
+            return true;
+        }
+        public void Update()
+        {
+            if(Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.K))
+            {
+                if(!Waiting)
+                {
+                    for(int i=0;i<Keys.Length;i++) PlayerPrefs.SetInt(Prefix+i,(int)Keys[i]);
+                    PlayerPrefs.SetInt(Prefix+"Music",Music);
+                    PlayerPrefs.SetInt(Prefix+"Shake",Shake?1:0);
+                    PlayerPrefs.SetInt(Prefix+"Calm",Calm?1:0);
+                    PlayerPrefs.Save();
+                    Row=-1;
+                }
+                Waiting=false;
+                Tip="";
+                return;
+            }
+            if(Waiting)
+            {
+                if(!Input.anyKeyDown) return;
+                var key=Allowed.FirstOrDefault(k=>Input.GetKeyDown(k));
+                Waiting=!Bind(key);
+                Tip=Waiting?"按键已占用或保留，请换一个键":"";
+                return;
+            }
+            if(Input.GetKeyDown(KeyCode.UpArrow)) Row=(Row+14)%15;
+            if(Input.GetKeyDown(KeyCode.DownArrow)) Row=(Row+1)%15;
+            int delta=Input.GetKeyDown(KeyCode.RightArrow)?1:Input.GetKeyDown(KeyCode.LeftArrow)?-1:0;
+            bool accept=Input.GetKeyDown(KeyCode.Return);
+            if(Row<11) Waiting=accept;
+            else if(Row==11) Music=Mathf.Clamp(Music+delta,0,10);
+            else if(Row==12 && (accept || delta!=0)) Shake=!Shake;
+            else if(Row==13 && (accept || delta!=0)) Calm=!Calm;
+            else if(Row==14 && accept) Defaults.CopyTo(Keys,0);
+        }
+    }
+
     [DisallowMultipleComponent]
     public sealed class EmberGame : MonoBehaviour
     {
@@ -16,6 +87,7 @@ namespace DesktopRogue
         const int Ppu = 100;
         readonly PixelScene view = new PixelScene();
         Game game;
+        readonly Preferences prefs=new Preferences();
         readonly SaveStore[] slots=new SaveStore[SaveStore.SlotCount];
         int activeSlot, cursor=-1;
         SaveStore saves => slots[activeSlot];
@@ -37,6 +109,7 @@ namespace DesktopRogue
         void Awake()
         {
             GameContent.Load();
+            prefs.Load();
             if (!sceneCamera) sceneCamera = Camera.main;
             if (!sceneCamera) throw new InvalidOperationException("Assign the scene camera to EmberGame.");
             sceneCamera.orthographic = true;
@@ -228,6 +301,17 @@ namespace DesktopRogue
         void Update()
         {
             if(cursor>=0) { ChooseSlot(); return; }
+            if(prefs.Open) { prefs.Update(); Present(); return; }
+            if(Input.GetKeyDown(KeyCode.K) && !journal && game.Book<0 &&
+                (game.State==Phase.Select || game.State==Phase.Paused || game.State==Phase.Playing))
+            {
+                if(game.State==Phase.Playing) { game.Pause(); SaveSafe(); }
+                confirm="";
+                prefs.Row=0;
+                ClearInput();
+                Present();
+                return;
+            }
             Controls();
             if(Time.unscaledTime>confirmUntil) confirm="";
             if(confirm!="" && Input.GetKeyDown(KeyCode.Escape)) { confirm=""; return; }
@@ -279,7 +363,7 @@ namespace DesktopRogue
                 }
                 return;
             }
-            if (Input.GetKeyDown(KeyCode.Tab) && (game.State == Phase.Playing || game.State == Phase.Atlas))
+            if (Input.GetKeyDown(prefs.Keys[10]) && (game.State == Phase.Playing || game.State == Phase.Atlas))
             {
                 game.State = game.State == Phase.Playing ? Phase.Atlas : Phase.Playing;
                 ClearInput();
@@ -295,12 +379,12 @@ namespace DesktopRogue
                 return;
             }
             if (game.State != Phase.Playing) return;
-            bomb |= Input.GetKeyDown(KeyCode.Space);
-            activate |= Input.GetKeyDown(KeyCode.Q);
+            bomb |= Input.GetKeyDown(prefs.Keys[8]);
+            activate |= Input.GetKeyDown(prefs.Keys[9]);
             accumulated += Math.Min(.1, Time.unscaledDeltaTime);
             if (accumulated < Game.Step) return;
-            var move = new V(Axis(KeyCode.D,KeyCode.A), Axis(KeyCode.S,KeyCode.W));
-            var fire = new V(Axis(KeyCode.RightArrow,KeyCode.LeftArrow), Axis(KeyCode.DownArrow,KeyCode.UpArrow));
+            var move = new V(Axis(prefs.Keys[3],prefs.Keys[2]), Axis(prefs.Keys[1],prefs.Keys[0]));
+            var fire = new V(Axis(prefs.Keys[7],prefs.Keys[6]), Axis(prefs.Keys[5],prefs.Keys[4]));
             while (accumulated >= Game.Step)
             {
                 game.Tick(move,fire,bomb,activate);
@@ -325,23 +409,26 @@ namespace DesktopRogue
 
         void LateUpdate()
         {
+            sounds.Mix(game,prefs.Music,profile.Muted,Time.unscaledDeltaTime);
             float aspect = Mathf.Max(.01f,sceneCamera.aspect);
             sceneCamera.orthographicSize = Mathf.Max(PixelScene.Height, PixelScene.Width/aspect)/(2*Ppu);
         }
 
         void Present()
         {
+            view.Calm=prefs.Calm;
             view.Draw(game,journal,cursor);
+            if(prefs.Open) view.Options(prefs.Row);
             texture.SetPixelData(view.Frame,0);
             texture.Apply(false,false);
-            float shake = game.Shake * 19 * Mathf.Sin(game.Time*75) * shakeStrength;
+            float shake = !prefs.Shake?0:game.Shake * 19 * Mathf.Sin(game.Time*75) * shakeStrength;
             surface.transform.localPosition = new Vector3(Mathf.Round(shake)/Ppu,0,0);
         }
 
         void OnGUI()
         {
             if (Event.current.type == EventType.Repaint && game != null)
-                labels.Draw(game,slots,activeSlot,cursor,journal,confirm,saveHint,reward);
+                labels.Draw(game,slots,activeSlot,cursor,journal,confirm,saveHint,reward,prefs);
         }
 
         void OnDestroy()

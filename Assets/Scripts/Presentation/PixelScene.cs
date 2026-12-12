@@ -5,6 +5,18 @@ namespace DesktopRogue
 {
     internal sealed partial class PixelScene
     {
+        public bool Calm;
+        public void Options(int row)
+        {
+            Box(0,0,Width,Height,Ink,248);
+            for(int i=0;i<15;i++)
+            {
+                int x=25+i/8*220,y=62+i%8*24;
+                Box(x,y-10,210,20,i==row?0x36465f:0x192338);
+                Box(x,y-10,3,20,i==row?Gold:0x476078);
+            }
+        }
+
         public void Draw(Game game,bool journal=false,int cursor=-1)
         {
             if (cached != game.Here) BuildArena(game);
