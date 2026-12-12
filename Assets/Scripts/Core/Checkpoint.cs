@@ -8,7 +8,7 @@ namespace DesktopRogue
     internal sealed partial class Game
     {
         // Branches uses four low bits. Older checkpoints have no generation flag.
-        const int ExpandedMap=1<<16, MultiCell=1<<17, Annexes=1<<18;
+        const int ExpandedMap=1<<16, MultiCell=1<<17, Annexes=1<<18, StarMap=1<<19;
 
         public byte[] Snapshot()
         {
@@ -19,7 +19,7 @@ namespace DesktopRogue
             w.Write(Seed);
             w.Write((int)Character);
             w.Write(Floor);
-            w.Write(Branches | (classic?0:ExpandedMap) | (singleCell?0:MultiCell) | (annexes?Annexes:0));
+            w.Write(Branches | (classic?0:ExpandedMap) | (singleCell?0:MultiCell) | (annexes?Annexes:0) | (stars?StarMap:0));
             // A negative index signals that the optional final room has been visited.
             bool trial=Rooms.Find(r=>r.Kind==RoomKind.Trial).Visited;
             int index=Rooms.IndexOf(Here);
@@ -77,9 +77,10 @@ namespace DesktopRogue
             int seed=r.ReadInt32();
             var hero=(Hero)Number(Catalog.Heroes.Length-1);
             int floor=Number(Catalog.LastFloor,1), flags=r.ReadInt32();
-            int branches=flags & ~(ExpandedMap|MultiCell|Annexes);
+            int branches=flags & ~(ExpandedMap|MultiCell|Annexes|StarMap);
             if(branches<0 || branches>=(1<<(floor-1))) throw new InvalidDataException("Invalid route.");
-            var game=new Game(seed,hero,(flags & ExpandedMap)==0,(flags & MultiCell)==0,(flags & Annexes)!=0);
+            var game=new Game(seed,hero,(flags & ExpandedMap)==0,(flags & MultiCell)==0,(flags & Annexes)!=0,(flags & StarMap)!=0);
+            if(game.stars!=((flags & StarMap)!=0)) throw new InvalidDataException("Invalid map flags.");
             for(int f=2;f<=floor;f++) game.NextFloor((branches>>(f-2))&1);
             int index=r.ReadInt32();
             bool trial=index<0;
@@ -116,7 +117,7 @@ namespace DesktopRogue
                     if(!room.Visited || !room.Clear) throw new InvalidDataException("Invalid trial.");
                     room.Wave=2;
                 }
-                if (room.Sealed && (room.Kind!=RoomKind.Secret || room.Visited))
+                if (room.Sealed && ((room.Kind!=RoomKind.Secret && room.Kind!=RoomKind.Observatory) || room.Visited))
                     throw new InvalidDataException("Invalid sealed room.");
                 if(game.annexes) room.Broken=Number((1<<room.Containers.Count)-1);
                 int rocks=Number(32);
@@ -129,7 +130,8 @@ namespace DesktopRogue
                     var kind=(Loot)Number((int)Loot.Ward);
                     int id=Number(kind==Loot.Relic ? Catalog.Items.Length-1 :
                         kind==Loot.Charm ? Catalog.Charms.Length-1 : kind==Loot.Portal ? 1 : kind==Loot.Gate ? 2 : 0);
-                    if(kind==Loot.Gate && (room.Kind==RoomKind.Secret?id!=0:room.Kind!=RoomKind.Vault || id==0))
+                    if(kind==Loot.Gate && (room.Kind==RoomKind.Secret?id!=0:
+                        room.Kind==RoomKind.Observatory?id!=2:room.Kind!=RoomKind.Vault || id==0))
                         throw new InvalidDataException("Invalid gateway.");
                     int price=Number(5);
                     if(kind==Loot.Water && (room.Kind!=RoomKind.Spring || price!=0 || drops!=1) ||
@@ -137,6 +139,19 @@ namespace DesktopRogue
                         throw new InvalidDataException("Invalid annex reward.");
                     room.Drops.Add(new Drop(kind,Position(room),price,id));
                 }
+            }
+            if(game.stars)
+            {
+                var star=game.Rooms.Find(room=>room.Kind==RoomKind.Observatory);
+                bool open=game.Rooms.Find(room=>room.Kind==RoomKind.Forge).Visited &&
+                          game.Rooms.Find(room=>room.Kind==RoomKind.Spring).Visited;
+                if((!open && !star.Sealed) || star.Clear!=star.Visited ||
+                    (star.Clear && (star.Drops.FindAll(d=>d.Kind==Loot.Gate).Count!=1 ||
+                        (star.Drops.Count!=1 && star.Drops.Count!=3))) ||
+                    (!star.Clear && star.Drops.Count!=0))
+                    throw new InvalidDataException("Invalid observatory.");
+                star.Sealed=!open;
+                if(star.Clear) star.Wave=2;
             }
             var vault=game.Rooms.Find(r=>r.Kind==RoomKind.Vault);
             if(vault!=null && (!vault.Visited || !vault.Clear ||

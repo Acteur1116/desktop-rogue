@@ -546,6 +546,20 @@ namespace DesktopRogue
                 originX = (int)p.X;
                 originY = (int)p.Y;
                 rotation = i;
+                if(target.Sealed && target.Kind==RoomKind.Observatory)
+                {
+                    Block(-16,-20,32,20,stone);
+                    Box(-12,-17,24,15,Ink);
+                    for(int s=-1;s<=1;s+=2)
+                    {
+                        int c=s<0?0x68ceff:0xff9654;
+                        Box(6*s-1,-14,3,9,c);
+                        Box(6*s-4,-11,9,3,c);
+                        Box(6*s,-10,1,1,0xffffff);
+                    }
+                    originX=originY=rotation=0;
+                    continue;
+                }
                 if (target.Sealed)
                 {
                     for (int j=0; j<8; j++)
@@ -610,7 +624,7 @@ namespace DesktopRogue
         void DoorMark(int x,int y,RoomKind kind,int hue)
         {
             var rows=kind switch {
-                RoomKind.Spring=>Tear, RoomKind.Forge=>Anvil,
+                RoomKind.Observatory=>Diamond, RoomKind.Spring=>Tear, RoomKind.Forge=>Anvil,
                 RoomKind.Shrine=>Diamond, RoomKind.Shop=>Purse, RoomKind.Trial=>Key,
                 RoomKind.Boss=>Crown, _=>null
             };
@@ -627,6 +641,7 @@ namespace DesktopRogue
             {
                 case RoomKind.Spring: return 0x74c3ff;
                 case RoomKind.Forge: return 0xff9454;
+                case RoomKind.Observatory: return 0x9aabff;
                 case RoomKind.Vault: return Gold;
                 case RoomKind.Trial: return 0x42e8ff;
                 case RoomKind.Secret: return 0xcf99ff;

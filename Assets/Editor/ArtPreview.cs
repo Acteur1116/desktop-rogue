@@ -21,7 +21,7 @@ namespace DesktopRogue
             Wall(view,game,facades);
             var keepers=new uint[720*576];
             Keeper(view,game,keepers);
-            foreach(var kind in new[]{RoomKind.Spring,RoomKind.Forge})
+            foreach(var kind in new[]{RoomKind.Spring,RoomKind.Forge,RoomKind.Observatory})
             {
                 game.Here=game.Rooms.Single(r=>r.Kind==kind);
                 game.Player=new V(178,210);
@@ -37,7 +37,7 @@ namespace DesktopRogue
                 game.Player=shape==RoomShape.Elbow?Room.Center:new V(240-room.PanX,168-room.PanY);
                 Capture(view,game,shape.ToString());
             }
-            foreach(var r in game.Rooms) r.Visited=true;
+            foreach(var r in game.Rooms) { r.Visited=true; if(r.Kind==RoomKind.Observatory) r.Sealed=false; }
             game.Here=game.Rooms.First(r=>r.Shape==RoomShape.Elbow);
             game.State=Phase.Atlas;
             Capture(view,game,"Floor");
@@ -73,7 +73,11 @@ namespace DesktopRogue
             V player=g.Player;
             g.Here=g.Rooms.Single(r=>r.Kind==RoomKind.Boss);
             g.Player=new V(111,168);
+            var keeper=g.Here.Enemies.Single();
+            keeper.Ascended=true;
+            keeper.AwakenedAt=g.Time-1.4f;
             view.Draw(g);
+            keeper.Ascended=false;
             int i=(int)g.Location;
             for(int y=0;y<192;y++)
             for(int x=0;x<240;x++)

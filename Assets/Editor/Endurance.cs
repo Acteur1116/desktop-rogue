@@ -79,7 +79,7 @@ namespace DesktopRogue
         }
 
         // Use the actual movement distance for four ticks to recover from a blocked tangent.
-        static V GridStep(Game g,V goal)
+        internal static V GridStep(Game g,V goal)
         {
             float step=g.Speed*Game.Step*4;
             var queue=new Queue<(int x,int y,V first)>();
@@ -94,8 +94,18 @@ namespace DesktopRogue
                     int a=x+(int)dir.X,b=y+(int)dir.Y;
                     V to=g.Player+new V(a*step,b*step);
                     if(!g.Here.Inside(to,7) || seen.Contains((a,b))) continue;
-                    if(g.Here.Rocks.Any(r=>(to-r).Squared<17*17 ||
-                        (p+dir*(step/2)-r).Squared<17*17)) continue;
+                    // An arc can clip the rim of a rock on tick one or three
+                    // even when both the midpoint and destination are free.
+                    bool clear=true;
+                    V sample=p;
+                    for(int tick=0;tick<4 && clear;tick++)
+                    {
+                        sample+=dir*(g.Speed*Game.Step);
+                        if(!g.Here.Inside(sample,7)) clear=false;
+                        foreach(var rock in g.Here.Rocks)
+                            if((sample-rock).Squared<17*17) { clear=false; break; }
+                    }
+                    if(!clear) continue;
                     V input=first.Squared==0?dir:first;
                     if((goal-to).Length<10) return input;
                     seen.Add((a,b));

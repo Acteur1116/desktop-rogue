@@ -506,12 +506,7 @@ namespace DesktopRogue
                 Box(x-7,y-15,Math.Max(1,14*enemy.Hp/enemy.MaxHp),1,Red);
             }
             if(boss && enemy.Ascended)
-                for(int k=0;k<8;k++)
-                {
-                    V ray=new V(24,0).Turn(game.Time*1.2f+k*.7854f);
-                    Box(x+(int)ray.X-2,y+(int)ray.Y-2,4,4,accent);
-                    Box(x+(int)ray.X-1,y+(int)ray.Y-1,2,2,Gold);
-                }
+                Awaken(game.Location,x,y,game.Time-enemy.AwakenedAt);
             if(enemy.Dash>0)
                 for(int k=1;k<=3;k++)
                 {
@@ -533,6 +528,72 @@ namespace DesktopRogue
             if (enemy.Chill>0) Box(x-6,y+r+1,12,2,0x79e9ff);
             if(!boss) { Creature(enemy,x,y,frame,hit); return; }
             Guardian(game.Location,x,y,frame,hit,game.Time);
+        }
+
+        // Six discrete steps open each crest during the keeper's grace period.
+        void Awaken(Region area,int x,int y,float elapsed)
+        {
+            int step=Math.Min(6,(int)(elapsed*7));
+            int beat=StepOffset[(int)(elapsed*7)%4];
+            int trim=area==Region.Spire?0xffefb4:area==Region.Abyss?0xd684ff:Gold;
+            if(!Calm && elapsed<.55f)
+            {
+                int r=17+(int)(elapsed*62);
+                for(int i=0;i<16;i++)
+                {
+                    V p=new V(r,0).Turn(i*.392699f+elapsed);
+                    Box(x+(int)p.X-1,y+(int)p.Y-1,3,3,trim,200-(int)(elapsed*350));
+                }
+            }
+            int style=(int)area%3;
+            for(int sign=-1;sign<=1;sign+=2)
+            {
+                for(int i=0;i<3;i++)
+                {
+                    int reach=13+step*2+(2-i)*3;
+                    int px=x+sign*reach,py=y-14+i*12+beat*(i+1);
+                    if(style==0) // Layered antlers, furnace fins, rift blades.
+                    {
+                        for(int k=0;k<step+3;k++)
+                        {
+                            int u=px-sign*k*2,v=py+k;
+                            Box(u-2,v-5,5,11,Ink);
+                            Box(u-1,v-3,3,7,accent);
+                            Box(u-1,v-3,3,2,trim);
+                        }
+                    }
+                    else if(style==1) // Suspended crystals.
+                    {
+                        int h=4+step-i;
+                        for(int k=-h;k<=h;k++)
+                        {
+                            int w=(h-Math.Abs(k))/2;
+                            Box(px-w-1,py+k,2*w+3,1,Ink);
+                            Box(px-w,py+k,2*w+1,1,accent);
+                            if(w>0) Box(px-w,py+k,w,1,trim);
+                        }
+                    }
+                    else // Constellations orbit the mask.
+                    {
+                        V v=new V(10+step*3,0).Turn(elapsed*1.7f+i*1.0472f)*sign;
+                        px=x+(int)v.X;
+                        py=y+(int)v.Y;
+                        Oval(px,py,6,6,Ink);
+                        Oval(px,py,4,4,accent);
+                        Box(px-1,py-3,2,6,trim);
+                        Box(px-3,py-1,6,2,trim);
+                    }
+                }
+            }
+            for(int i=-2;i<=2;i++)
+            {
+                int h=step*2-Math.Abs(i)*2+beat+2;
+                if(h<2) continue;
+                int u=x+i*5,v=y-15-h;
+                Box(u-2,v,5,h+4,Ink);
+                Box(u-1,v+1,3,h+2,accent);
+                Box(u-1,v+1,3,3,trim);
+            }
         }
 
         void Guardian(Region region,int x,int y,int frame,bool hit,float time)
@@ -773,6 +834,14 @@ namespace DesktopRogue
             Box(x-2,y-3,2,2,0xe8fbff);
         }
 
+        static readonly V[] OrbitPoints=BuildOrbit();
+        static V[] BuildOrbit()
+        {
+            var points=new V[360];
+            for(int i=0;i<points.Length;i++) points[i]=new V(1,0).Turn(i*.0174533f);
+            return points;
+        }
+
         void Furniture(Room room,float time)
         {
             for(int i=0;i<room.Containers.Count;i++)
@@ -808,6 +877,40 @@ namespace DesktopRogue
                     }
                     Inlay(x,y,2,Gold,230);
                 }
+            }
+            if(room.Kind==RoomKind.Observatory)
+            {
+                // Brass orrery with three eccentric orbits. All markings sit under the actors.
+                Oval(240,168,154,68,0x10112c,202);
+                for(int band=0;band<3;band++)
+                {
+                    int c=band==0?0x6ee3ff:band==1?0xcf96ff:0xffc468;
+                    int rx=69+band*38,ry=34+band*14;
+                    for(int j=0;j<360;j++)
+                    {
+                        var v=OrbitPoints[j];
+                        int x=240+(int)(v.X*rx),y=168+(int)(v.Y*ry);
+                        Box(x,y,2,1,c,76);
+                        if(j%30==0) Box(x-1,y-1,3,3,c,138);
+                    }
+                    var p=new V(1,0).Turn(band*2.1f+time*(.34f+band*.13f));
+                    int sx=240+(int)(p.X*rx),sy=168+(int)(p.Y*ry);
+                    Glow(sx,sy,17,c);
+                    Oval(sx,sy,4,4,Ink);
+                    Oval(sx,sy,3,3,c);
+                    Box(sx-1,sy-1,2,2,0xfff2de);
+                }
+                for(int i=0;i<8;i++)
+                {
+                    var ray=new V(1,0).Turn(.785398f*i);
+                    for(int j=0;j<(i%2==0?28:16);j++)
+                    {
+                        int w=1+(28-j)/8;
+                        Box(240+(int)(ray.X*j)-w,168+(int)(ray.Y*j),w*2,2,0xffd690,90);
+                    }
+                }
+                Glow(240,168,24,0x88cbff);
+                return;
             }
             if(room.Kind!=RoomKind.Spring && room.Kind!=RoomKind.Forge) return;
             bool full=room.Drops.Count>0,water=room.Kind==RoomKind.Spring;

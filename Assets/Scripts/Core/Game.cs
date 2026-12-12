@@ -94,14 +94,15 @@ namespace DesktopRogue
             (Haste > 0 ? .55f : 1)*(1+.25f*Count(Relic.Heavy)));
         public int Speed => Stats.Speed + Bonus(Relic.Bell) + (Here!=null && !Here.Clear?Bonus(Relic.Sprint):0);
 
-        readonly bool classic,singleCell,annexes;
+        readonly bool classic,singleCell,annexes,stars;
         public Game(int seed, Hero character = Hero.Lantern) : this(seed,character,false) { }
 
-        internal Game(int seed, Hero character,bool classic,bool singleCell=false,bool annexes=true)
+        internal Game(int seed, Hero character,bool classic,bool singleCell=false,bool annexes=true,bool stars=true)
         {
             this.classic=classic;
             this.singleCell=singleCell || classic;
             this.annexes=annexes && !this.singleCell;
+            this.stars=stars && this.annexes;
             Character = character;
             Hp = MaxHp = Stats.Hp;
             Active = Stats.Active;
@@ -116,10 +117,21 @@ namespace DesktopRogue
             ReleaseFloor();
             Location = Catalog.Route(++Floor,branch);
             if (branch == 1) Branches |= 1 << (Floor-2);
-            Rooms = Dungeon.Generate(rng,Floor,branch,enemies,classic,singleCell,annexes);
+            Rooms = Dungeon.Generate(rng,Floor,branch,enemies,classic,singleCell,annexes,stars);
             Shield = Bonus(Relic.Halo);
             Hp=Math.Min(MaxHp,Hp+Bonus(Relic.Alms));
             Enter(Rooms[0], Room.Center);
+        }
+
+        void RevealStars()
+        {
+            if(!stars || !Rooms.Exists(r=>r.Kind==RoomKind.Spring && r.Visited) ||
+                !Rooms.Exists(r=>r.Kind==RoomKind.Forge && r.Visited)) return;
+            var gate=Rooms.Find(r=>r.Kind==RoomKind.Observatory);
+            if(!gate.Sealed) return;
+            gate.Sealed=false;
+            Events|=Cue.Secret;
+            Notify("双灯已亮  ·  锻坊的星门已开启",3);
         }
 
         void Enter(Room room, V pos)
@@ -138,6 +150,7 @@ namespace DesktopRogue
             fireTimer = RoomTime = Recoil = 0;
             Facing=default;
             triggerDown=queuedShot=false;
+            if(room.Kind==RoomKind.Spring || room.Kind==RoomKind.Forge) RevealStars();
             if (room.Kind == RoomKind.Start && Floor > 1)
                 Notify(Area.Name + "   ·   " + Area.Feature);
         }
@@ -268,7 +281,7 @@ namespace DesktopRogue
                 for (int i=0; i<4; i++)
                 {
                     var neighbor = Here.Exits[i];
-                    if (neighbor != null && neighbor.Sealed && (Here.Door(i)-Player).Length <= 84)
+                    if (neighbor != null && neighbor.Kind==RoomKind.Secret && neighbor.Sealed && (Here.Door(i)-Player).Length <= 84)
                     {
                         neighbor.Sealed = false;
                         Events |= Cue.Secret;
@@ -649,6 +662,7 @@ namespace DesktopRogue
             if(enraged && !e.Ascended)
             {
                 e.Ascended=true;
+                e.AwakenedAt=Time;
                 if(annexes && Shield==0)
                 {
                     Shield=1;
@@ -771,6 +785,14 @@ namespace DesktopRogue
         {
             Seals.Clear();
             ClearShots();
+            if(Here.Kind==RoomKind.Observatory && Here.Wave==1)
+            {
+                Dungeon.StarWave(Here,Floor,enemies,Player);
+                Invincible=Math.Max(Invincible,1);
+                Events|=Cue.Warning;
+                Notify("观星台  ·  星阵重聚");
+                return;
+            }
             if(Here.Kind==RoomKind.Trial && Here.Wave==1)
             {
                 Dungeon.Wave(Here,Floor,Area,enemies,Player);
@@ -806,6 +828,17 @@ namespace DesktopRogue
                 return;
             }
             var random = new Random(Here.Seed);
+            if(Here.Kind==RoomKind.Observatory)
+            {
+                int first=Catalog.Draw(random,Catalog.SecretPool);
+                int second=Catalog.Draw(random,Catalog.SecretPool,first);
+                Here.Drops.Add(new Drop(Loot.Relic,new V(164,168),0,first));
+                Here.Drops.Add(new Drop(Loot.Relic,new V(316,168),0,second));
+                Here.Drops.Add(new Drop(Loot.Gate,new V(240,211),0,2));
+                portalDelay=.65f;
+                Notify("星辉遗物二选一  ·  金环直达守卫");
+                return;
+            }
             if(Here.Kind==RoomKind.Vault)
             {
                 Here.Drops.Add(new Drop(Loot.Relic,Room.Center,0,Catalog.Draw(random,Catalog.ShopPool)));
@@ -934,6 +967,12 @@ namespace DesktopRogue
                         var item = Catalog.Items[d.Id];
                         Notify(item.Name + "   " + item.Effect);
                         if (Here.Kind == RoomKind.Shrine) Here.Drops.Clear();
+                        if(Here.Kind==RoomKind.Observatory)
+                        {
+                            Here.Drops.RemoveAll(p=>p.Kind==Loot.Relic);
+                            Burst(d.Pos,0x7dedff,16);
+                            return;
+                        }
                         break;
                 }
                 Burst(d.Pos, 0xffde7c, 9);

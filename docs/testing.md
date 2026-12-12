@@ -4,7 +4,7 @@
 
 ## 本地构建
 
-使用 Unity 2022.3.62f3 和 Windows Build Support（Mono）。先保存场景并退出 Play，在编辑器选择 **Ember Hollow → Run Checks**。检查入口会验证编辑器版本、双场景顺序、控制器、相机、音频监听器、标题事件系统和像素字体，再调用规则与像素测试。Console 出现 `PASS: Title and Main scenes, 9000 maps, 16 routes, combat, items, transitions, saves, unlocks, audio, content, 1225 relic pairs, 15 charms, status effects, trials, keeper phases, pools, 3 slots, v1-v7 migration, vault, input, music, endurance, v0.1 saves and pixel rendering.` 表示通过。
+使用 Unity 2022.3.62f3 和 Windows Build Support（Mono）。先保存场景并退出 Play，在编辑器选择 **Ember Hollow → Run Checks**。检查入口会验证编辑器版本、双场景顺序、控制器、相机、音频监听器、标题事件系统和像素字体，再调用规则与像素测试。Console 出现 `PASS: Title and Main scenes, 9000 maps, 16 routes, combat, items, transitions, saves, unlocks, audio, content, 1225 relic pairs, 15 charms, status effects, trials, keeper phases, pools, 3 slots, v1-v8 migration, vault, input, music, endurance, v0.1 saves and pixel rendering.` 表示通过。
 
 选择 **Ember Hollow → Build Windows x64** 会先执行同一套检查，再在 `Builds/Windows` 输出播放器。不要单独复制 exe，需要同时保留 UnityPlayer.dll、EmberHollow_Data、MonoBleedingEdge 等文件。
 
@@ -174,3 +174,21 @@ Unity 2022.3.62f3 的 Windows x64 构建已通过。检查 9,000 张地图的占
 三组共 210 次运行。前两组种子有重合。模拟器按主线寻路，单房上限 60 秒，整局上限 800 秒。独立组中守灯人通关 2 次、占星师 1 次、织灯师 8 次。交叉组中织灯师也占 9 次。该策略偏好哪些角色、主动探索支路能否改善其他角色的生存率，仍需真人试玩比较。
 
 人工复核时，在一章内分别以满状态和受伤状态进泉室，带 2 金币和 3 金币各进一次锻坊。离开安全房后重载，核对资源与地图。守卫战中观察印记与弹幕重叠时的辨识度，开启静音后重复一次。
+
+## v1.5.0 星门与共鸣
+
+Unity 2022.3.62f3 的 Windows x64 构建通过。检查包括 9,000 张地图、16 条路线、1,225 对遗物、15 件法器和版本 1～8 存档迁移。新增双向到访顺序、震爆无法破封、两波战斗、二选一奖励、两个离场方向、读档后不重复发奖，以及三组共鸣、短按缓存和护盾上限测试。
+
+| 输入模拟 | 通关 | 战败 | 超时 | 各角色通关次数（按选人顺序） |
+| --- | ---: | ---: | ---: | --- |
+| [18 局主路](v1.5-playthrough.csv) | 6 | 12 | 0 | 0 / 0 / 2 / 2 / 1 / 1 |
+| [六角色 × 16 条预定路线](v1.5-hero-routes.csv) | 22 | 74 | 0 | 4 / 2 / 2 / 3 / 3 / 8 |
+| [种子 8400～8495](v1.5-holdout.csv) | 28 | 68 | 0 | 5 / 2 / 3 / 8 / 2 / 8 |
+
+选人顺序为守灯人、巡风客、铸甲师、占星师、霜行者、织灯师。主路和交叉测试的种子有重合。与 v1.4 相同，模拟器可以读取地图，沿主路推进。观星台由专项用例覆盖。自动试玩结果不能直接推算真人胜率。
+
+在更新房间布局前，仅修改盾徽时，两组 96 局的通关次数为 9 和 12。加入角色恢复、守卫战调整和共鸣等改动后，分别为 21 和 26。上表使用最终关卡和复测结果。
+
+新布局首次测试时，种子 8483 在第四章清场后绕石超时。模拟器原先只检查四步中的中点和终点，现逐步检查，并加入岩石边缘的回归用例。保持游戏碰撞、单房 60 秒及整局 800 秒上限，重跑三组。因测试程序已根据观察结果更新，第三组属于回归样本。
+
+Windows 压缩包逐文件比对后解压启动，客户端响应正常。测试环境没有可用的音频输出设备，尚需实听音效与音乐，并以真人长局复核角色差异。

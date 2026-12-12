@@ -98,6 +98,9 @@ namespace DesktopRogue
                     Require(r.Rocks.Concat(r.Patches).All(p=>r.Inside(p,10)),"obstacle in void");
                 }
                 Require(cells.Count==rooms.Count+7,"multi-cell coverage");
+                var star=rooms.Single(r=>r.Kind==RoomKind.Observatory);
+                Require(star.Sealed && star.Exits.Single(n=>n!=null).Kind==RoomKind.Forge &&
+                    star.Wave==1 && !star.Clear,"star route");
                 var trial=rooms.Single(r=>r.Kind==RoomKind.Trial);
                 Require(trial.Exits.Count(n=>n!=null)==1 && !trial.Clear && trial.Wave==1,"optional trial");
                 var secret = rooms.Single(r => r.Kind==RoomKind.Secret);
@@ -209,6 +212,13 @@ namespace DesktopRogue
             Render();
             ScrollAndRestore();
             AnnexChecks();
+            var tangent=new Game(8483,Hero.Weaver);
+            tangent.Player=new V(346.98f,121.6f);
+            tangent.Here.Rocks.Add(new V(330,120));
+            var start=tangent.Player;
+            var dir=Endurance.GridStep(tangent,new V(240,81));
+            for(int i=0;i<4;i++) tangent.Tick(dir,Zero,false);
+            Require((tangent.Player-start).Length>6.9f,"blocked navigation tangent");
             CornersAndPoses();
             Recovery();
             var bag=new Game(1);
@@ -245,6 +255,7 @@ namespace DesktopRogue
                 EffectChecks.Run();
                 TrialChecks();
                 VaultChecks();
+                StarChecks();
                 var stress=new Game(14,Hero.Weaver);
                 foreach(var id in new[]{Relic.Shard,Relic.Moons,Relic.Echo,Relic.Prism,Relic.Feather,Relic.Needle})
                     stress.Inventory[(int)id]=3;
@@ -374,6 +385,66 @@ namespace DesktopRogue
                     Require(game.Location==Catalog.Route(floor+1,next),"wrong destination");
                 }
                 Require(game.State==Phase.Won,"route end");
+            }
+        }
+
+        static void StarChecks()
+        {
+            foreach(bool springFirst in new[]{true,false})
+            {
+                var g=new Game(562);
+                Room Find(RoomKind kind)=>g.Rooms.Single(r=>r.Kind==kind);
+                void Cross(Room from,Room to,bool blast=false)
+                {
+                    int d=Array.IndexOf(from.Exits,to);
+                    g.Here=from;
+                    from.Visited=true;
+                    from.Enemies.Clear();
+                    g.Player=from.Door(d)-Room.Directions[d]*7;
+                    g.Tick(Room.Directions[d],Zero,blast);
+                }
+                void Visit(Room room)=>Cross(room.Exits.First(n=>n!=null && n.Kind==RoomKind.Battle),room);
+                var spring=Find(RoomKind.Spring);
+                var forge=Find(RoomKind.Forge);
+                var star=Find(RoomKind.Observatory);
+                Visit(springFirst?spring:forge);
+                Require(star.Sealed,"early star gate");
+                if(!springFirst)
+                {
+                    Cross(forge,star,true);
+                    Require(g.Here==forge && star.Sealed,"blast opened star gate");
+                }
+                Visit(springFirst?forge:spring);
+                Require(!star.Sealed && spring.Drops.Count==1 && forge.Drops.Count==1,"star unlock");
+                g=Game.Restore(g.Snapshot());
+                g.Pause();
+                forge=Find(RoomKind.Forge);
+                star=Find(RoomKind.Observatory);
+                Cross(forge,star);
+                Require(g.Here==star && star.Wave==1,"enter star gate");
+                foreach(var e in star.Enemies) e.Hp=0;
+                g.Tick(Zero,Zero,false);
+                Require(star.Wave==2 && !star.Clear && star.Drops.Count==0,"second constellation");
+                foreach(var e in star.Enemies) e.Hp=0;
+                g.Tick(Zero,Zero,false);
+                Require(star.Drops.Count==3 && star.Drops[0].Id!=star.Drops[1].Id,"star choices");
+                g.Player=star.Drops[springFirst?0:1].Pos;
+                g.Tick(Zero,Zero,false);
+                g=Game.Restore(g.Snapshot());
+                Require(g.Here.Drops.Single().Kind==Loot.Gate && g.Inventory.Sum()==1,"star choice persisted");
+                g.Pause();
+                if(springFirst)
+                {
+                    for(int i=0;i<42;i++) g.Tick(Zero,Zero,false);
+                    g.Player=g.Here.Drops.Single().Pos;
+                    g.Tick(new V(1,0),Zero,false);
+                    Require(g.Here.Kind==RoomKind.Boss,"star exit");
+                }
+                else
+                {
+                    Cross(g.Here,Find(RoomKind.Forge));
+                    Require(g.Here.Kind==RoomKind.Forge,"star return");
+                }
             }
         }
 

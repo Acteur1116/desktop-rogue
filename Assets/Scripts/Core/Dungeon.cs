@@ -21,7 +21,7 @@ namespace DesktopRogue
         }
     }
 
-    internal enum RoomKind { Start = 0, Battle = 1, Shrine = 2, Shop = 3, Boss = 4, Secret = 5, Trial = 6, Vault = 7, Spring = 8, Forge = 9 }
+    internal enum RoomKind { Start = 0, Battle = 1, Shrine = 2, Shop = 3, Boss = 4, Secret = 5, Trial = 6, Vault = 7, Spring = 8, Forge = 9, Observatory = 10 }
     internal enum Monster { Wisp = 0, Eye = 1, Beetle = 2, Moth = 3, Spore = 4, Totem = 5, Shade = 6, Keeper = 7, Dancer = 8, Chime = 9 }
     internal enum Loot { Coin = 0, Heart = 1, Bomb = 2, Relic = 3, Portal = 4, Charm = 5, Gate = 6, Water = 7, Ward = 8 }
 
@@ -33,6 +33,7 @@ namespace DesktopRogue
         public float Cooldown, Flash, Windup, Dash, Chill, FlareReady;
         public int Hp, MaxHp, Pattern;
         public bool Ascended;
+        public float AwakenedAt;
         public int Radius { get { return Kind == Monster.Keeper ? 17 : 8; } }
         public Enemy() { }
         public Enemy(Monster kind, V pos, int floor, float delay)
@@ -50,6 +51,7 @@ namespace DesktopRogue
             Flash=Windup=Dash=Chill=FlareReady=0;
             Pattern=0;
             Ascended=false;
+            AwakenedAt=0;
             var info=Catalog.Monsters[(int)kind];
             MaxHp=Hp=info.Hp+floor*info.Growth;
             return this;
@@ -77,6 +79,7 @@ namespace DesktopRogue
         public int X, Y, Seed, Depth, Wave;
         public RoomKind Kind;
         public bool Visited, Sealed;
+        public int Layout;
         public readonly List<V> Patches = new List<V>();
         public const int PatchRadius = 22;
         public static bool Slows(Terrain t) => t == Terrain.Water || t == Terrain.Void;
@@ -155,20 +158,23 @@ namespace DesktopRogue
     {
         public const int Radius=4;
         static int BaseCount(int floor) => 13+3*floor;
-        public static int Count(int floor) => BaseCount(floor)+2;
+        public static int Count(int floor) => BaseCount(floor)+3;
 
         // Keep the original sequence of random calls for saves made before 1.2.
         // New floors start from three arms. Extra cross-links never gate critical rooms.
-        public static List<Room> Generate(Random rng, int floor, int branch = 0, Reuse<Enemy> pool = null, bool classic=false,bool singleCell=false,bool annexes=true)
+        public static List<Room> Generate(Random rng, int floor, int branch = 0, Reuse<Enemy> pool = null, bool classic=false,bool singleCell=false,bool annexes=true,bool stars=true)
         {
             List<Room> rooms;
             // Retry before renting enemies if a dense graph has no legal footprint assignment.
             do { rooms=Graph(rng,floor,branch,classic); }
             while(!classic && !singleCell && (!FitRooms(rooms) ||
-                annexes && (!Annex(rooms,RoomKind.Spring) || !Annex(rooms,RoomKind.Forge))));
+                annexes && (!Annex(rooms,RoomKind.Spring) || !Annex(rooms,RoomKind.Forge) ||
+                    stars && !Annex(rooms,RoomKind.Observatory))));
             var area=Catalog.Regions[(int)Catalog.Route(floor,branch)];
             foreach(var room in rooms)
             {
+                if(stars && annexes && !classic && !singleCell && room.Kind==RoomKind.Battle)
+                    room.Layout=1+room.Seed%6;
                 Populate(room,floor,area,pool);
                 if(annexes && !classic && !singleCell && room.Kind==RoomKind.Battle)
                     Furnish(room);
@@ -179,7 +185,8 @@ namespace DesktopRogue
         static bool Annex(List<Room> rooms,RoomKind kind)
         {
             var rng=new Random(rooms[0].Seed^(int)kind*7919);
-            var candidates=rooms.Where(r=>r.Kind==RoomKind.Battle).OrderBy(r=>rng.Next()).ToArray();
+            bool star=kind==RoomKind.Observatory;
+            var candidates=rooms.Where(r=>r.Kind==(star?RoomKind.Forge:RoomKind.Battle)).OrderBy(r=>rng.Next()).ToArray();
             foreach(var parent in candidates)
             {
                 int first=rng.Next(4);
@@ -192,7 +199,8 @@ namespace DesktopRogue
                     var child=new Room { X=x,Y=y,Kind=kind,Depth=parent.Depth+1,Seed=rng.Next() };
                     parent.Exits[d]=child;
                     child.Exits[(d+2)%4]=parent;
-                    child.Drops.Add(kind==RoomKind.Spring?new Drop(Loot.Water,Room.Center):
+                    if(star) child.Sealed=true;
+                    else child.Drops.Add(kind==RoomKind.Spring?new Drop(Loot.Water,Room.Center):
                         new Drop(Loot.Ward,Room.Center,3));
                     // Trial stays last for checkpoints that omit the unvisited trial.
                     rooms.Insert(rooms.Count-1,child);
@@ -371,6 +379,22 @@ namespace DesktopRogue
             throw new InvalidOperationException("No trial site");
         }
 
+        public static void StarWave(Room room,int floor,Reuse<Enemy> pool,V player)
+        {
+            room.Wave++;
+            bool second=room.Wave==2;
+            var kinds=second ? new[]{Monster.Chime,Monster.Dancer,Monster.Dancer,Monster.Eye}
+                             : new[]{Monster.Totem,Monster.Moth,Monster.Moth,Monster.Beetle};
+            var points=new[]{new V(122,119),new V(358,119),new V(122,217),new V(358,217),
+                new V(192,168),new V(288,168)};
+            int i=0;
+            foreach(var p in points.OrderByDescending(p=>(p-player).Squared))
+            {
+                room.Enemies.Add((pool?.Rent()??new Enemy()).Reset(kinds[i],p,floor,1.1f+i*.25f));
+                if(++i==(floor>=3 || second?4:3)) break;
+            }
+        }
+
         public static void Wave(Room room,int floor,Chapter area,Reuse<Enemy> pool,V player)
         {
             room.Wave++;
@@ -419,6 +443,9 @@ namespace DesktopRogue
             var rng = new Random(room.Seed);
             switch (room.Kind)
             {
+                case RoomKind.Observatory:
+                    StarWave(room,floor,pool,Room.Center);
+                    break;
                 case RoomKind.Trial:
                     Wave(room,floor,area,pool,Room.Center);
                     if(Room.Pulses(area.Ground) || Room.Slows(area.Ground))
@@ -502,12 +529,13 @@ namespace DesktopRogue
             }
         }
 
-        // Three cover patterns. Leave a clear cross for rewards and space around each door.
+        // Legacy layouts keep the same room seed stream. Leave a clear cross for rewards and space around each door.
         static void WingLayout(Room room,int floor,Chapter area,Random rng,Reuse<Enemy> pool)
         {
             bool tall=room.Shape==RoomShape.Shaft;
             bool open=room.Shape==RoomShape.Hall || room.Shape==RoomShape.Elbow;
             int variant=rng.Next(3),flip=rng.Next(2)==0?-1:1;
+            if(room.Layout!=0) variant=room.Layout-1;
             bool terrain=Room.Pulses(area.Ground) || Room.Slows(area.Ground);
             void Cover(int u,int v,bool patch)
             {
@@ -533,6 +561,24 @@ namespace DesktopRogue
                     int side=i%2==0?-sign:sign;
                     Cover(u,side*offset,Math.Abs(i)==2);
                     if(open) Cover(u,side*127,false);
+                }
+                else if(variant==3) // Broad central aisle, narrow at the ends.
+                {
+                    int v=offset+(3-Math.Abs(i))*(open?26:tall?12:2);
+                    Cover(u,v,i<0);
+                    Cover(u,-v,i>0);
+                }
+                else if(variant==4) // Opposed hooks.
+                {
+                    Cover(u,sign*offset,Math.Abs(i)==1);
+                    if(Math.Abs(i)==2) Cover(u,-sign*offset,false);
+                    if(open && Math.Abs(i)==1) Cover(u+sign*41,sign*124,false);
+                }
+                else if(variant==5) // Twin galleries with a gap in each row.
+                {
+                    if(i!=-1) Cover(u,offset,Math.Abs(i)==2);
+                    if(i!=1) Cover(u,-offset,Math.Abs(i)==3);
+                    if(open && Math.Abs(i)!=2) Cover(u,-sign*132,false);
                 }
                 else // Paired islands
                 {
@@ -575,7 +621,27 @@ namespace DesktopRogue
             int mirror = rng.Next(2)==0 ? 1 : -1;
             void Rock(int x, int y) => room.Rocks.Add(Room.Center + new V(mirror*x,y));
             void Patch(int x, int y) => room.Patches.Add(Room.Center + new V(mirror*x,y));
-            switch (area.Layout)
+            bool hazard=Room.Pulses(area.Ground) || Room.Slows(area.Ground);
+            if(room.Layout==5)
+            {
+                foreach(int sign in new[]{-1,1})
+                {
+                    Rock(sign*112,sign*44);
+                    Rock(sign*148,sign*44);
+                    if(hazard) Patch(sign*76,-sign*42);
+                    else Rock(sign*76,-sign*42);
+                }
+            }
+            else if(room.Layout==6)
+            {
+                foreach(int sign in new[]{-1,1})
+                {
+                    Rock(sign*86,0);
+                    Rock(sign*126,-sign*43);
+                    if(hazard) Patch(sign*126,sign*43);
+                }
+            }
+            else switch (area.Layout)
             {
                 case 0: Rock(-91,-46); Rock(91,46); Rock(136,-46); break;
                 case 1: Rock(-138,-45); Rock(-92,-45); Rock(-92,0); Rock(92,45); Rock(138,45); break;

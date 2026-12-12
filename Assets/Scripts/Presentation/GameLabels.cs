@@ -147,7 +147,7 @@ namespace DesktopRogue
                 "A / D  切换     1 – 6  选择     Enter  新冒险     F1  手册     Esc  标题",240,286,10,confirm!="" ? 0xff997a : 0xfff0d5,true);
         }
 
-        static readonly string[] RoomNames = { "起","战","祭","商","王","秘","试","库","泉","锻" };
+        static readonly string[] RoomNames = { "起","战","祭","商","王","秘","试","库","泉","锻","星" };
 
         void Atlas(Game game)
         {
@@ -300,6 +300,9 @@ namespace DesktopRogue
                 TextAt(game.Message,240,95,11,Gold,true);
             else if (room.Kind == RoomKind.Shrine && room.Drops.Count > 0)
                 TextAt("祭坛    ·    靠近选择一件遗物",240,95,10,Gold,true);
+            else if(room.Kind==RoomKind.Observatory)
+                TextAt(room.Clear?(room.Drops.Count>1?"观星台  ·  遗物二选一":"观星台  ·  星阵已平息"):
+                    "观星台  ·  星阵  "+room.Wave+" / 2",240,95,10,0x91eaff,true);
             else if(room.Kind==RoomKind.Spring)
                 TextAt(room.Drops.Count==0?"泉水已用尽":"泉室  ·  靠近恢复两点生命并充满法器",240,95,10,Mint,true);
             else if(room.Kind==RoomKind.Forge)
@@ -314,6 +317,11 @@ namespace DesktopRogue
                 TextAt("踏入光环，选择下一章",240,103,11,Gold,true);
             else if (room.Kind == RoomKind.Battle && !room.Clear && room.Patches.Count > 0)
                 TextAt(game.Area.Feature,240,52,8,game.Area.Accent,true);
+            if(room.Kind==RoomKind.Spring || room.Kind==RoomKind.Forge)
+            {
+                var star=game.Rooms.Find(r=>r.Kind==RoomKind.Observatory);
+                if(star!=null) TextAt(star.Sealed?"泉与火相遇，锻坊星门开启":"锻坊星门已开启",240,231,9,0xb2e3ff,true);
+            }
             foreach (var d in room.Drops)
             {
                 if(d.Kind==Loot.Gate)
