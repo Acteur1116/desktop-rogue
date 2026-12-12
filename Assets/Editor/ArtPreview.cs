@@ -15,6 +15,7 @@ namespace DesktopRogue
             Directory.CreateDirectory("Logs");
             var view=new PixelScene();
             var game=new Game(1604) { Intro=false, Time=2.5f };
+            Poses(view);
             Capture(view,game,"start");
             foreach(RoomShape shape in System.Enum.GetValues(typeof(RoomShape)))
             {
@@ -47,6 +48,38 @@ namespace DesktopRogue
                     Capture(view,game,game.Location.ToString());
                 }
             }
+        }
+
+        static void Poses(PixelScene view)
+        {
+            const int cell=40,scale=4,size=cell*scale*6;
+            var image=new Texture2D(size,size,TextureFormat.RGBA32,false);
+            var pixels=new uint[size*size];
+            try
+            {
+                for(int row=0;row<6;row++)
+                {
+                    var g=new Game(23,(Hero)row) { Intro=false, Invincible=0, Aim=new V(1,0) };
+                    for(int col=0;col<6;col++)
+                    {
+                        g.Walking=col>0 && col<5;
+                        g.Time=col==0?0:PixelScene.StepPreviewTime(g.Character,col-1);
+                        if(col==5) g.Tick(default,new V(1,0),false);
+                        view.Draw(g);
+                        for(int y=0;y<cell*scale;y++)
+                        for(int x=0;x<cell*scale;x++)
+                        {
+                            int u=col*cell*scale+x,v=(5-row)*cell*scale+y;
+                            int src=(PixelScene.Height-184+y/scale)*PixelScene.Width+220+x/scale;
+                            pixels[v*size+u]=x<scale || y<scale?0xff201713:view.Frame[src];
+                        }
+                    }
+                }
+                image.SetPixelData(pixels,0);
+                image.Apply(false,false);
+                File.WriteAllBytes("Logs/Room-Poses.png",image.EncodeToPNG());
+            }
+            finally { Object.DestroyImmediate(image); }
         }
 
         static void Capture(PixelScene view,Game game,string label)

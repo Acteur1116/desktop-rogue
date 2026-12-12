@@ -79,7 +79,7 @@ namespace DesktopRogue
         }
 
         // Use the actual movement distance for four ticks to recover from a blocked tangent.
-        static V ExitStep(Game g,V goal)
+        static V GridStep(Game g,V goal)
         {
             float step=g.Speed*Game.Step*4;
             var queue=new Queue<(int x,int y,V first)>();
@@ -150,7 +150,8 @@ namespace DesktopRogue
                                     float cost=(point-g.Player).Length;
                                     if(cost<best) { best=cost; flank=point; }
                                 }
-                                move=(flank-g.Player).Length>10?Navigate(g,flank,true):default;
+                                move=(flank-g.Player).Length<=10?default:
+                                    tick-entered>1800?GridStep(g,flank):Navigate(g,flank,true);
                             }
                             else if((tick-entered)%300<135 && (target.Pos-g.Player).Length>49)
                                 move=Navigate(g,target.Pos);
@@ -180,7 +181,7 @@ namespace DesktopRogue
                     if(d<0) throw new InvalidOperationException("Off route");
                     V goal=g.Here.Door(d)-Room.Directions[d]*12;
                     if((goal-g.Player).Length<10) move=Room.Directions[d];
-                    else if(tick%4==0 || tick==entered) move=walking>180?ExitStep(g,goal):Navigate(g,goal);
+                    else if(tick%4==0 || tick==entered) move=walking>180?GridStep(g,goal):Navigate(g,goal);
                     g.Tick(move,default,tick-entered>800 && tick%240==0 && g.Here.Rocks.Count>0);
                 }
                 peak=Math.Max(peak,g.Shots.Count);
@@ -190,12 +191,12 @@ namespace DesktopRogue
 
         public static string Run() => Report(18);
 
-        public static string Matrix() => Report(96);
+        public static string Matrix(int firstSeed=1600) => Report(96,firstSeed);
 
-        static string Report(int count)
+        static string Report(int count,int firstSeed=1600)
         {
             var result=new StringBuilder("seed,hero,path,result,floor,kills,seconds,peakShots,room\n");
-            for(int i=0;i<count;i++) result.AppendLine(Play(1600+i,(Hero)(i%6),count==18?i%16:i/6));
+            for(int i=0;i<count;i++) result.AppendLine(Play(firstSeed+i,(Hero)(i%6),count==18?i%16:i/6));
             return result.ToString();
         }
     }

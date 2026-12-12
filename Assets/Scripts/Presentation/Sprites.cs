@@ -104,12 +104,12 @@ namespace DesktopRogue
             "#ba######ab#","#aabbccbbba#"," #aabbbbba# "," #baaaaaab# ","#bb#aa#aaab#"," ## ##  ### "
         };
 
-        void Portrait(Hero hero,int x,int y,int z,V aim)
+        void Portrait(Hero hero,int x,int y,int z,V aim,bool animated=false)
         {
             var color = Catalog.Heroes[(int)hero].Color;
             int shade = hero == Hero.Falcon ? 0x468b90 : hero == Hero.Oracle ? 0x7352a0 :
                 hero == Hero.Bulwark ? 0x845446 : 0x9cb9c9;
-            Sprite(Hood,x,y,color,shade,0x992e42,z);
+            Sprite(animated?Cowl:Hood,x,animated?y-3:y,color,shade,0x992e42,z);
             void Part(int dx,int dy,int w,int h,int c) => Box(x+dx*z,y+dy*z,w*z,h*z,c);
             switch (hero)
             {
@@ -125,6 +125,11 @@ namespace DesktopRogue
                         Part(i*7-1,-9,2,12,Gold);
                     }
                     Part(-5,-7,10,2,shade);
+                    for(int d=-1;d<=1;d+=2)
+                    {
+                        Part(d*7-2,-9,4,3,0x973a70);
+                        Part(d*7-1,-9,2,2,0xffe0ba);
+                    }
                     break;
                 case Hero.Falcon:
                     for (int j=0;j<3;j++)
@@ -133,6 +138,9 @@ namespace DesktopRogue
                         Part(6-j,-7+j*2,6,2,j==0 ? Mint : color);
                     }
                     Part(-6,-5,12,2,shade);
+                    Part(-3,-7,6,3,0x276476);
+                    Part(-1,-8,2,4,Gold);
+                    Part(-1,-8,1,2,0xffffff);
                     break;
                 case Hero.Bulwark:
                     Part(-8,-9,16,6,shade);
@@ -140,6 +148,14 @@ namespace DesktopRogue
                     Part(-2,-11,4,8,Gold);
                     Part(-10,4,5,5,color);
                     Part(5,4,5,5,color);
+                    Part(-6,-8,12,1,0xc07a50);
+                    Part(-1,-10,2,6,0xffedbe);
+                    for(int d=-1;d<=1;d+=2)
+                    {
+                        Part(7*d-2,5,4,3,shade);
+                        Part(7*d-1,5,2,1,Gold);
+                        Part(6*d-1,-5,2,1,Gold);
+                    }
                     break;
                 case Hero.Oracle:
                     for (int j=0;j<5;j++) Part(-1-j*2,-12+j*2,3+j*3,2,shade);
@@ -192,44 +208,134 @@ namespace DesktopRogue
             }
         }
 
+        // Keyed pixel poses. The four walking frames replace the hem and boots,
+        // keeping the planted foot at ground level when the shoulders lift.
+        static readonly string[][] Boots={
+            new[]{"  #baaaaaab#  ","  #bbeeebbb#  ","  #ab####ba#  ","  #dd#  #dd#  ","  ####  ####  "},
+            new[]{"  #baaaaaab#  ","  #abbeeebb#  "," #waa##bbb#   "," #abb# ###    "," #ddd#        "," #####        "},
+            new[]{"  #baaaaaab#  ","   #beeeeb#   ","   #bb#bb#    ","    #d#dd#    ","    ######    "},
+            new[]{"  #baaaaaab#  ","  #bbeeebba#  ","   #bbb##aaw# ","    ### #bba# ","        #ddd# ","        ##### "},
+            new[]{"  #baaaaaab#  ","   #beeeeb#   ","    #bb#bb#   ","    #dd#d#    ","    ######    "},
+            new[]{"  #baaaaaab#  "," #abbeeeebba# "," #bb######bb# ","#ddd#    #ddd#","#####    #####"}
+        };
+        static readonly string[] Cowl=new ArraySegment<string>(Hood,0,16).ToArray();
+        static readonly int[] Cadence={9,13,7,8,10,11};
+        internal static float StepPreviewTime(Hero hero,int frame) => (frame+.1f)/Cadence[(int)hero];
+        static readonly int[,] Lift={
+            {0,-1,0,-1}, {-1,-2,0,-2}, {1,-1,1,-1},
+            {0,-1,-2,-1}, {-1,0,-1,0}, {0,-2,0,-1}
+        };
+
+        void HeroFrame(Game g,int x,int y,int tick,int side)
+        {
+            Hero hero=g.Character;
+            int hue=g.Stats.Color;
+            int phase=tick%4;
+            bool cast=g.Recoil>0;
+            int pose=cast?5:g.Walking?phase+1:0;
+            int rise=cast?1:g.Walking?Lift[(int)hero,phase]:phase==2?-1:0;
+            int wave=phase==1?-1:phase==3?1:0;
+            int head=y-4+rise;
+            int reach=cast?3:0;
+            // Thread tails and wings lie behind the body.
+            for(int i=0;i<10;i++)
+            {
+                int dy=i<4?0:((phase+i/3)%4==0?1:(phase+i/3)%4==2?-1:0);
+                int py=head+5+dy*(g.Walking?2:1);
+                int px=x+side*(5+i);
+                Box(px,py-1,2,4,Ink);
+                Box(px,py,2,2,i>7?Gold:hue);
+            }
+            if(hero==Hero.Weaver)
+                for(int d=-1;d<=1;d+=2)
+                for(int j=0;j<7;j++)
+                {
+                    int u=x+d*(9+j),v=head-3+j+wave*(j/3);
+                    Box(u,v,1,4,Ink);
+                    Box(u,v+1,1,2,j%3==0?Gold:hue);
+                }
+
+            Sprite(Boots[pose],x,y+5,hue,0x465276,Gold);
+            Portrait(hero,x,head,1,g.Aim,true);
+            int hand=x-side*(9+reach),grip=head+4+wave;
+            switch(hero)
+            {
+                case Hero.Lantern:
+                    int lamp=grip+(g.Walking?wave:0);
+                    Box(hand-3,lamp-4,7,9,Ink);
+                    Box(hand-2,lamp-3,5,7,0x9e4b2e);
+                    Box(hand-1,lamp-2,3,5,0xffaa3e);
+                    Box(hand,lamp-1+wave,1,3,0xffffd5);
+                    Box(hand-3,lamp-3,7,1,Gold);
+                    Box(hand-2,lamp+3,5,1,Gold);
+                    Glow(hand,lamp,cast?12:7,Gold);
+                    break;
+                case Hero.Falcon:
+                    for(int d=-1;d<=1;d+=2)
+                    for(int j=0;j<3;j++)
+                    {
+                        int u=x+d*(12-j+reach),v=head-6+2*j+wave*(3-j);
+                        Box(u-2,v,5,3,Ink);
+                        Box(u-2,v,5,2,j==0?Mint:hue);
+                        Box(u+d*2,v,1,1,0xfff9d6);
+                    }
+                    break;
+                case Hero.Bulwark:
+                    Block(hand-4,grip-5,9,11,hue);
+                    Box(hand-2,grip-4,5,9,0x723d40);
+                    Inlay(hand,grip,3,Gold,255);
+                    Inlay(hand,grip,1,cast?0xffffff:Red,255);
+                    break;
+                case Hero.Oracle:
+                    int orb=head-1+wave*2;
+                    Glow(hand,orb,10,hue);
+                    Inlay(hand,orb,5,Ink,255);
+                    Inlay(hand,orb,4,hue,255);
+                    Box(hand-2,orb,5,1,Gold);
+                    Box(hand+wave,orb-2,1,5,0xffffff);
+                    break;
+                case Hero.Frost:
+                    for(int j=-1;j<=1;j++)
+                    {
+                        int u=x+j*5,v=head-11+Math.Abs(j)*2+(j==wave?-2:0);
+                        Inlay(u,v,2,hue,255);
+                        Box(u,v-2,1,3,0xffffff);
+                    }
+                    Inlay(hand,grip,3,hue,255);
+                    Box(hand,grip-4,1,8,0xeeffff);
+                    break;
+                case Hero.Weaver:
+                    for(int d=-1;d<=1;d+=2)
+                    {
+                        int u=x+d*(10+reach),v=head+5+wave*d*2;
+                        Box(u-1,v-3,3,7,Ink);
+                        Box(u,v-3,1,7,Gold);
+                        Box(u-2,v,5,1,0xfff7da);
+                    }
+                    break;
+            }
+        }
+
         void DrawPlayer(Game game)
         {
             int x = (int)game.Player.X, y = (int)game.Player.Y;
             Glow(x,y,29,0xffb651);
             Oval(x+3,y+7,13,5,Ink,83);
             Oval(x,y+6,10,4,Ink,181);
-            float stride=game.Walking?(float)Math.Sin(game.Time*17):0;
-            int bob=game.Walking?-(int)(Math.Abs(stride)*2):(int)(1.25*Math.Sin(game.Time*4));
             int trim=game.Stats.Color;
             x-=(int)Math.Round(game.Facing.X*game.Recoil*2);
             y-=(int)Math.Round(game.Facing.Y*game.Recoil*2);
-            if(game.Walking)
-            {
-                for(int foot=-1;foot<=1;foot+=2)
-                {
-                    int dx=x+foot*4+(int)(stride*foot*3);
-                    int dy=y+6+(int)(foot*stride*2);
-                    Box(dx-2,dy,5,3,Ink);
-                    Box(dx-1,dy,3,1,trim);
-                }
-            }
-            y += bob - 4;
-            if (game.Invincible > 0 && !game.Intro && (Calm || (int)(game.Time*14)%2==0))
-                Oval(x,y,13,13,Mint,92);
-            int side = game.Aim.X < 0 ? 1 : -1;
-            for(int i=0;i<10;i++)
-            {
-                int py=y+4+(int)(Math.Sin(game.Time*9-i*.52f)*(1+Math.Abs(stride)));
-                Box(x+side*(6+i),py,2,3,Ink);
-                Box(x+side*(6+i),py,2,2,i>7?Gold:trim);
-            }
+            int side=game.Aim.X<0?1:-1;
+            if(game.Invincible>0 && !game.Intro && (Calm || (int)(game.Time*14)%2==0))
+                Oval(x,y-4,13,13,Mint,92);
             if(game.Ready)
                 for(int i=0;i<4;i++)
                 {
                     V star=new V(16,0).Turn(game.Time*2+i*1.5708f);
                     Box(x+(int)star.X-1,y+(int)star.Y-1,3,3,Gold);
                 }
-            Portrait(game.Character,x,y,1,game.Aim);
+            int frame=(int)(game.Time*(game.Walking?Cadence[(int)game.Character]:4));
+            HeroFrame(game,x,y,frame,side);
             if(game.Recoil>0)
             {
                 V muzzle=game.Player+game.Facing*13;

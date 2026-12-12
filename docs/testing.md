@@ -4,7 +4,7 @@
 
 ## 本地构建
 
-使用 Unity 2022.3.62f3 和 Windows Build Support（Mono）。先保存场景并退出 Play，在编辑器选择 **Ember Hollow → Run Checks**。检查入口会验证编辑器版本、双场景顺序、控制器、相机、音频监听器、标题事件系统和像素字体，再调用规则与像素测试。Console 出现 `PASS: Title and Main scenes, 9000 maps, 16 routes, combat, items, transitions, saves, unlocks, audio, content, 1225 relic pairs, 15 charms, status effects, trials, keeper phases, pools, 3 slots, v1-v4 migration, vault, input, music, endurance, v0.1 saves and pixel rendering.` 表示通过。
+使用 Unity 2022.3.62f3 和 Windows Build Support（Mono）。先保存场景并退出 Play，在编辑器选择 **Ember Hollow → Run Checks**。检查入口会验证编辑器版本、双场景顺序、控制器、相机、音频监听器、标题事件系统和像素字体，再调用规则与像素测试。Console 出现 `PASS: Title and Main scenes, 9000 maps, 16 routes, combat, items, transitions, saves, unlocks, audio, content, 1225 relic pairs, 15 charms, status effects, trials, keeper phases, pools, 3 slots, v1-v6 migration, vault, input, music, endurance, v0.1 saves and pixel rendering.` 表示通过。
 
 选择 **Ember Hollow → Build Windows x64** 会先执行同一套检查，再在 `Builds/Windows` 输出播放器。不要单独复制 exe，需要同时保留 UnityPlayer.dll、EmberHollow_Data、MonoBleedingEdge 等文件。
 
@@ -141,3 +141,22 @@ Unity 2022.3.62f3。9,000 张地图检查覆盖所有地区、房型分配、门
 | [6 人物 × 16 路线](v1.2-hero-routes.csv) | 5 | 91 | 0 |
 
 主路模拟通常不搜支路。扩大房间后，两组通关次数都低于旧版，交叉模拟中仅霜行者和织灯师通关。下次平衡测试重点比较搜集支路和直接走主线的生命、补给及抵达守卫的用时。
+
+## v1.3.0 多格地图与平衡
+
+Unity 2022.3.62f3。9,000 张地图逐一检查占格无冲突、房间双向连通、种子重现、入口可达和无越界出生。对四个缺角方向分别测试横、纵内墙的角色与弹体碰撞。安全点测试增加 L 形房，共 24 个房型与边界组合。版本 6 的单格大图和更早的地图分别验证读取与重存。另有 16 条强制过关路线、六名角色各四帧步态、清场恢复与法器护盾检查。
+
+同一批预定种子、角色、路线及模拟器进行对照。自动角色走主线，遇到清场后卡在岩石边的情况会按实际步长重新计算路线。限时仍为单房 60 秒、整局 800 秒。
+
+| 输入模拟 | 调整前通关 | 调整后通关 | 调整后战败 | 调整后超时 |
+| --- | ---: | ---: | ---: | ---: |
+| 18 局主路 | [0](v1.3-before-playthrough.csv) | [2](v1.3-playthrough.csv) | 16 | 0 |
+| 6 人物 × 16 条预定路线 | [5](v1.3-before-hero-routes.csv) | [13](v1.3-hero-routes.csv) | 83 | 0 |
+
+交叉模拟按角色统计，守灯人 2、巡风客 1、铸甲师 2、占星师 0、霜行者 1、织灯师 7。两组模拟有重合，且沿用同一批种子调整参数，不能据此预测玩家胜率。后续重点检查占星师的后期守卫战和织灯师的护盾收益。
+
+### 独立样本
+
+使用 **Ember Hollow → Simulate 96 Holdout Runs** 可重跑种子 8400～8495，输出 Logs/holdout.csv。游戏数值在本组测试前已确定。首次运行时种子 8485 在图腾附近超时，修正测试角色的绕行方式后重跑三组，未调整游戏数值与限时。
+
+[独立 96 局报告](v1.3-holdout.csv)中通关 11 局，战败 85 局，超时 0 局。铸甲师通关 2 局，占星师 1 局，织灯师 8 局。两批交叉模拟均显示织灯师在此策略下通关次数最多。

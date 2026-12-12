@@ -190,6 +190,9 @@ namespace DesktopRogue
                     if(!ExtraCharm((int)power)) return;
                     break;
             }
+            if(!singleCell && Here.Kind==RoomKind.Boss && !Here.Clear &&
+               (Character==Hero.Oracle || Character==Hero.Frost))
+                Shield=Math.Min(99,Shield+1);
             Events |= Cue.Charm;
             Charge = 0;
             var charm = Catalog.Charms[(int)Active];
@@ -571,6 +574,7 @@ namespace DesktopRogue
             if (e.Cooldown > 0) return;
             int pattern = e.Pattern++;
             e.Cooldown = (enraged ? 1.24f : 1.62f) - .08f*Floor;
+            if(!singleCell && Floor>=3) e.Cooldown+=.14f;
             if(enraged && pattern%3==0)
             {
                 Signature(e,dir,pattern);
@@ -676,8 +680,16 @@ namespace DesktopRogue
                 Notify("第二波  ·  击败余敌领取遗物");
                 return;
             }
-            if(Here.Kind==RoomKind.Battle && HasKey && Rooms.Count(r=>r.Kind==RoomKind.Battle && r.Clear)==1)
-                Notify("获得试炼钥匙  ·  寻找青色锁门");
+            if(Here.Kind==RoomKind.Battle)
+            {
+                int cleared=Rooms.Count(r=>r.Kind==RoomKind.Battle && r.Clear);
+                if(HasKey && cleared==1) Notify("获得试炼钥匙  ·  寻找青色锁门");
+                if(!singleCell && cleared%3==0 && Hp<MaxHp)
+                {
+                    Hp++;
+                    Notify("烬灯回暖  ·  生命 +1");
+                }
+            }
             Events |= Here.Kind == RoomKind.Boss ? Cue.Keeper : Cue.Clear;
             Charge = Math.Min(MaxCharge,Charge+1+Bonus(Relic.Battery));
             if (Here.Kind == RoomKind.Boss)

@@ -77,7 +77,7 @@ namespace DesktopRogue
             GameContent.Load();
             AssetDatabase.SaveAssetIfDirty(AssetDatabase.LoadAssetAtPath<GameContent>(ContentEditor.Path));
             Checks.Run();
-            Debug.Log("PASS: Title and Main scenes, 9000 maps, 16 routes, combat, items, transitions, saves, unlocks, audio, content, 1225 relic pairs, 15 charms, status effects, trials, keeper phases, pools, 3 slots, v1-v4 migration, vault, input, music, endurance, v0.1 saves and pixel rendering.");
+            Debug.Log("PASS: Title and Main scenes, 9000 maps, 16 routes, combat, items, transitions, saves, unlocks, audio, content, 1225 relic pairs, 15 charms, status effects, trials, keeper phases, pools, 3 slots, v1-v6 migration, vault, input, music, endurance, v0.1 saves and pixel rendering.");
         }
 
         [MenuItem("Ember Hollow/Simulate 18 Runs")]
@@ -98,6 +98,15 @@ namespace DesktopRogue
             var results=Endurance.Matrix();
             File.WriteAllText("Logs/hero-routes.csv",results);
             Debug.Log("Full simulation: Logs/hero-routes.csv");
+        }
+
+        [MenuItem("Ember Hollow/Simulate 96 Holdout Runs")]
+        public static void Holdout()
+        {
+            GameContent.Load();
+            Directory.CreateDirectory("Logs");
+            File.WriteAllText("Logs/holdout.csv",Endurance.Matrix(8400));
+            Debug.Log("Holdout simulation: Logs/holdout.csv");
         }
 
         [MenuItem("Ember Hollow/Build Windows x64")]

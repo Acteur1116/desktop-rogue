@@ -112,7 +112,9 @@ namespace DesktopRogue
             volleys++;
             int damage=Damage+(Ready?Bonus(Relic.Focus):0);
             idle=0;
-            Shoot(Player,Aim,false,damage:damage);
+            // A focused third volley against a keeper. Weaver already has a three-shot burst.
+            bool burst=!singleCell && Here.Kind==RoomKind.Boss && volleys%3==0 && Character!=Hero.Weaver;
+            Shoot(Player,Aim,false,damage:damage+(burst?2:0));
             int sides=Bonus(Relic.Moons)+(Character==Hero.Falcon?1:0);
             if(volleys%3==0) sides+=Bonus(Relic.Echo)+(Character==Hero.Weaver?2:0);
             for(int j=0;j<sides;j++)

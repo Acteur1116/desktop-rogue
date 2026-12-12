@@ -150,6 +150,8 @@ namespace DesktopRogue
             DrawPlayer(game);
             foreach (var s in game.Shots)
             {
+                // The muzzle flash already covers the first few pixels of a friendly shot.
+                if(!s.Hostile && (s.Pos-game.Player).Squared<9*9) continue;
                 int x = (int)s.Pos.X, y = (int)s.Pos.Y;
                 int color = s.Hostile ? Red : s.Secondary ? 0xcba7ff : game.Stats.Color;
                 for(int k=2;k<=4;k++)

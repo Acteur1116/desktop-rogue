@@ -10,9 +10,11 @@
 
 ![L 形房的内墙与战斗视野](docs/images/elbow-v13.png)
 
-[对比房型与地区画面](docs/presentation.md#房型与地区预览) · [查看扩图回归数据](docs/testing.md#v120-扩展地图回归)
+[对比房型与地区画面](docs/presentation.md#房型与地区预览) · [查看 v1.3 平衡对照](docs/testing.md#v130-多格地图与平衡)
 
 ![标题页展示正常、空白和只读三种测试档案](docs/images/title-v11.png)
+
+六名角色拥有独立的待机、步行与攻击表现。新局每章每清理三间普通战斗室会恢复一点生命。占星师和霜行者可以留一次法器充能，在守卫战施放以获得一层护盾。[查看全部改动](docs/releases.md#v130)
 
 ## Windows 快速启动
 

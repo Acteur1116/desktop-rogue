@@ -137,6 +137,18 @@ namespace DesktopRogue
                 store.Data.Muted=true;
                 store.Data.Clears=3;
                 store.Data.Cycle(1);
+                store.Data.Capture(new Game(999,Hero.Oracle,false,true));
+                Check(store.Save(),"write v6 fixture");
+                var expanded=File.ReadAllBytes(file);
+                expanded[4]=6;
+                using(var sha=System.Security.Cryptography.SHA256.Create())
+                    sha.ComputeHash(expanded,0,expanded.Length-32).CopyTo(expanded,expanded.Length-32);
+                File.WriteAllBytes(file,expanded);
+                var v6=new SaveStore(folder);
+                Check(v6.Notice=="" && v6.Data.HasRun && v6.Save(),"v6 migration");
+                var prior=Game.Restore(new SaveStore(folder).Data.Run);
+                Check(prior.Rooms.Count==16 && prior.Rooms.All(r=>r.Cells==1) &&
+                    prior.Rooms.Any(r=>r.Shape==RoomShape.Gallery),"v6 map after resave");
                 store.Data.Capture(new Game(999,Hero.Oracle,true));
                 Check(store.Save() && store.Save(),"atomic replace");
                 var read=new SaveStore(folder);

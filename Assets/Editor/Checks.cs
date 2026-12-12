@@ -208,6 +208,8 @@ namespace DesktopRogue
             Maps();
             Render();
             ScrollAndRestore();
+            CornersAndPoses();
+            Recovery();
             var bag=new Game(1);
             Require(bag.BagPages==1,"empty bag");
             for(int i=0;i<bag.Inventory.Length;i++) bag.Inventory[i]=1;
@@ -441,6 +443,71 @@ namespace DesktopRogue
             copy.Tick(Zero,Zero,false);
             var again=Game.Restore(copy.Snapshot());
             Require(again.Inventory.Sum()==1 && again.Here.Drops.All(r=>r.Kind!=Loot.Relic),"duplicate reward");
+        }
+
+        static void CornersAndPoses()
+        {
+            foreach(int dx in new[]{-1,1})
+            foreach(int dy in new[]{-1,1})
+            {
+                var g=new Game(13);
+                var room=g.Here;
+                room.Size(RoomShape.Elbow);
+                room.ExtX=dx; room.ExtY=dy;
+                g.Player=Room.Center+new V(dx*(Room.CutX-10),dy*100);
+                for(int i=0;i<14;i++) g.Tick(new V(dx,0),i==0?new V(dx,0):Zero,false);
+                Require(room.Inside(g.Player,7) && (g.Player.X-240)*dx==Room.CutX-7 &&
+                    g.Shots.Count==0,"inner vertical wall");
+                g.Player=Room.Center+new V(dx*110,dy*(Room.CutY-10));
+                for(int i=0;i<14;i++) g.Tick(new V(0,dy),new V(0,dy),false);
+                Require(room.Inside(g.Player,7) && (g.Player.Y-168)*dy==Room.CutY-7 &&
+                    g.Shots.Count==0,"inner horizontal wall");
+            }
+            var scene=new PixelScene();
+            foreach(Hero hero in Enum.GetValues(typeof(Hero)))
+            {
+                var g=new Game(23,hero){ Walking=true, Intro=false, Invincible=0 };
+                var poses=new HashSet<int>();
+                for(int i=0;i<4;i++)
+                {
+                    g.Time=PixelScene.StepPreviewTime(hero,i);
+                    scene.Draw(g);
+                    int hash=0;
+                    for(int y=151;y<179;y++)
+                    for(int x=224;x<256;x++)
+                        hash=unchecked(hash*31+(int)scene.Frame[(299-y)*480+x]);
+                    Require(poses.Add(hash),"duplicate walk pose "+hero);
+                }
+            }
+        }
+
+        static void Recovery()
+        {
+            var g=new Game(1604);
+            g.Hp=g.MaxHp-2;
+            int count=0;
+            foreach(var room in g.Rooms.Where(r=>r.Kind==RoomKind.Battle).Take(3))
+            {
+                g.Here=room;
+                room.Visited=true;
+                room.Enemies.Clear();
+                room.Enemies.Add(new Enemy(Monster.Wisp,Room.Center,1,1){ Hp=0 });
+                g.Tick(Zero,Zero,false);
+                Require(g.Hp==g.MaxHp-2+(++count/3),"third room recovery");
+            }
+            var copy=Game.Restore(g.Snapshot());
+            copy.Pause();
+            copy.Tick(Zero,Zero,false);
+            Require(copy.Hp==copy.MaxHp-1,"duplicate recovery on load");
+            foreach(var hero in new[]{Hero.Frost,Hero.Oracle})
+            {
+                var mage=new Game(18,hero);
+                mage.Here=mage.Rooms.Single(r=>r.Kind==RoomKind.Boss);
+                mage.Player=new V(240,222);
+                mage.Tick(Zero,Zero,false,true);
+                mage.Tick(Zero,Zero,false,true);
+                Require(mage.Shield==1 && mage.Charge==0,"keeper charm shield");
+            }
         }
 
         static void ScrollAndRestore()
