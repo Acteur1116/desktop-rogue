@@ -106,12 +106,7 @@ namespace DesktopRogue
             foreach (var rock in game.Here.Rocks)
             {
                 int x = (int)rock.X, y = (int)rock.Y;
-                Oval(x,y+6,13,5,Ink,180);
-                Block(x-9,y-9,17,16,stone);
-                Block(x-4,y-12,11,9,stone);
-                Block(x+2,y-3,9,12,stone);
-                Box(x-6,y-9,6,3,moss);
-                Box(x-5,y-9,2,2,accent);
+                Boulder(x,y);
             }
             foreach (var drop in game.Here.Drops) DrawDrop(drop,game.Time);
             foreach (var enemy in game.Here.Enemies)
@@ -157,9 +152,10 @@ namespace DesktopRogue
                 for(int k=2;k<=4;k++)
                     Box(x-(int)(s.Speed.X*.014*k)-1,y-(int)(s.Speed.Y*.014*k)-1,3,3,color,160-30*k);
                 Oval(x-(int)(s.Speed.X*.02),y-(int)(s.Speed.Y*.02),3,3,color,120);
+                Glow(x,y,9,color);
                 Oval(x,y,5,5,Ink);
                 Oval(x,y,4,4,color);
-                if(s.Hostile) Box(x-2,y-2,3,3,0xffffff);
+                if(s.Hostile) { Oval(x,y,2,2,0xffbb79); Box(x-2,y-2,2,2,0xffffff); }
                 else { Box(x-2,y,5,1,0xffffff); Box(x,y-2,1,5,0xffffff); }
             }
             if (game.Blast > 0)
@@ -308,20 +304,55 @@ namespace DesktopRogue
                 int color=active ? Red : flashing ? Gold : accent;
                 Oval(x,y,22,22,color,game.Here.Clear ? 14 : active ? 180 : 56);
                 if (game.Here.Clear) continue;
-                if (slow)
+                if(slow)
                 {
-                    for (int i=-1; i<=1; i++)
-                        Box(x-9+(int)(4*Math.Sin(game.Time*4+i)),y+i*8,16,2,color,155);
+                    Oval(x,y+1,20,18,Ink,90);
+                    for(int i=-2;i<=2;i++)
+                    {
+                        int u=x+(int)(4*Math.Sin(game.Time*3+i*2));
+                        int v=y+i*6,half=12-Math.Abs(i)*3;
+                        Box(u-half,v,half*2,1,color,140);
+                        Box(u-half+2,v-1,half,1,0xc0fff8,154);
+                        Box(u+half,v+2,3,1,color);
+                    }
                 }
                 else
                 {
                     Ring(x,y,Room.PatchRadius,color);
-                    if (flashing) Ring(x,y,10,color);
-                    for (int i=-1; i<=1; i++)
+                    if(flashing) Ring(x,y,10,color);
+                    for(int i=0;i<8;i++)
                     {
-                        int h=active ? 12 : 5;
-                        Box(x+i*8-2,y+4-h,5,h,color);
-                        Box(x+i*8-1,y+1-h,3,4,0xffdfae);
+                        var point=new V(18,0).Turn(i*.785398f);
+                        Inlay(x+(int)point.X,y+(int)point.Y,1,color,180);
+                    }
+                    if(t==Terrain.Shadow)
+                    {
+                        Oval(x,y,11,6,Ink);
+                        Oval(x,y,9,4,color);
+                        Oval(x,y,3,5,Ink);
+                        Box(x-2,y-2,2,2,0xfff6ed);
+                    }
+                    else if(t==Terrain.Light)
+                    {
+                        Inlay(x,y,9,Ink,210);
+                        Inlay(x,y,7,color,255);
+                        Box(x-1,y-9,2,19,0xfff6ed);
+                        Box(x-5,y,11,1,0xfff6ed);
+                    }
+                    else
+                    {
+                        for(int i=-1;i<=1;i++)
+                        {
+                            int u=x+i*8,h=(active?13:7)-2*Math.Abs(i);
+                            for(int j=0;j<h;j++)
+                            {
+                                int k=j*3/h;
+                                int apex=u+(t==Terrain.Heat?(int)(2*Math.Sin(game.Time*6+i+j*.37)):0);
+                                Box(apex-k-1,y+4-h+j,2*k+3,1,Ink);
+                                Box(apex-k,y+4-h+j,2*k+1,1,color);
+                                Box(apex-k,y+4-h+j,1,1,0xffefbb);
+                            }
+                        }
                     }
                 }
             }

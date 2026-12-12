@@ -26,123 +26,336 @@ namespace DesktopRogue
 
         void BuildArena(Game game)
         {
-            cached = game.Here;
-            var rng = new Random(cached.Seed);
-            tile = MutedStone(game.Area.Tile);
-            stone = MutedStone(game.Area.Stone);
-            moss = game.Area.Moss;
-            accent = game.Area.Accent;
+            cached=game.Here;
+            var rng=new Random(cached.Seed);
+            tile=MutedStone(game.Area.Tile);
+            stone=MutedStone(game.Area.Stone);
+            moss=game.Area.Moss;
+            accent=game.Area.Accent;
             CacheTerrain(cached);
             int l=cached.Left,t=cached.Top,r=cached.Right,b=cached.Bottom;
-            int w=r-l,h=b-t;
-            int lamp=cached.HalfW*2/3;
+            int w=r-l,h=b-t,lamp=cached.HalfW*2/3;
+            var region=game.Location;
+            Box(-offsetX,-offsetY,pitch,rows,0x090b18);
+            // A second, unlit ring keeps small rooms framed against the void.
+            for(int y=-offsetY;y<rows-offsetY;y+=13)
+            for(int x=-offsetX-(y&1)*12;x<pitch-offsetX;x+=24)
+                Box(x,y,22,12,stone,rng.Next(14,40));
+
+            Paving(rng,l,t,r,b);
+            if(cached.Kind!=RoomKind.Battle) Compass(240,168);
+            for(int i=0;i<30;i++)
             {
-                Box(-offsetX,-offsetY,pitch,rows,Ink);
-                Box(l,t,w,h,tile);
-                for (int y = t; y < b; y += 20)
-                {
-                    for (int x = l-16 + ((y-t)/20%2)*16; x < r; x += 32)
-                    {
-                        Box(x,y,31,19,0x081429,rng.Next(0,42));
-                        Box(x,y+19,32,1,Ink,55);
-                        Box(x+31,y,1,20,Ink,64);
-                        Box(x+1,y,30,1,0xddddff,9);
-                        if (rng.Next(5) == 0)
-                        {
-                            int dx = x + rng.Next(8,22);
-                            for (int j = 0; j < 5; j++)
-                            {
-                                Box(dx,y+j*2,2,2,Ink,90);
-                                dx += rng.Next(2) == 0 ? -2 : 2;
-                            }
-                        }
-                    }
-                }
-                for (int i = 0; i < 470; i++)
-                    Box(rng.Next(l,r-2),rng.Next(t,b-2),rng.Next(1,4),rng.Next(1,3),
-                        i%3 == 0 ? 0xe6ffe3 : Ink, i%3 == 0 ? 18 : 75);
-                if (cached.Kind != RoomKind.Battle)
-                {
-                    for (int j = 0; j < 3; j++)
-                        for (int a = 0; a < 360; a++)
-                        {
-                            double rad = a * Math.PI / 180;
-                            int radius = j == 0 ? 41 : j == 1 ? 38 : 27;
-                            if (j == 2 && a % 15 != 0) continue;
-                            Box(240+(int)(radius*Math.Cos(rad)),168+(int)(radius*Math.Sin(rad)),
-                                2,2,accent,52);
-                        }
-                }
-                for (int j = 0; j < 12; j++)
-                {
-                    Box(l+j*2,t+j*2,w-j*4,1,Ink,120-j*9);
-                    Box(l+j,b-j,w-j*2,1,Ink,135-j*10);
-                    Box(l+j,t,1,h,Ink,130-j*10);
-                    Box(r-j,t,1,h,Ink,130-j*10);
-                }
-                Box(l-26,t-34,w+52,34,0x171b2b);
-                for (int y = t-33; y < t-3; y += 10)
-                    for (int x = l-(y==t-23?34:24); x < r+24; x += 24)
-                        Block(x,y,24,11,stone - rng.Next(0,16)*0x010101);
-                for (int x = l-24; x < r+18; x += 30)
-                {
-                    Block(x,t-36,30,9,stone);
-                    Block(x,b+1,30,14,stone);
-                }
-                for (int y = t-29; y < b; y += 19)
-                {
-                    Block(l-26,y,26,20,stone);
-                    Block(r,y,26,20,stone);
-                }
-                foreach (int x in new[] { l-13,240-lamp,240+lamp,r+13 })
-                {
-                    Block(x-9,t-29,18,27,stone);
-                    Block(x-12,t-33,24,8,stone);
-                    Block(x-12,t-8,24,9,stone);
-                    Box(x-5,t-24,2,16,Ink,114);
-                    Box(x+3,t-24,2,16,Ink,114);
-                }
-                for (int i = 0; i < 90; i++)
-                {
-                    int x = rng.Next(l-18,r+18);
-                    if (Math.Abs(x-240) < 29 || Math.Abs(Math.Abs(x-240)-lamp)<12) continue;
-                    int n = rng.Next(1,10);
-                    for (int j = 0; j < n; j++)
-                    {
-                        int y = t-34 + j*3;
-                        Box(x,y,2,4,Ink);
-                        Box(x+(j%2 == 0 ? -2 : 1),y,3,3,moss);
-                        Box(x+(j%2 == 0 ? -2 : 1),y,2,1,accent,135);
-                    }
-                }
-                for (int i = 0; i < 220; i++)
-                {
-                    int x = rng.Next(l+2,r-2), y = rng.Next(2)==0 ? rng.Next(t,t+10) : rng.Next(b-10,b);
-                    if (Math.Abs(x-240) < 28) continue;
-                    Box(x,y,4,2,Ink,125);
-                    Box(x,y-2,2,3,moss);
-                    Box(x+2,y-4,1,4,accent,170);
-                }
-                foreach (int x in new[] { l+27,r-27 })
-                    foreach (int y in new[] { t+18,b-21 })
-                    {
-                        Oval(x,y,12,4,Ink,160);
-                        Box(x-5,y-8,2,8,0xffdab4);
-                        Box(x-9,y-9,10,4,0xe35d51);
-                        Box(x-7,y-11,6,3,0xff9668);
-                        Box(x-6,y-10,2,2,0xffebbf);
-                        Box(x+3,y-3,2,4,0xffdab4);
-                        Box(x+1,y-5,6,3,0xe35d51);
-                    }
-                foreach (int x in new[] { 240-lamp,240+lamp })
-                    foreach (int y in new[] { t-16,b-2 })
-                    {
-                        Glow(x,y,49,0xffa534);
-                        Box(x-3,y,6,9,Ink);
-                        Box(x-6,y+2,12,4,0x803e32);
-                        Box(x-5,y+2,10,1,Gold);
-                    }
+                int a=149-5*i;
+                Box(l+i,t+i,w-i*2,1,Ink,a);
+                Box(l+i,b-1-i,w-i*2,1,Ink,a*2/3);
+                Box(l+i,t+i,1,h-i*2,Ink,a);
+                Box(r-i-1,t+i,1,h-i*2,Ink,a);
             }
+            Box(l-26,t-35,w+52,35,Ink);
+            for(int j=0;j<3;j++)
+            for(int x=l-24-(j&1)*12;x<r+24;x+=24)
+            {
+                int start=Math.Max(l-25,x),end=Math.Min(r+26,x+24);
+                Block(start,t-31+j*10,end-start,11,stone);
+                Box(start,t-30+j*10,end-start-1,9,Ink,rng.Next(15,90));
+            }
+            for(int x=l-24;x<r+16;x+=25)
+            {
+                int span=Math.Min(25,r+26-x);
+                Block(x,t-36,span,9,stone);
+                Block(x,b,span,15,stone);
+            }
+            Box(l,t-3,w,2,Ink);
+            Box(l,b,w,2,0x99abc5,115);
+            for(int y=t-30;y<b;y+=18)
+            {
+                Block(l-26,y,26,19,stone);
+                Block(r,y,26,19,stone);
+            }
+            foreach(int x in new[]{l-26,r})
+            {
+                Box(x+6,t-23,13,h+23,Ink,180);
+                Box(x+8,t-23,1,h+23,accent,90);
+                Box(x+16,t-23,1,h+23,accent,90);
+                for(int y=t-10;y<b;y+=18)
+                {
+                    Inlay(x+12,y,4,stone,255);
+                    Inlay(x+12,y,2,accent,125);
+                }
+                for(int y=t+16;y<b;y+=68)
+                {
+                    if(Math.Abs(y-168)<32) continue;
+                    Block(x-1,y,28,15,stone);
+                    Block(x+3,y-3,20,8,stone);
+                }
+            }
+            for(int u=54;u<cached.HalfW-15;u+=59)
+            {
+                if(Math.Abs(lamp-u)<23) continue;
+                Pennant(240-u,t);
+                Pennant(240+u,t);
+            }
+            foreach(int x in new[]{l-13,240-lamp,240+lamp,r+13})
+            {
+                Block(x-9,t-29,18,27,stone);
+                Block(x-12,t-34,24,8,stone);
+                Block(x-12,t-8,24,9,stone);
+                Box(x-5,t-25,2,16,Ink,134);
+                Box(x+3,t-25,2,16,Ink,134);
+                Box(x-9,t-6,18,1,Gold,104);
+            }
+
+            for(int x=l-18;x<r+16;x+=rng.Next(2,9))
+            {
+                if(Math.Abs(x-240)<29 || Math.Abs(Math.Abs(x-240)-lamp)<13) continue;
+                int length=rng.Next(2,10);
+                for(int j=0;j<length;j++)
+                {
+                    int y=t-36+j*3;
+                    int d=(j&1)==0?-2:1;
+                    Box(x,y,2,4,Ink);
+                    Box(x+d,y+1,3,3,moss);
+                    Box(x+d,y,2,1,accent,162);
+                }
+            }
+            for(int i=0;i<w/2;i++)
+            {
+                int x=rng.Next(l+2,r-3),y=(i&1)==0?rng.Next(t+1,t+12):rng.Next(b-10,b);
+                if(Math.Abs(x-240)<28) continue;
+                Box(x,y,4,2,Ink,120);
+                Box(x,y-2,2,3,moss);
+                Box(x+2,y-3,1,3,accent,133);
+                if(i%7==0) Box(x+1,y-5,2,2,Gold,122);
+            }
+            foreach(int x in new[]{l+18,r-18})
+            for(int y=t+18;y<=b-13;y+=rng.Next(32,56))
+            {
+                if(Math.Abs(y-168)<28) continue;
+                Garden(x+rng.Next(-4,4),y,region,rng);
+            }
+            foreach(int x in new[]{240-lamp,240+lamp})
+            foreach(int y in new[]{t-16,b-2})
+            {
+                Glow(x,y,64,0xff7e25);
+                Glow(x,y,31,0xffb835);
+                Box(x-3,y,6,9,Ink);
+                Box(x-7,y+1,14,5,Ink);
+                Box(x-6,y+2,12,3,0x9d4f2a);
+                Box(x-5,y+2,10,1,Gold);
+                Box(x-1,y+5,2,3,Gold);
+            }
+        }
+
+        void Inlay(int x,int y,int size,int hue,int alpha)
+        {
+            for(int j=-size;j<=size;j++)
+            {
+                int k=size-Math.Abs(j);
+                Box(x-k,y+j,2*k+1,1,hue,alpha);
+            }
+        }
+
+        void Pennant(int x,int t)
+        {
+            Box(x-9,t-28,18,24,Ink);
+            for(int i=-7;i<=7;i++)
+            {
+                int h=26-Math.Abs(i);
+                Box(x+i,t-27,1,h,moss);
+                Box(x+i,t-27,1,h,Ink,Math.Abs(i)==6?0:90+(i+8)%4*20);
+                Box(x+i,t-27+h,1,1,Gold,185);
+                if(Math.Abs(i)==6) Box(x+i,t-26,1,h-2,Gold,145);
+            }
+            Inlay(x,t-16,5,accent,210);
+            Inlay(x,t-16,3,Ink,240);
+            Box(x,t-20,1,10,Gold);
+            Box(x-10,t-29,21,2,0xb57644);
+            Box(x-8,t-29,17,1,Gold);
+            Box(x,t-2,1,3,Gold);
+        }
+
+        void Paving(Random rng,int l,int t,int r,int b)
+        {
+            Box(l,t,r-l,b-t,tile);
+            for(int y=t;y<b;y+=18)
+            for(int x=l;x<r;)
+            {
+                int w=Math.Min(r-x,21+7*rng.Next(4)),h=Math.Min(b-y,18);
+                Box(x,y,w,h,Ink,rng.Next(8,47));
+                Box(x,y,w,1,Ink,99);
+                Box(x,y,1,h,Ink,84);
+                Box(x+1,y+1,w-2,1,0xa6d9ff,22);
+                Box(x+1,y+2,1,h-3,0xb1fff8,12);
+                Box(x+2,y+h-2,w-3,2,Ink,33);
+                Box(x+1,y+1,2,2,Ink,110);
+                if(w>15 && h>12)
+                {
+                    for(int i=0;i<6;i++)
+                    {
+                        int dx=x+rng.Next(3,w-6),dy=y+rng.Next(3,h-3);
+                        Box(dx,dy,rng.Next(1,5),1,Ink,52);
+                        Box(dx,dy+1,2,1,0xbde4ff,16);
+                    }
+                    if(rng.Next(4)==0)
+                    {
+                        int u=x+w/2;
+                        for(int i=0;i<7;i++)
+                        {
+                            u+=rng.Next(-1,2);
+                            Box(u,y+i,2,1,Ink,98);
+                            Box(u+2,y+i+1,1,1,0xc6e6ff,30);
+                        }
+                    }
+                }
+                x+=w;
+            }
+            // Sunken border with intermittent brass studs.
+            foreach(int inset in new[]{12,16})
+            {
+                int w=r-l-inset*2,h=b-t-inset*2;
+                Box(l+inset,t+inset,w,1,accent,64);
+                Box(l+inset,b-inset,w,1,accent,64);
+                Box(l+inset,t+inset,1,h,accent,64);
+                Box(r-inset,t+inset,1,h,accent,64);
+            }
+            for(int x=l+30;x<r-19;x+=24)
+            {
+                Inlay(x,t+14,2,Gold,93);
+                Inlay(x,b-14,2,Gold,93);
+            }
+        }
+
+        void Compass(int x,int y)
+        {
+            Glow(x,y,75,moss);
+            for(int i=0;i<720;i++)
+            {
+                double a=i*Math.PI/360;
+                double u=Math.Cos(a),v=Math.Sin(a);
+                void Mark(int rad,int color,int opacity) =>
+                    Box(x+(int)(u*rad),y+(int)(v*rad*.76),1,1,color,opacity);
+                Mark(59,accent,90);
+                Mark(55,Gold,102);
+                Mark(42,accent,80);
+                if(i%15==0)
+                    for(int j=45;j<51;j++) Mark(j,Gold,120);
+                int d=Math.Abs(i%90-45);
+                Mark(21+d*18/45,accent,102);
+            }
+            for(int i=0;i<8;i++)
+            {
+                double a=i*Math.PI/4;
+                int u=x+(int)(Math.Cos(a)*56),v=y+(int)(Math.Sin(a)*43);
+                Inlay(u,v,5,Ink,210);
+                Inlay(u,v,4,Gold,160);
+                Inlay(u,v,2,moss,255);
+            }
+        }
+
+        void Garden(int x,int y,Region region,Random rng)
+        {
+            Oval(x,y,14,5,Ink,168);
+            for(int i=0;i<9;i++)
+            {
+                int u=x+rng.Next(-12,12),h=rng.Next(3,10);
+                for(int k=0;k<h;k++)
+                {
+                    int px=u+(u-x)*k/17;
+                    Box(px,y-k,3,2,moss);
+                    Box(px,y-k,1,1,accent,158);
+                }
+            }
+            if(rng.Next(3)==0)
+            {
+                for(int j=0;j<5;j++)
+                {
+                    int u=x+rng.Next(-9,10),v=y-rng.Next(5,13);
+                    Box(u-1,v,3,1,accent);
+                    Box(u,v-1,1,3,Gold);
+                }
+                return;
+            }
+            if(region==Region.Cellar || region==Region.Garden)
+            {
+                int clusters=rng.Next(1,3);
+                for(int i=0;i<clusters;i++)
+                {
+                    int u=x-5+i*10,v=y-8+4*i,s=6-2*i;
+                    Box(u-2,v,4,y-v,0xb98c72);
+                    Box(u-1,v,2,y-v,0xffe3b0);
+                    Oval(u,v-1,s+1,s-1,Ink);
+                    Oval(u,v-2,s,s-2,0xbb394d);
+                    Box(u-s+1,v-3,2*s-2,2,0xf67e51);
+                    Box(u-2,v-s+1,3,2,0xffe2ad);
+                    Box(u+2,v-2,1,1,0xffffd5);
+                }
+            }
+            else if(region==Region.Crypt || region==Region.Foundry || region==Region.Spire)
+            {
+                Glow(x,y-9,26,0xff9239);
+                for(int i=-1;i<=1;i++)
+                {
+                    int u=x+i*6,v=y-(i==0?13:7);
+                    Box(u-2,v,5,y-v,0xac6450);
+                    Box(u-2,v,3,y-v,0xffc984);
+                    Box(u-2,v,5,2,0xffedbf);
+                    Oval(u,v-4,2,4,0xff9138);
+                    Box(u-1,v-5,2,4,0xffffcd);
+                }
+            }
+            else
+            {
+                Glow(x,y-9,29,accent);
+                for(int i=-1;i<=1;i++)
+                {
+                    int u=x+i*6,v=y-(i==0?17:11);
+                    for(int j=0;j<y-v;j++)
+                    {
+                        int d=u+i*(y-v-j)/4,half=Math.Min(3,j);
+                        Box(d-half,v+j,2*half+1,1,moss);
+                        Box(d-half,v+j,half,1,accent);
+                        Box(d-half,v+j,1,1,0xf0ffff,j<6?222:93);
+                    }
+                }
+            }
+        }
+
+        void Boulder(int x,int y)
+        {
+            Oval(x+3,y+7,15,6,Ink,110);
+            Oval(x,y+5,12,5,0x080d1e,209);
+            int cut=(int)((uint)(x*73+y*157+cached.Seed)%5);
+            for(int j=0;j<18;j++)
+            {
+                int l=x-10+Math.Max(0,4+cut-j)+Math.Max(0,j-14);
+                int r=x+9-Math.Max(0,7-j)/2-Math.Max(0,j-12)/2;
+                int v=y+j-11;
+                Box(l-1,v,r-l+2,1,0x0b1120);
+                if(j==0 || j==17) continue;
+                Box(l,v,r-l,1,stone);
+                int ridge=x+2+cut-Math.Abs(j-6)/2;
+                Box(ridge,v,r-ridge,1,Ink,126);
+                Box(l,v,ridge-l,1,0xd6f1f7,j<5?84:20);
+                if(j>11) Box(l,v,r-l,1,Ink,18*(j-11));
+                if(j<10) Box(l,v,1,1,0xd5eee3,134);
+            }
+            Box(x-4,y-10,8,1,0xdffbff,155);
+            if(cut!=1)
+            {
+                Box(x-5,y-8,5+cut,2,moss);
+                Box(x-4,y-9,3,1,accent,190);
+                Box(x-4,y-7,1,cut,moss);
+            }
+            for(int k=0;k<8;k++)
+            {
+                int u=x+1-k/3-(k==3?1:0);
+                Box(u,y-5+k,1,1,Ink,184);
+                Box(u+1,y-5+k,1,1,0xdfedff,77);
+            }
+            int side=cut%2==0?1:-1;
+            Block(x+side*8-4,y+2,9,7,stone);
+            Box(x-2-side*8,y+8,4,2,stone);
         }
 
         void Doors(Room room)
@@ -170,6 +383,16 @@ namespace DesktopRogue
                 Block(-24,-22,8,23,stone);
                 Block(16,-22,8,23,stone);
                 Block(-24,-29,48,10,stone);
+                for(int side=-1;side<=1;side+=2)
+                {
+                    int x=side*20;
+                    Box(x-3,-18,6,16,Ink,95);
+                    Box(x-2,-18,1,16,hue,116);
+                    Box(x-4,-19,8,2,Gold,154);
+                    Box(x-4,-4,8,1,Gold,136);
+                    Inlay(x,-24,3,Ink,255);
+                    Inlay(x,-24,1,hue,199);
+                }
                 Box(-16,-20,32,21,Ink);
                 if (room.Clear)
                 {
@@ -196,7 +419,7 @@ namespace DesktopRogue
                     Box(-1,-11,2,5,Ink);
                 }
                 // Keep the five-row glyph upright even on side and bottom doors.
-                int dx=i==1?24:i==3?-24:0,dy=i==0?-24:i==2?24:0;
+                int dx=i==1?24:i==3?-24:0,dy=i==0?-24:i==2?10:0;
                 rotation=0;
                 DoorMark(dx,dy,target.Kind,hue);
                 originX=originY=0;

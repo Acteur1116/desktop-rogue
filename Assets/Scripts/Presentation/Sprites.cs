@@ -91,6 +91,14 @@ namespace DesktopRogue
             " ####  #### ","#wwwa##awww#","#bbbaaaabbb#"," #abbbbbba# "," #b######b# ",
             " #b#acca#b# "," #b#acwa#b# "," #b######b# "," #abbbbbba# ","#abb#bb#bba#","#bbb#bb#bbb#","  ########  "
         };
+        static readonly string[] Chime = {
+            "       ####       ","      #awba#      ","      #a##b#      ",
+            "    ##aaaaab##    ","   #awwaaabbbb#   ","  #awwaaaaaabbb#  ",
+            "  #awa######abb#  ","  #aa###cw###bb#  ","  #ab###cc###bb#  ",
+            "  #aab######bbb#  ","  #waaaabbbbbbb#  "," #bbbbbbbbbbbbbb# ",
+            "#awwwaaaaaaabbbbb#","#aaaaaaaaaaaaaabb#"," ######bbbb###### ",
+            "      #aabb#      ","       ####       "
+        };
         static readonly string[] Shade = {
             "     ##     ","   ##aa##   ","  #aaabba#  "," #abbbabba# "," #b######b# ","#bb#c##c#bb#",
             "#ba######ab#","#aabbccbbba#"," #aabbbbba# "," #baaaaaab# ","#bb#aa#aaab#"," ## ##  ### "
@@ -144,14 +152,22 @@ namespace DesktopRogue
             int eyes = hero == Hero.Lantern ? Mint : color;
             Part(ax-3,ay-1,2,3,eyes);
             Part(ax+1,ay-1,2,3,eyes);
+            Part(ax-3,ay-1,1,1,0xffffff);
+            Part(ax+1,ay-1,1,1,0xffffff);
+            Part(-3,5,5,1,0xd43b38);
+            Part(-1,5,2,2,Gold);
+            Part(-1,5,1,1,0xfffddd);
+            Part(-3,7,1,2,shade);
+            Part(2,7,1,2,0x19203b);
         }
 
         void Sprite(string[] sprite, int x, int y, int a, int b, int c, int scale = 1, bool flash = false)
         {
             x -= sprite[0].Length * scale / 2;
             y -= sprite.Length * scale / 2;
-            foreach (string row in sprite)
+            for(int j=0;j<sprite.Length;j++)
             {
+                string row=sprite[j];
                 for (int i = 0; i < row.Length; i++)
                 {
                     char k = row[i];
@@ -159,7 +175,18 @@ namespace DesktopRogue
                     int color = k == '#' ? 0x0b0e18 : flash ? 0xffffff :
                         k == 'w' ? 0xfff4df : k == 'a' ? a : k == 'b' ? b :
                         k == 'c' ? c : k == 'e' ? 0x39556d : 0x182033;
-                    Box(x+i*scale,y,scale,scale,color);
+                    int px=x+i*scale;
+                    Box(px,y,scale,scale,color);
+                    if(flash || k=='#' || k=='d') continue;
+                    // Warm upper-left rim, cool occlusion on the opposite side.
+                    bool top=j==0 || i>=sprite[j-1].Length || sprite[j-1][i]!=k;
+                    bool edge=i==0 || row[i-1]!=k;
+                    if(i*2+j>row.Length+sprite.Length/2)
+                        Box(px,y,scale,scale,0x202350,k=='w'?43:63);
+                    if(top && i<row.Length*2/3) Box(px,y,scale,1,0xffe6b1,95);
+                    if(edge && j<sprite.Length*2/3) Box(px,y,1,scale,0xe9fffc,78);
+                    if(k=='w' && j>sprite.Length/4 && (i<4 || i>=row.Length-4))
+                        Box(px,y,scale,scale,0x6096be,66);
                 }
                 y += scale;
             }
@@ -168,7 +195,8 @@ namespace DesktopRogue
         void DrawPlayer(Game game)
         {
             int x = (int)game.Player.X, y = (int)game.Player.Y;
-            LampLight(x,y+4,19,Gold);
+            Glow(x,y,29,0xffb651);
+            Oval(x+3,y+7,13,5,Ink,83);
             Oval(x,y+6,10,4,Ink,181);
             float stride=game.Walking?(float)Math.Sin(game.Time*17):0;
             int bob=game.Walking?-(int)(Math.Abs(stride)*2):(int)(1.25*Math.Sin(game.Time*4));
@@ -220,6 +248,7 @@ namespace DesktopRogue
             int x = (int)enemy.Pos.X, y = (int)enemy.Pos.Y;
             bool boss = enemy.Kind == Monster.Keeper;
             int r = enemy.Radius;
+            Oval(x+2,y+r,r+3,5,Ink,97);
             Oval(x,y+r-2,r,4,Ink,177);
             y += (int)(2*Math.Sin(game.Time*5+x)) - 2;
             if(!boss && enemy.Hp<enemy.MaxHp)
@@ -259,18 +288,16 @@ namespace DesktopRogue
                     int wing=(int)(3*Math.Sin(game.Time*14));
                     for(int side=-1;side<=1;side+=2)
                     {
+                        Oval(x+side*7,y-3+wing,6,5,Ink);
                         Oval(x+side*7,y-3+wing,5,4,0x7743a0);
+                        Box(x+side*10-1,y-7+wing,3,3,0xffe4db);
                         Oval(x+side*8,y-4+wing,3,2,0xff9ed6);
                     }
                     Sprite(Wisp,x,y,0xff9ed6,0xcb5090,0x664280,1,hit);
                     break;
                 case Monster.Chime:
                     if(enemy.Cooldown<.48f) Ring(x,y,10+(int)(enemy.Cooldown*20),Gold);
-                    Oval(x,y-1,7,8,hit?0xffffff:0x967139);
-                    Box(x-9,y+3,18,3,Gold);
-                    Box(x-5,y-3,10,4,Ink);
-                    Box(x-2,y-3,4,3,Red);
-                    Box(x-2,y+6,4,3,0xffab44);
+                    Sprite(Chime,x,y,Gold,0x975036,Red,1,hit);
                     break;
                 case Monster.Wisp: Sprite(Wisp,x,y,0xffaa70,Red,0x752b58,1,hit); break;
                 case Monster.Eye: Sprite(Eye,x,y,0xe399ff,0x883f93,0xec4268,1,hit); break;
@@ -384,6 +411,8 @@ namespace DesktopRogue
             Oval(x,y-1,4,3,Gold);
             Box(x-1,y-3,2,5,0xae6520);
             Box(x-2,y-3,1,4,0xfff3bb);
+            Box(x-3,y-3,2,1,0xffffff);
+            Box(x+1,y+2,2,1,0xfff1ab);
         }
 
         void Bomb(int x,int y)

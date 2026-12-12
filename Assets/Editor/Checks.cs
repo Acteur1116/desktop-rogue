@@ -188,6 +188,7 @@ namespace DesktopRogue
             ContentChecks.Pairs();
             Maps();
             Render();
+            ScrollAndRestore();
             var bag=new Game(1);
             Require(bag.BagPages==1,"empty bag");
             for(int i=0;i<bag.Inventory.Length;i++) bag.Inventory[i]=1;
@@ -421,6 +422,37 @@ namespace DesktopRogue
             copy.Tick(Zero,Zero,false);
             var again=Game.Restore(copy.Snapshot());
             Require(again.Inventory.Sum()==1 && again.Here.Drops.All(r=>r.Kind!=Loot.Relic),"duplicate reward");
+        }
+
+        static void ScrollAndRestore()
+        {
+            var view=new PixelScene();
+            foreach(RoomShape shape in Enum.GetValues(typeof(RoomShape)))
+            {
+                var game=new Game(1604);
+                var room=game.Rooms.First(r=>r.Kind==RoomKind.Battle && r.Shape==shape);
+                game.Here=room;
+                game.Intro=false;
+                room.Enemies.Clear();
+                room.Visited=true;
+                for(int d=0;d<4;d++)
+                {
+                    game.Player=room.Door(d)-Room.Directions[d]*12;
+                    view.Draw(game);
+                    var frame=view.Frame.ToArray();
+                    var copy=Game.Restore(game.Snapshot());
+                    Require(copy.Here.Shape==shape && (copy.Player-game.Player).Squared==0,"room size after restore");
+                    copy.Pause();
+                    view.Draw(copy);
+                    Require(frame.SequenceEqual(view.Frame),"camera after restore");
+
+                    var next=copy.Here.Exits[d];
+                    if(next==null || next.Sealed) continue;
+                    for(int i=0;i<12 && copy.Here!=next;i++) copy.Tick(Room.Directions[d],Zero,false);
+                    Require(copy.Here==next && next.Inside(copy.Player,7) &&
+                        (copy.Player-next.Door((d+2)%4)).Length==13,"door on resized room");
+                }
+            }
         }
 
         static void Render()
