@@ -29,6 +29,9 @@ namespace DesktopRogue
             var keys=new Preferences { Row=0 };
             Check(!keys.Bind(UnityEngine.KeyCode.S) && !keys.Bind(UnityEngine.KeyCode.K) &&
                 keys.Bind(UnityEngine.KeyCode.Z),"key conflicts");
+            keys.ResetKeys();
+            Check(keys.Keys[0]==UnityEngine.KeyCode.W && !keys.Bind(UnityEngine.KeyCode.I) &&
+                !keys.Bind(UnityEngine.KeyCode.R) && !keys.Bind(UnityEngine.KeyCode.M),"reset and reserved keys");
             var p=new Progress();
             p.Cycle(1);
             Check(p.Gift==-1,"locked gift");
@@ -163,7 +166,10 @@ namespace DesktopRogue
                 }
                 var other=new SaveStore(folder,1);
                 Check(!other.Exists && !other.Data.HasRun && !other.Data.Unlocked(0),"slot isolation");
+                Check(!SessionBridge.Allowed(other,StartMode.Continue) && SessionBridge.Allowed(other,StartMode.Select),"empty slot launch");
                 var g=other.Data.Begin(801,Hero.Lantern);
+                Check(SessionBridge.Allowed(other,StartMode.Continue) &&
+                    Game.Restore(other.Data.Run).State==Phase.Paused,"resume paused");
                 g.Here=g.Rooms.Single(r=>r.Kind==RoomKind.Trial);
                 g.Here.Visited=true;
                 for(int i=0;i<6 && !g.Here.Clear;i++)
@@ -199,6 +205,7 @@ namespace DesktopRogue
                 bytes[4]=99;
                 File.WriteAllBytes(file,bytes);
                 read=new SaveStore(folder);
+                Check(!SessionBridge.Allowed(read,StartMode.Select) && !SessionBridge.Allowed(read,StartMode.Continue),"read-only launch");
                 Check(read.ReadOnly && !read.Save() && bytes.SequenceEqual(File.ReadAllBytes(file)),"future save overwritten");
                 File.WriteAllBytes(file,new byte[]{1});
                 File.WriteAllBytes(file+".bak",new byte[]{1});

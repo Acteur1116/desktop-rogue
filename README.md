@@ -1,4 +1,4 @@
-# 《烬灯秘窟》 v1.0.0 · Unity 2022.3.62f3
+# 《烬灯秘窟》 v1.1.0 · Unity 2022.3.62f3
 
 [快速上手](docs/quickstart.txt) · [版本记录](docs/releases.md) · [背景故事](docs/lore.md) · [开发文档总览](docs/README.md) · [原作机制与路线](docs/isaac.md) · [玩法说明](docs/game-flow.md) · [代码结构](docs/architecture.md) · [验收清单](docs/testing.md)
 
@@ -8,16 +8,16 @@
 
 ## Windows 快速启动
 
-解压完整 Windows 包后运行 EmberHollow.exe。按 **F1** 查看操作，**F11** 切换全屏，**K** 改键。游戏内查看手册会暂停，关闭后按 Esc 继续。发布包内附 Quickstart.txt。
+解压完整 Windows 包后运行 EmberHollow.exe。在标题页用鼠标选档，选择 **新的入梦** 进入选人页，或 **继续冒险** 恢复安全点。选人页按 Esc、暂停或结算时按 Backspace 可回到标题。按 **F1** 查看操作，**F11** 切换全屏，**K** 改键。游戏内查看手册会暂停，关闭后按 Esc 继续。发布包内附 Quickstart.txt。
 
 ## 在 Unity 中开发
 
 1. 用 **Unity 2022.3.62f3** 打开仓库根目录，目录中应同时有 `Assets`、`Packages` 和 `ProjectSettings`。
-2. 选择 **Ember Hollow → Open Main Scene**，或直接双击 [Main.unity](Assets/Scenes/Main.unity)。如果出现 Untitled，先打开主场景。
+2. 选择 **Ember Hollow → Open Title Scene** 打开 [Title.unity](Assets/Scenes/Title.unity)，也可用 **Open Main Scene** 直接打开 [Main.unity](Assets/Scenes/Main.unity) 调试选人和战斗。
 3. 在 Game 视图选择 **16:10 Aspect**，点击 Play，再点击游戏画面获得键盘焦点。场景在运行时生成像素画面，编辑状态下只会看到相机和游戏控制器。
 4. 选中层级中的 **Ember Game** 可以设置固定种子、字体和震动强度。首次试玩建议使用默认值。切换到其他面板会触发暂停，回到 Game 后按 Esc 继续。
 
-Windows x64 版本可从 **Ember Hollow → Build Windows x64** 构建。打开 `Builds/Windows/EmberHollow.exe` 即可游玩，分发时保留它旁边的文件和目录。项目默认使用系统中文字体，支持在 Inspector 中指定自备的中文字体。
+Windows x64 版本可从 **Ember Hollow → Build Windows x64** 构建。打开 `Builds/Windows/EmberHollow.exe` 即可游玩，分发时保留它旁边的文件和目录。两场景共用内置中文像素字库，字体来源和许可见[美术说明](docs/presentation.md)。
 
 ## 配置游戏内容
 

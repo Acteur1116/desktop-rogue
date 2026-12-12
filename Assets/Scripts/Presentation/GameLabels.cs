@@ -144,7 +144,7 @@ namespace DesktopRogue
                 240,249,8,0xffedae);
             TextAt("B  开局遗物   ·   "+p.GiftName+"       K  操作与视听",240,262,9,Mint,true);
             TextAt(confirm!="" ? "再次确认出发将覆盖续局    ·    Esc 取消" :
-                "A / D  切换     1 – 6  选择     Enter  新冒险     F1  手册",240,286,10,confirm!="" ? 0xff997a : 0xfff0d5,true);
+                "A / D  切换     1 – 6  选择     Enter  新冒险     F1  手册     Esc  标题",240,286,10,confirm!="" ? 0xff997a : 0xfff0d5,true);
         }
 
         static readonly string[] RoomNames = { "起","战","祭","商","王","秘","试","库" };
@@ -243,7 +243,7 @@ namespace DesktopRogue
                     game.Damage,game.Speed,game.Seed),240,169,9,0xc4c9d5);
                 TextAt(paused ? hint : reward,240,187,9,Gold,true);
                 TextAt(confirm!="" ? "再按 "+confirm+" 将覆盖续局    ·    Esc 取消" :
-                    (paused ? "Esc  继续       " : "") + "R  新地图       F2  同种子重开       C  选人",
+                    (paused ? "Esc  继续       " : "") + "R  新地图       F2  同种子重开      C  选人      Backspace  标题",
                     240,211,10,confirm!="" ? 0xff997a : Mint,true);
                 TextAt("F1  手册     I  图鉴     M  音效 "+p.SoundLabel+"     - / +  音量      ·      通关 "+p.Wins+" 次",
                     240,239,9,0xc5dce3);

@@ -128,10 +128,10 @@ namespace DesktopRogue
 
         public void Mix(Game game,int level,bool muted,float dt)
         {
-            int target=game.State==Phase.Select?0:
+            int target=game==null || game.State==Phase.Select?0:
                 game.Here.Kind==RoomKind.Boss && !game.Here.Clear?2:1;
             music.mute=muted || level==0;
-            float gain=level*(game.State==Phase.Paused || game.State==Phase.Atlas?.013f:.042f);
+            float gain=level*(game?.State==Phase.Paused || game?.State==Phase.Atlas?.013f:.042f);
             music.volume=Mathf.MoveTowards(music.volume,current==target?gain:0,dt*.85f);
             if(target==current || music.volume>0) return;
             if(!themes[target])

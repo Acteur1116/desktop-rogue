@@ -102,10 +102,9 @@ namespace DesktopRogue
         readonly PixelScene view = new PixelScene();
         Game game;
         readonly Preferences prefs=new Preferences();
-        readonly SaveStore[] slots=new SaveStore[SaveStore.SlotCount];
+        SaveStore[] slots;
         int activeSlot, cursor=-1;
         SaveStore saves => slots[activeSlot];
-        static string SlotPref => Application.isEditor ? "Ember.Editor.Slot" : "Ember.Player.Slot";
         Progress profile => saves.Data;
         SoundBank sounds;
         bool journal;
@@ -138,13 +137,23 @@ namespace DesktopRogue
             surface = gameObject.AddComponent<SpriteRenderer>();
             surface.sprite = screenSprite;
             labels=new GameLabels(chineseFont ? chineseFont : DisplaySettings.Font);
-            string folder=System.IO.Path.Combine(Application.persistentDataPath,
-                Application.isEditor ? "Editor" : "Player");
-            for(int i=0;i<slots.Length;i++) slots[i]=new SaveStore(folder,i);
-            activeSlot=Mathf.Clamp(PlayerPrefs.GetInt(SlotPref,0),0,slots.Length-1);
+            slots=SessionBridge.OpenSlots();
+            activeSlot=SessionBridge.ActiveSlot;
             sounds=new SoundBank(gameObject);
             sounds.Volume(profile.Volume,profile.Muted);
-            StartRun(useFixedSeed ? initialSeed : Environment.TickCount,Hero.Lantern,true);
+            if(SessionBridge.Consume()==StartMode.Continue && SessionBridge.Allowed(saves,StartMode.Continue))
+                Restore();
+            else StartRun(useFixedSeed ? initialSeed : Environment.TickCount,Hero.Lantern,true);
+        }
+
+        void Restore()
+        {
+            game=Game.Restore(profile.Run);
+            sounds.Play(Cue.Door);
+            saveHint="已恢复安全点，按 Esc 继续";
+            confirm="";
+            ClearInput();
+            Present();
         }
 
         void StartRun(int seed, Hero hero, bool select = false)
@@ -251,8 +260,7 @@ namespace DesktopRogue
             if(!Accept() || slots[cursor].ReadOnly) return;
             activeSlot=cursor;
             cursor=-1;
-            PlayerPrefs.SetInt(SlotPref,activeSlot);
-            PlayerPrefs.Save();
+            SessionBridge.SelectSlot(activeSlot);
             sounds.Volume(profile.Volume,profile.Muted);
             StartRun(game.Seed,game.Character,true);
         }
@@ -291,12 +299,7 @@ namespace DesktopRogue
             if(saves.ReadOnly) return;
             if (profile.HasRun && Input.GetKeyDown(KeyCode.L))
             {
-                game=Game.Restore(profile.Run);
-                sounds.Play(Cue.Door);
-                saveHint="已恢复安全点，按 Esc 继续";
-                confirm="";
-                ClearInput();
-                Present();
+                Restore();
                 return;
             }
             int n = Catalog.Heroes.Length;
@@ -310,6 +313,7 @@ namespace DesktopRogue
 
         void Update()
         {
+            if(LoadingOverlay.Busy) return;
             if(Input.GetKeyDown(KeyCode.F11)) { DisplaySettings.Toggle(); return; }
             if(prefs.Help)
             {
@@ -371,6 +375,16 @@ namespace DesktopRogue
                     sounds.Play(Cue.Menu);
                     Present();
                 }
+                return;
+            }
+            bool back=game.State==Phase.Select ? !journal && Input.GetKeyDown(KeyCode.Escape) :
+                (game.State==Phase.Paused || game.State==Phase.Lost || game.State==Phase.Won) &&
+                Input.GetKeyDown(KeyCode.Backspace);
+            if(back)
+            {
+                SaveSafe();
+                ClearInput();
+                LoadingOverlay.Travel("Title");
                 return;
             }
             if (game.State == Phase.Select) { SelectHero(); return; }
@@ -474,7 +488,7 @@ namespace DesktopRogue
 
         void OnGUI()
         {
-            if (Event.current.type == EventType.Repaint && game != null)
+            if (Event.current.type == EventType.Repaint && game != null && !LoadingOverlay.Opaque)
                 labels.Draw(game,slots,activeSlot,cursor,journal,confirm,saveHint,reward,prefs);
         }
 
