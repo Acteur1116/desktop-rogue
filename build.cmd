@@ -1,20 +1,16 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-set "CSC=%WINDIR%\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
-if not exist "%CSC%" set "CSC=%WINDIR%\Microsoft.NET\Framework\v4.0.30319\csc.exe"
-if not exist "%CSC%" (
-    echo .NET Framework compiler missing. Use the .NET 8 SDK instead.
+if not defined UNITY_EDITOR set "UNITY_EDITOR=%ProgramFiles%\Unity 2022.3.62f3\Editor\Unity.exe"
+if not exist "%UNITY_EDITOR%" set "UNITY_EDITOR=%ProgramFiles%\Unity\Hub\Editor\2022.3.62f3\Editor\Unity.exe"
+if not exist "%UNITY_EDITOR%" (
+    echo Set UNITY_EDITOR to the full path of Unity 2022.3.62f3 Unity.exe
     exit /b 1
 )
-if not exist bin mkdir bin
-set "FLAGS=/nologo /codepage:65001 /optimize+ /r:System.Drawing.dll /r:System.Windows.Forms.dll /r:System.Core.dll"
-"%CSC%" %FLAGS% /target:winexe /out:bin\DesktopRogue.exe src\DesktopRogue\*.cs
+set "TASK=BuildWindows"
+if /I "%~1"=="test" set "TASK=Validate"
+if not exist Logs mkdir Logs
+echo Running %TASK% using Unity. See Logs\%TASK%.log
+start "" /wait "%UNITY_EDITOR%" -batchmode -nographics -quit -projectPath "%CD%" -buildTarget Win64 -executeMethod DesktopRogue.ProjectTools.%TASK% -logFile "%CD%\Logs\%TASK%.log"
 if errorlevel 1 exit /b 1
-if /i "%~1"=="test" (
-    "%CSC%" %FLAGS% /target:exe /main:DesktopRogue.Checks /out:bin\Checks.exe src\DesktopRogue\*.cs tests\Checks.cs
-    if errorlevel 1 exit /b 1
-    bin\Checks.exe
-    if errorlevel 1 exit /b 1
-)
-echo Ready: bin\DesktopRogue.exe
+echo %TASK% succeeded.

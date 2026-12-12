@@ -1,51 +1,11 @@
 using System;
-using System.Drawing;
-using System.Drawing.Drawing2D;
 
 namespace DesktopRogue
 {
-    internal sealed partial class Renderer : IDisposable
+    internal sealed partial class PixelScene
     {
-        const int Ink = 0x10131f, Gold = 0xffd582, Mint = 0x6fffe0, Red = 0xff5362;
-        readonly Bitmap scene = new Bitmap(480,300);
-        readonly Bitmap arena = new Bitmap(480,300);
-        readonly SolidBrush brush = new SolidBrush(Color.White);
-        // The active drawing surface is scoped to Draw and its helper methods.
-#if NET8_0_OR_GREATER
-        Graphics g = null!;
-        Room? cached;
-#else
-        Graphics g;
         Room cached;
-#endif
         int accent, moss, stone, tile;
-        static Color RGB(int c) { return Color.FromArgb(c >> 16 & 255, c >> 8 & 255, c & 255); }
-
-        void Box(int x, int y, int w, int h, int color, int alpha = 255)
-        {
-            brush.Color = Color.FromArgb(alpha, RGB(color));
-            g.FillRectangle(brush, x, y, w, h);
-        }
-
-        void Oval(int x, int y, int rx, int ry, int color, int alpha = 255)
-        {
-            brush.Color = Color.FromArgb(alpha, RGB(color));
-            g.FillEllipse(brush, x-rx, y-ry, rx*2, ry*2);
-        }
-
-        void Glow(int x, int y, int r, int color)
-        {
-            using (var path = new GraphicsPath())
-            {
-                path.AddEllipse(x-r, y-r, r*2, r*2);
-                using (var b = new PathGradientBrush(path))
-                {
-                    b.CenterColor = Color.FromArgb(105, RGB(color));
-                    b.SurroundColors = new[] { Color.Transparent };
-                    g.FillPath(b, path);
-                }
-            }
-        }
 
         void Block(int x, int y, int w, int h, int color)
         {
@@ -61,14 +21,13 @@ namespace DesktopRogue
         {
             cached = game.Here;
             var rng = new Random(cached.Seed);
-            int f = game.Floor-1;
-            tile = new[] { 0x294146, 0x39334c, 0x483035 }[f];
-            stone = new[] { 0x45576a, 0x584d72, 0x65494c }[f];
-            moss = new[] { 0x367458, 0x795c98, 0x984836 }[f];
-            accent = new[] { 0x83c871, 0xea99eb, 0xff9966 }[f];
-            using (g = Graphics.FromImage(arena))
+            tile = game.Area.Tile;
+            stone = game.Area.Stone;
+            moss = game.Area.Moss;
+            accent = game.Area.Accent;
+            pixels = arena;
             {
-                g.Clear(RGB(Ink));
+                Box(0,0,Width,Height,Ink);
                 Box(32,66,416,204,tile);
                 for (int y = 68; y < 270; y += 20)
                 {
@@ -184,9 +143,20 @@ namespace DesktopRogue
                 if (target == null) continue;
                 int hue = RoomColor(target);
                 V p = Room.Doors[i];
-                var state = g.Save();
-                g.TranslateTransform(p.X, p.Y);
-                g.RotateTransform(90*i);
+                originX = (int)p.X;
+                originY = (int)p.Y;
+                rotation = i;
+                if (target.Sealed)
+                {
+                    for (int j=0; j<8; j++)
+                    {
+                        int drift = (j*5)%7-3;
+                        Box(drift,-21+j*3,4,4,Ink);
+                        Box(drift+1,-21+j*3,2,3,0xb797ed);
+                    }
+                    originX = originY = rotation = 0;
+                    continue;
+                }
                 Block(-24,-22,8,23,stone);
                 Block(16,-22,8,23,stone);
                 Block(-24,-29,48,10,stone);
@@ -209,7 +179,7 @@ namespace DesktopRogue
                 }
                 Box(-5,-28,10,8,Ink);
                 Box(-3,-26,6,4,hue);
-                g.Restore(state);
+                originX = originY = rotation = 0;
             }
         }
 
@@ -217,19 +187,13 @@ namespace DesktopRogue
         {
             switch (r.Kind)
             {
+                case RoomKind.Secret: return 0xcf99ff;
                 case RoomKind.Boss: return Red;
                 case RoomKind.Shop: return Mint;
                 case RoomKind.Shrine: return Gold;
                 case RoomKind.Start: return 0xadccff;
                 default: return 0xdddce2;
             }
-        }
-
-        public void Dispose()
-        {
-            brush.Dispose();
-            scene.Dispose();
-            arena.Dispose();
         }
     }
 }

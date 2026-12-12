@@ -1,0 +1,6 @@
+{
+  "name": "DesktopRogue.Editor",
+  "rootNamespace": "DesktopRogue",
+  "references": ["DesktopRogue"],
+  "includePlatforms": ["Editor"]
+}

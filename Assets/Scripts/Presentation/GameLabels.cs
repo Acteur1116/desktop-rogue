@@ -1,0 +1,193 @@
+using System.Linq;
+using UnityEngine;
+
+namespace DesktopRogue
+{
+    internal sealed class GameLabels
+    {
+        const int Ink = 0x10131f, Gold = 0xffd582, Mint = 0x6fffe0;
+        readonly GUIStyle style;
+        float scale, left, top;
+
+        public GameLabels(Font font)
+        {
+            style = new GUIStyle { font = font, alignment = TextAnchor.MiddleCenter, wordWrap = false };
+        }
+
+        static Color32 RGB(int c) => new Color32((byte)(c >> 16), (byte)(c >> 8), (byte)c, 255);
+
+        void TextAt(string text, float x, float y, float height, int color, bool bold = false)
+        {
+            style.fontSize = Mathf.Max(1, Mathf.RoundToInt(height * scale));
+            style.fontStyle = bold ? FontStyle.Bold : FontStyle.Normal;
+            var bounds = new Rect(Mathf.Round(left + (x-240)*scale),
+                Mathf.Round(top + (y-height)*scale), 480*scale, height*2*scale);
+            var shadow = bounds;
+            shadow.position += new Vector2(scale,(height > 14 ? 2 : 1)*scale);
+            style.normal.textColor = RGB(Ink);
+            GUI.Label(shadow,text,style);
+            style.normal.textColor = RGB(color);
+            GUI.Label(bounds,text,style);
+        }
+
+        void Journal(Progress p)
+        {
+            TextAt("传 承 手 记",240,29,20,Gold,true);
+            TextAt("清房 "+p.Clears+"    ·    守卫 "+p.Keepers+"    ·    通关 "+p.Wins+"    ·    失利 "+p.Losses,
+                240,55,9,0xc5dce3);
+            for(int i=0;i<Progress.Gifts.Length;i++)
+            {
+                int y=92+i*38;
+                var item=Catalog.Items[(int)Progress.Gifts[i]];
+                bool unlocked=p.Unlocked(i);
+                TextAt(item.Name,87,y,12,unlocked ? item.Color : 0x8792ab,true);
+                TextAt(Progress.Goals[i]+(i==0 && !unlocked ? "  "+p.Clears+"/3" : ""),
+                    223,y-6,9,0xfff0d5,true);
+                TextAt(item.Effect,223,y+7,8,0xb9cadd);
+                TextAt(!unlocked ? "未解锁" : p.Gift==i ? "已装备" : "可装备",
+                    388,y,10,!unlocked ? 0x8792ab : p.Gift==i ? Mint : Gold,true);
+            }
+            TextAt("开局携带  ·  "+p.GiftName+"      仅新局生效",240,246,10,Mint,true);
+            TextAt("A / D  切换遗物       U / Esc  返回",240,286,10,0xfff0d5,true);
+        }
+
+        void Selection(Game game,Progress p,string confirm)
+        {
+            TextAt("烬 灯 秘 窟",240,24,20,Gold,true);
+            TextAt("M  音效 "+p.SoundLabel,65,20,8,0xc5dce3);
+            TextAt("U  传承手记",415,20,9,Mint,true);
+            TextAt(p.HasRun ? "L  继续冒险    ·    "+p.ResumeLabel : "E M B E R    H O L L O W     /     选择出发者",
+                240,52,p.HasRun?10:8,p.HasRun?Mint:0xc5dce3,true);
+            for (int i=0; i<Catalog.Heroes.Length; i++)
+            {
+                var h=Catalog.Heroes[i];
+                int x=84+i*104;
+                TextAt((i+1)+"   "+h.Name,x,162,11,h.Color,true);
+                TextAt(h.Trait,x,182,8,0xffedcf);
+                TextAt("生命 "+h.Hp+"   伤害 "+h.Damage,x,198,8,0xc9cfdf);
+            }
+            var hero = game.Stats;
+            var charm = Catalog.Charms[(int)hero.Active];
+            TextAt("Q   "+charm.Name+"   ·   "+charm.Effect,240,226,9,hero.Color,true);
+            TextAt("移速 "+hero.Speed+"     ·     发射间隔 "+hero.Delay.ToString("0.00")+" 秒     ·     震爆 "+game.Bombs,
+                240,241,8,0xffedae);
+            TextAt("B  开局遗物   ·   "+p.GiftName,240,258,9,Mint,true);
+            TextAt(confirm!="" ? "再次确认出发将覆盖续局    ·    Esc 取消" :
+                "A / D  切换      1 – 4  选择      Enter  新冒险",240,286,10,confirm!="" ? 0xff997a : 0xfff0d5,true);
+        }
+
+        static readonly string[] RoomNames = { "起","战","祭","商","王","秘" };
+
+        void Atlas(Game game)
+        {
+            TextAt("第 "+game.Floor+" 章   ·   "+game.Area.Name,119,30,13,Gold,true);
+            foreach(var r in game.Rooms)
+            {
+                if (r.Sealed || (!r.Visited && !r.Exits.Any(n => n != null && n.Visited))) continue;
+                string label = r == game.Here ? "你" : RoomNames[(int)r.Kind];
+                TextAt(label,118+r.X*37,140+r.Y*31,9,r==game.Here?Gold:0xf1e6db,true);
+            }
+            TextAt("金框为当前位置   ·   紫裂纹旁可震爆",119,239,8,0xd3cbdc);
+            TextAt(game.Stats.Name + "   /   遗物  "+game.Inventory.Sum(),350,30,12,game.Stats.Color,true);
+            var a = Catalog.Charms[(int)game.Active];
+            TextAt("Q  "+a.Name+"   "+game.Charge+"/3    "+a.Effect,350,52,9,a.Color,true);
+            int line=0;
+            for(int i=0;i<game.Inventory.Length;i++)
+            {
+                if(game.Inventory[i]==0) continue;
+                var item=Catalog.Items[i];
+                TextAt(item.Name+"  ×"+game.Inventory[i]+"     "+item.Effect,350,71+line*12,8,item.Color,true);
+                line++;
+            }
+            if(line==0) TextAt("去金色祭坛选择第一件遗物",350,135,9,0xbbc6d7);
+            TextAt("伤害 "+game.Damage+"   ·   移速 "+game.Speed+"   ·   护盾 "+game.Shield,350,246,8,0xffefd1);
+            TextAt("每清一间战斗室充能一格      ·      Tab / Esc  返回",240,276,9,Mint,true);
+        }
+
+        public void Draw(Game game,Progress p,bool journal,string confirm,string notice,string hint,string reward)
+        {
+            scale = Mathf.Min(Screen.width/(float)PixelScene.Width, Screen.height/(float)PixelScene.Height);
+            left = (Screen.width - PixelScene.Width*scale)/2;
+            top = (Screen.height - PixelScene.Height*scale)/2;
+            if (game.State == Phase.Select)
+            {
+                if(journal) Journal(p); else Selection(game,p,confirm);
+                if(notice!="") TextAt(notice,240,67,8,0xff967c,true);
+                return;
+            }
+            if(notice!="") TextAt(notice,240,40,8,0xff967c,true);
+            if (game.State == Phase.Atlas) { Atlas(game); return; }
+            if (game.State != Phase.Playing)
+            {
+                bool paused = game.State == Phase.Paused;
+                TextAt(paused ? "已暂停" : game.State == Phase.Won ? "烬灯重燃" : "灯火熄灭",
+                    240,112,25,Gold,true);
+                TextAt(string.Format("第 {0} 章     ·     击败 {1}     ·     金币 {2}     ·     遗物 {3}",
+                    game.Floor,game.Kills,game.Coins,game.Inventory.Sum()),240,150,10,0xfff3dc);
+                TextAt(string.Format("伤害 {0}     ·     移速 {1}     ·     种子 {2:X8}",
+                    game.Damage,game.Speed,game.Seed),240,169,9,0xc4c9d5);
+                TextAt(paused ? hint : reward,240,187,9,Gold,true);
+                TextAt(confirm!="" ? "再按 "+confirm+" 将覆盖续局    ·    Esc 取消" :
+                    (paused ? "Esc  继续       " : "") + "R  新地图       F2  同种子重开       C  选人",
+                    240,211,10,confirm!="" ? 0xff997a : Mint,true);
+                TextAt("M  音效 "+p.SoundLabel+"     − / +  音量      ·      通关 "+p.Wins+" 次",
+                    240,239,9,0xc5dce3);
+                return;
+            }
+            TextAt(game.Coins.ToString("00"),32,24,9,Gold,true);
+            TextAt(game.Bombs.ToString("00"),70,24,9,0xc1d1e1,true);
+            TextAt("第 " + game.Floor + " 章    ·    " + game.Area.Name,245,16,11,Gold,true);
+            var active = Catalog.Charms[(int)game.Active];
+            TextAt("Q  " + active.Name,150,12,8,active.Color,true);
+            if(game.Shield > 0) TextAt("盾 +" + game.Shield,102,24,8,0x97cdff,true);
+            if (game.Intro)
+            {
+                TextAt("烬 灯 秘 窟",240,102,24,0xffdfa3,true);
+                TextAt("E M B E R    H O L L O W",240,123,8,Mint,true);
+                TextAt("走向发光的门，探索秘窟",240,222,10,0xfff2da,true);
+            }
+            Room room = game.Here;
+            if (room.Kind == RoomKind.Boss && !room.Clear)
+                TextAt(game.Area.Keeper,108,291,9,0xffcabc,true);
+            else
+                TextAt("WASD 移动    方向键 射击    空格 震爆    Q 法器    Tab 地图    Esc 暂停",240,291,8,0xbecedd,true);
+            if (game.MessageTime > 0)
+                TextAt(game.Message,240,95,11,Gold,true);
+            else if (room.Kind == RoomKind.Shrine && room.Drops.Count > 0)
+                TextAt("祭坛    ·    靠近选择一件遗物",240,95,10,Gold,true);
+            else if (room.Kind == RoomKind.Shop)
+                TextAt("商店   ·   靠近购买，法器将替换",158,93,9,Mint,true);
+            else if (room.Kind == RoomKind.Secret)
+                TextAt("暗室   ·   失落的赠礼",240,95,10,0xe1afff,true);
+            else if (room.Kind == RoomKind.Boss && room.Clear)
+                TextAt("踏入光环，选择下一章",240,103,11,Gold,true);
+            else if (room.Kind == RoomKind.Battle && !room.Clear && room.Patches.Count > 0)
+                TextAt(game.Area.Feature,240,52,8,game.Area.Accent,true);
+            foreach (var d in room.Drops)
+            {
+                if (d.Kind == Loot.Portal)
+                {
+                    Chapter next = Catalog.Regions[(int)Catalog.Route(game.Floor+1,d.Id)];
+                    TextAt(next.Name,d.Pos.X,197,11,next.Accent,true);
+                    TextAt(next.Feature + "  ·  " + next.Keeper,d.Pos.X,213,8,0xffedcd);
+                }
+                else if (d.Kind == Loot.Charm)
+                {
+                    var charm = Catalog.Charms[d.Id];
+                    TextAt("Q " + charm.Name + "  " + d.Price + " 金",d.Pos.X,d.Pos.Y+17,8,
+                        game.Coins<d.Price ? 0xff9184 : charm.Color,true);
+                    TextAt(charm.Effect,d.Pos.X,d.Pos.Y+28,7,0xdefff9);
+                }
+                else if (d.Kind == Loot.Relic || d.Price > 0)
+                {
+                    string name = d.Kind == Loot.Relic ? Catalog.Items[d.Id].Name :
+                        d.Kind == Loot.Bomb ? "震爆" : "生命";
+                    if (d.Price > 0) name += "  " + d.Price + " 金";
+                    TextAt(name,d.Pos.X,d.Pos.Y+18,9,game.Coins < d.Price ? 0xff9184 : Gold,true);
+                    if (d.Kind == Loot.Relic)
+                        TextAt(Catalog.Items[d.Id].Effect,d.Pos.X,d.Pos.Y+32,8,0xdefff9);
+                }
+            }
+        }
+    }
+}

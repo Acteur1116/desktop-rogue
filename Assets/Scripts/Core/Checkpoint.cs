@@ -1,0 +1,105 @@
+using System;
+using System.IO;
+
+namespace DesktopRogue
+{
+    // Checkpoints only exist outside combat. Replaying the route advances the same map RNG.
+    // The immutable room graph is regenerated, then all mutable room data is restored.
+    internal sealed partial class Game
+    {
+        public byte[] Snapshot()
+        {
+            if (!Here.Clear || State==Phase.Lost || State==Phase.Won || State==Phase.Select)
+                throw new InvalidOperationException("Not a safe room.");
+            using var stream=new MemoryStream();
+            using var w=new BinaryWriter(stream);
+            w.Write(Seed);
+            w.Write((int)Character);
+            w.Write(Floor);
+            w.Write(Branches);
+            w.Write(Rooms.IndexOf(Here));
+            w.Write(Player.X); w.Write(Player.Y);
+            w.Write(Hp); w.Write(MaxHp); w.Write(Shield); w.Write(Coins); w.Write(Bombs); w.Write(Kills);
+            w.Write((int)Active); w.Write(Charge);
+            w.Write(Time); w.Write(Haste); w.Write(Invincible); w.Write(Intro);
+            foreach (int count in Inventory) w.Write(count);
+            foreach (Room room in Rooms)
+            {
+                w.Write(room.Seed);
+                w.Write(room.Visited); w.Write(room.Sealed); w.Write(room.Clear);
+                w.Write(room.Rocks.Count);
+                foreach (var rock in room.Rocks) { w.Write(rock.X); w.Write(rock.Y); }
+                w.Write(room.Drops.Count);
+                foreach (var drop in room.Drops)
+                {
+                    w.Write((int)drop.Kind); w.Write(drop.Id); w.Write(drop.Price);
+                    w.Write(drop.Pos.X); w.Write(drop.Pos.Y);
+                }
+            }
+            w.Flush();
+            return stream.ToArray();
+        }
+
+        public static Game Restore(byte[] data)
+        {
+            using var stream=new MemoryStream(data);
+            using var r=new BinaryReader(stream);
+            int Number(int max, int min=0)
+            {
+                int value=r.ReadInt32();
+                if(value<min || value>max) throw new InvalidDataException("Invalid save value.");
+                return value;
+            }
+            float Scalar(float low, float high)
+            {
+                float v=r.ReadSingle();
+                if(!(v>=low && v<=high)) throw new InvalidDataException("Invalid time or position.");
+                return v;
+            }
+            V Position() => new V(Scalar(33,447),Scalar(69,267));
+            var game=new Game(r.ReadInt32(),(Hero)Number(Catalog.Heroes.Length-1));
+            int floor=Number(Catalog.LastFloor,1), branches=Number((1<<(floor-1))-1);
+            for(int f=2;f<=floor;f++) game.NextFloor((branches>>(f-2))&1);
+            game.Here=game.Rooms[Number(game.Rooms.Count-1)];
+            game.Player=Position();
+            game.Hp=Number(100,1); game.MaxHp=Number(100,game.Hp); game.Shield=Number(100);
+            game.Coins=Number(10000); game.Bombs=Number(1000); game.Kills=Number(10000);
+            game.Active=(Charm)Number(Catalog.Charms.Length-1);
+            game.Charge=Number(MaxCharge);
+            game.Time=Scalar(0,float.MaxValue); game.Haste=Scalar(float.MinValue,5);
+            game.Invincible=Scalar(float.MinValue,4); game.Intro=r.ReadBoolean();
+            for(int i=0;i<game.Inventory.Length;i++) game.Inventory[i]=Number(100);
+            foreach(Room room in game.Rooms)
+            {
+                if(r.ReadInt32()!=room.Seed) throw new InvalidDataException("Map generator mismatch.");
+                room.Visited=r.ReadBoolean();
+                room.Sealed=r.ReadBoolean();
+                if (r.ReadBoolean()) room.Enemies.Clear();
+                else if (room.Clear || room.Visited) throw new InvalidDataException("Invalid combat state.");
+                if (room.Sealed && (room.Kind!=RoomKind.Secret || room.Visited))
+                    throw new InvalidDataException("Invalid sealed room.");
+                int rocks=Number(room.Rocks.Count);
+                room.Rocks.Clear();
+                for(int i=0;i<rocks;i++) room.Rocks.Add(Position());
+                int drops=Number(100);
+                room.Drops.Clear();
+                for(int i=0;i<drops;i++)
+                {
+                    var kind=(Loot)Number((int)Loot.Charm);
+                    int id=Number(kind==Loot.Relic ? Catalog.Items.Length-1 :
+                        kind==Loot.Charm ? Catalog.Charms.Length-1 : kind==Loot.Portal ? 1 : 0);
+                    int price=Number(5);
+                    room.Drops.Add(new Drop(kind,Position(),price,id));
+                }
+            }
+            if(!game.Here.Visited || !game.Here.Clear || game.Blocked(game.Player,7) ||
+               stream.Position!=stream.Length || game.MaxHp!=game.Stats.Hp+game.Count(Relic.Wick))
+                throw new InvalidDataException("Invalid checkpoint.");
+            game.Events=Cue.None;
+            game.MessageTime=0;
+            game.portalDelay=.6f;
+            game.State=Phase.Paused;
+            return game;
+        }
+    }
+}

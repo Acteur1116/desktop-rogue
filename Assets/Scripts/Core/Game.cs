@@ -1,0 +1,563 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace DesktopRogue
+{
+    internal enum Phase { Playing, Paused, Lost, Won, Select, Atlas }
+
+    internal sealed class Shot
+    {
+        public V Pos, Speed;
+        public int Damage;
+        public float Life;
+        public bool Hostile;
+        public int Pierces, Bounces;
+        public List<Enemy> HitTargets;
+    }
+
+    internal sealed class Spark
+    {
+        public V Pos, Speed;
+        public float Life;
+        public int Color;
+    }
+
+    internal sealed partial class Game
+    {
+        public Cue Events { get; private set; }
+        public int Branches { get; private set; }
+        public readonly Hero Character;
+        public HeroInfo Stats => Catalog.Heroes[(int)Character];
+        public Region Location { get; private set; }
+        public Chapter Area => Catalog.Regions[(int)Location];
+        public Charm Active;
+        public const int MaxCharge = 3;
+        public int Charge = MaxCharge, Shield;
+        public float Haste, RoomTime;
+        public float Pulse => RoomTime % 3;
+        public int Count(Relic id) => Inventory[(int)id];
+        public const float Step = 1f / 60;
+        public readonly List<Shot> Shots = new List<Shot>();
+        public readonly List<Spark> Sparks = new List<Spark>();
+        public readonly int[] Inventory = new int[Catalog.Items.Length];
+        readonly Random fx = new Random();
+        readonly Random rng;
+        public readonly int Seed;
+        public List<Room> Rooms;
+        public Room Here;
+        public Phase State;
+        public V Player, Aim = new V(0,1);
+        public int Floor, Hp, MaxHp, Coins, Bombs, Kills;
+        public float Invincible, Time, MessageTime, Blast, Shake;
+        public V BlastOrigin;
+        public bool Intro = true, Walking;
+        public string Message = "";
+        float fireTimer, portalDelay;
+        public int Damage => Stats.Damage + Count(Relic.Ruby);
+        public float FireDelay => Math.Max(.085f, Stats.Delay * (float)Math.Pow(.8,Count(Relic.Feather)) *
+            (Haste > 0 ? .55f : 1));
+        public int Speed => Stats.Speed + 15 * Count(Relic.Bell);
+
+        public Game(int seed, Hero character = Hero.Lantern)
+        {
+            Character = character;
+            Hp = MaxHp = Stats.Hp;
+            Active = Stats.Active;
+            Bombs = character == Hero.Lantern ? 5 : 3;
+            Seed = seed;
+            rng = new Random(seed);
+            NextFloor(0);
+        }
+
+        void NextFloor(int branch)
+        {
+            Location = Catalog.Route(++Floor,branch);
+            if (branch == 1) Branches |= 1 << (Floor-2);
+            Rooms = Dungeon.Generate(rng, Floor,branch);
+            Shield = Count(Relic.Halo);
+            Enter(Rooms[0], Room.Center);
+        }
+
+        void Enter(Room room, V pos)
+        {
+            Here = room;
+            Events |= room.Kind == RoomKind.Boss && !room.Clear ? Cue.Boss : Cue.Door;
+            Here.Visited = true;
+            Player = pos;
+            Invincible = Math.Max(Invincible, .75f);
+            Shots.Clear();
+            Sparks.Clear();
+            Blast = Shake = MessageTime = 0;
+            fireTimer = RoomTime = 0;
+            if (room.Kind == RoomKind.Start && Floor > 1)
+                Notify(Area.Name + "   ·   " + Area.Feature);
+        }
+
+        public void Pause()
+        {
+            if (State == Phase.Playing) State = Phase.Paused;
+            else if (State == Phase.Paused || State == Phase.Atlas) State = Phase.Playing;
+        }
+
+        internal void Notify(string message)
+        {
+            Message = message;
+            MessageTime = 1.8f;
+        }
+
+        void Activate()
+        {
+            if (Charge < MaxCharge) { Notify("法器充能不足，清房可补充"); return; }
+            switch (Active)
+            {
+                case Charm.Bloom:
+                    if (Hp == MaxHp) { Notify("生命已满"); return; }
+                    Hp = Math.Min(MaxHp,Hp+2);
+                    break;
+                case Charm.Gale:
+                    Shots.RemoveAll(s => s.Hostile);
+                    Haste = 5;
+                    break;
+                case Charm.Aegis:
+                    Invincible = 4;
+                    break;
+                case Charm.Nova:
+                    if (Here.Clear) { Notify("房间内没有敌人"); return; }
+                    foreach (Enemy enemy in Here.Enemies) Hit(enemy,12);
+                    break;
+            }
+            Events |= Cue.Charm;
+            Charge = 0;
+            var charm = Catalog.Charms[(int)Active];
+            Burst(Player,charm.Color,18);
+            Notify(charm.Name + "   ·   " + charm.Effect);
+        }
+
+        public void Tick(V move, V fire, bool bomb, bool activate = false)
+        {
+            Events = Cue.None;
+            if (State != Phase.Playing) return;
+            Time += Step;
+            RoomTime += Step;
+            Haste -= Step;
+            MessageTime -= Step;
+            Invincible -= Step;
+            fireTimer -= Step;
+            portalDelay -= Step;
+            Blast = Math.Max(0, Blast - Step);
+            Shake = Math.Max(0, Shake - Step);
+            Walking = move.Length > 0;
+            if (Walking || fire.Length > 0 || bomb || activate) Intro = false;
+            bool exposed = !Here.Clear && Here.Patches.Exists(p => (p-Player).Length <= Room.PatchRadius);
+            if (exposed && Room.Pulses(Area.Ground) && Pulse >= 2.4f) Hurt();
+            if (State != Phase.Playing) return;
+            Move(move.Unit * (Speed * Step * (exposed && Room.Slows(Area.Ground) ? .58f : 1)));
+            if (activate) Activate();
+            if (Here.Clear && ThroughDoor(move)) return;
+            if (fire.Length > 0)
+            {
+                Aim = fire.Unit;
+                if (fireTimer <= 0)
+                {
+                    fireTimer = FireDelay;
+                    Events |= Cue.Shot;
+                    Shoot(Player, Aim, false);
+                    for (int j = 0; j < Count(Relic.Moons) + (Character == Hero.Falcon ? 1 : 0); j++)
+                        Shoot(Player, Aim.Turn((j % 2 == 0 ? 1 : -1) * .18f * (1 + j / 2)), false);
+                }
+            }
+            if (bomb && Bombs > 0)
+            {
+                Events |= Cue.Blast;
+                Bombs--;
+                BlastOrigin = Player;
+                Blast = .27f;
+                Shake = .16f;
+                Shots.RemoveAll(s => s.Hostile);
+                Here.Rocks.RemoveAll(p => (p - Player).Length <= 84);
+                foreach (Enemy enemy in Here.Enemies)
+                    if ((enemy.Pos - Player).Length <= 84 + enemy.Radius) Hit(enemy, 12 + 6*Count(Relic.Furnace));
+                for (int i=0; i<4; i++)
+                {
+                    var neighbor = Here.Exits[i];
+                    if (neighbor != null && neighbor.Sealed && (Room.Doors[i]-Player).Length <= 84)
+                    {
+                        neighbor.Sealed = false;
+                        Events |= Cue.Secret;
+                        Notify("暗室已开启");
+                    }
+                }
+                Burst(Player, 0xffce61, 22);
+            }
+            UpdateShots();
+            if (State != Phase.Playing) return;
+            bool fighting = !Here.Clear;
+            for (int i = Here.Enemies.Count - 1; i >= 0; --i)
+            {
+                Enemy enemy = Here.Enemies[i];
+                if (enemy.Hp <= 0)
+                {
+                    Here.Enemies.RemoveAt(i);
+                    Kills++;
+                    if (enemy.Kind == Monster.Spore)
+                        foreach (int side in new[]{-1,1})
+                            Here.Enemies.Add(new Enemy(Monster.Wisp,Constrain(enemy.Pos+new V(12*side,0),8),
+                                Floor,.7f) { Hp = 2, MaxHp = 2 });
+                    Burst(enemy.Pos, 0xff756f, 15);
+                }
+                else UpdateEnemy(enemy);
+                if (State != Phase.Playing) return;
+            }
+            if (fighting && Here.Clear) Reward();
+            else if (Here.Clear) Collect();
+            for (int i = Sparks.Count - 1; i >= 0; i--)
+            {
+                Spark p = Sparks[i];
+                p.Pos += p.Speed * Step;
+                p.Speed *= .91f;
+                p.Life -= Step;
+                if (p.Life <= 0) Sparks.RemoveAt(i);
+            }
+        }
+
+        static V Constrain(V p, int radius)
+        {
+            return new V(Math.Max(33 + radius, Math.Min(447 - radius, p.X)),
+                         Math.Max(69 + radius, Math.Min(267 - radius, p.Y)));
+        }
+
+        bool Blocked(V p, float radius)
+        {
+            foreach (V rock in Here.Rocks)
+                if ((rock - p).Length < radius + 10) return true;
+            return false;
+        }
+
+        void Move(V delta)
+        {
+            V p = Constrain(Player + new V(delta.X,0), 7);
+            if (!Blocked(p, 7)) Player = p;
+            p = Constrain(Player + new V(0,delta.Y), 7);
+            if (!Blocked(p, 7)) Player = p;
+        }
+
+        bool ThroughDoor(V move)
+        {
+            for (int i = 0; i < 4; i++)
+            {
+                Room next = Here.Exits[i];
+                V d = Room.Directions[i], diff = Room.Doors[i] - Player;
+                if (next == null || next.Sealed || d.X * move.X + d.Y * move.Y <= 0) continue;
+                if (Math.Abs(diff.X * d.X + diff.Y * d.Y) > 7.1f || diff.Length > 19) continue;
+                Enter(next, Room.Doors[(i + 2) % 4] + d * 13);
+                return true;
+            }
+            return false;
+        }
+
+        void Shoot(V pos, V dir, bool hostile, float speed = 236)
+        {
+            int pierces = hostile ? 0 : Count(Relic.Needle) + (Character == Hero.Bulwark ? 1 : 0);
+            if (!hostile) speed += 40 * Count(Relic.Quill);
+            Shots.Add(new Shot { Pos = pos, Speed = dir * speed, Hostile = hostile,
+                Pierces = pierces, Bounces = hostile ? 0 : Count(Relic.Prism),
+                HitTargets = pierces > 0 ? new List<Enemy>() : null,
+                Life = hostile ? 6 : 1.8f, Damage = hostile ? 1 : Damage });
+        }
+
+        void UpdateShots()
+        {
+            for (int i = Shots.Count - 1; i >= 0; --i)
+            {
+                Shot s = Shots[i];
+                if (!s.Hostile && Character == Hero.Oracle)
+                {
+                    float best = 130;
+                    V toward = new V();
+                    foreach (Enemy enemy in Here.Enemies)
+                    {
+                        V diff = enemy.Pos - s.Pos;
+                        if (diff.Length >= best || enemy.Hp <= 0 || diff.X*s.Speed.X+diff.Y*s.Speed.Y <= 0) continue;
+                        toward = diff.Unit;
+                        best = diff.Length;
+                    }
+                    if (best < 130) s.Speed = (s.Speed.Unit + toward*.085f).Unit * s.Speed.Length;
+                }
+                s.Pos += s.Speed * Step;
+                s.Life -= Step;
+                bool wallX = s.Pos.X < 33 || s.Pos.X > 447;
+                bool wallY = s.Pos.Y < 69 || s.Pos.Y > 267;
+                if ((wallX || wallY) && s.Bounces > 0)
+                {
+                    if (wallX) s.Speed.X *= -1;
+                    if (wallY) s.Speed.Y *= -1;
+                    s.Pos = Constrain(s.Pos,0);
+                    s.Bounces--;
+                }
+                else if (wallX || wallY) { Shots.RemoveAt(i); continue; }
+                if (s.Life <= 0 || Blocked(s.Pos,3))
+                {
+                    Shots.RemoveAt(i);
+                    continue;
+                }
+                if (s.Hostile)
+                {
+                    if ((Player - s.Pos).Length < 10)
+                    {
+                        Hurt();
+                        Shots.RemoveAt(i);
+                    }
+                }
+                else
+                {
+                    foreach (var e in Here.Enemies)
+                    {
+                        if (e.Hp <= 0 || (s.Pos - e.Pos).Length > e.Radius + 3) continue;
+                        if (s.HitTargets != null && s.HitTargets.Contains(e)) continue;
+                        Hit(e, s.Damage);
+                        e.Chill = .6f * Count(Relic.Frost);
+                        if (s.Pierces > 0)
+                        {
+                            s.Pierces--;
+                            s.HitTargets.Add(e);
+                        }
+                        else Shots.RemoveAt(i);
+                        break;
+                    }
+                }
+            }
+        }
+
+        void Hit(Enemy e, int damage)
+        {
+            e.Hp -= damage;
+            Events |= Cue.Hit;
+            e.Flash = .09f;
+            Burst(e.Pos, 0xffb793, 4);
+        }
+
+        void Hurt()
+        {
+            if (Invincible > 0 || Here.Clear) return;
+            if (Shield > 0) Shield--; else Hp--;
+            Events |= Cue.Hurt;
+            Invincible = 1.15f;
+            Shake = .12f;
+            Burst(Player, 0xff4266, 10);
+            if (Hp <= 0) { State = Phase.Lost; Events |= Cue.Loss; }
+        }
+
+        void UpdateEnemy(Enemy e)
+        {
+            V before = e.Pos;
+            V diff = Player - e.Pos;
+            V dir = diff.Unit;
+            e.Flash -= Step;
+            e.Cooldown -= Step;
+            if (e.Dash > 0)
+            {
+                e.Dash -= Step;
+                e.Pos += e.Velocity * Step;
+            }
+            else if (e.Windup > 0)
+            {
+                e.Windup -= Step;
+                if (e.Windup <= 0) e.Dash = .52f;
+            }
+            else if (e.Kind == Monster.Wisp)
+                e.Pos += dir * ((28 + 5 * Floor) * Step);
+            else if (e.Kind == Monster.Beetle)
+            {
+                if (e.Cooldown <= 0)
+                {
+                    e.Velocity = dir * (162 + Floor * 12);
+                    Events |= Cue.Warning;
+                    e.Windup = .55f;
+                    e.Cooldown = 2.5f;
+                }
+                else e.Pos += dir * (17 * Step);
+            }
+            else if (e.Kind == Monster.Eye)
+            {
+                e.Pos += dir * (Math.Sign(diff.Length - 113) * 19 * Step);
+                if (e.Cooldown <= 0)
+                {
+                    Shoot(e.Pos, dir, true, 73 + Floor * 8);
+                    e.Cooldown = 1.9f - .12f * Floor;
+                }
+            }
+            else if (e.Kind == Monster.Moth)
+            {
+                e.Pos += dir.Turn(.92f*(float)Math.Sin(RoomTime*4 + e.MaxHp)) * ((40+Floor*5)*Step);
+            }
+            else if (e.Kind == Monster.Spore)
+                e.Pos += dir * (21*Step);
+            else if (e.Kind == Monster.Totem)
+            {
+                if (e.Cooldown <= 0)
+                {
+                    for (int i=0; i<4; i++)
+                        Shoot(e.Pos,Room.Directions[i].Turn(e.Pattern%2*.7854f),true,78);
+                    e.Pattern++;
+                    e.Cooldown = 2.45f;
+                }
+            }
+            else if (e.Kind == Monster.Shade)
+            {
+                e.Pos += dir.Turn(1.15f) * (43*Step);
+                if (e.Cooldown <= 0)
+                {
+                    Shoot(e.Pos,dir.Turn(.22f),true,88);
+                    Shoot(e.Pos,dir.Turn(-.22f),true,88);
+                    e.Cooldown=1.95f;
+                }
+            }
+            else UpdateKeeper(e,dir);
+            if (e.Chill > 0)
+            {
+                e.Pos = before + (e.Pos-before)*.55f;
+                e.Chill -= Step;
+            }
+            e.Pos = Constrain(e.Pos, e.Radius);
+            // Slide around rocks so enemies stay in reach of player shots.
+            foreach (var rock in Here.Rocks)
+            {
+                V offset = e.Pos - rock;
+                if (offset.Length < 13)
+                    e.Pos = rock + (offset.Length < .001f ? new V(1,0) : offset.Unit) * 13;
+            }
+            if ((Player - e.Pos).Length < e.Radius + 6) Hurt();
+        }
+
+        void UpdateKeeper(Enemy e,V dir)
+        {
+            bool enraged = e.Hp*2 <= e.MaxHp;
+            e.Pos += dir * ((19+Floor*3)*Step);
+            if (e.Cooldown > 0) return;
+            int pattern = e.Pattern++;
+            e.Cooldown = (enraged ? 1.24f : 1.62f) - .08f*Floor;
+            if (pattern%3 == 0)
+            {
+                for (int i=0; i<7+Floor; i++)
+                    Shoot(e.Pos, dir.Turn(i*6.283185f/(7+Floor)+pattern*.24f), true, 66+Floor*3);
+                return;
+            }
+            switch (Location)
+            {
+                case Region.Grotto:
+                case Region.Abyss:
+                    if (pattern%3 == 1)
+                    {
+                        e.Velocity = dir * (175+Floor*10);
+                        Events |= Cue.Warning;
+                        e.Windup = .65f;
+                        return;
+                    }
+                    break;
+                case Region.Foundry:
+                case Region.Spire:
+                    int rays = Location == Region.Spire ? 12 : 8;
+                    for (int j=0; j<rays; j++)
+                        Shoot(e.Pos, new V(1,0).Turn(j*6.283185f/rays + .34f*pattern),true,102);
+                    return;
+                case Region.Canal:
+                case Region.Rift:
+                    for (int i=-2; i<=2; i++)
+                        Shoot(e.Pos,dir.Turn(i*.32f),true, i%2==0 ? 75 : 118);
+                    return;
+                case Region.Garden:
+                case Region.Crypt:
+                    for (int side=-1; side<=1; side+=2)
+                    {
+                        V p = Constrain(e.Pos + new V(29*side,0),4);
+                        V aim = (Player-p).Unit;
+                        for (int j=-1; j<=1; j++) Shoot(p,aim.Turn(.33f*j),true,92);
+                    }
+                    return;
+            }
+            for (int i=-Floor; i<=Floor; i++) Shoot(e.Pos,dir.Turn(.24f*i),true,94);
+        }
+
+        void Reward()
+        {
+            Shots.Clear();
+            Events |= Here.Kind == RoomKind.Boss ? Cue.Keeper : Cue.Clear;
+            Charge = Math.Min(MaxCharge,Charge+1);
+            if (Here.Kind == RoomKind.Boss)
+            {
+                if (Floor == Catalog.LastFloor) { State = Phase.Won; Events |= Cue.Win; }
+                else
+                {
+                    portalDelay = .6f;
+                    for (int route=0; route<2; route++)
+                        Here.Drops.Add(new Drop(Loot.Portal,new V(164+152*route,168),0,route));
+                    Hp = Math.Min(MaxHp,Hp + 2 + Count(Relic.Mercy));
+                    Bombs++;
+                }
+                return;
+            }
+            var random = new Random(Here.Seed);
+            for (int j=0; j<Count(Relic.Coin); j++)
+                Here.Drops.Add(new Drop(Loot.Coin,new V(210+j*15,144)));
+            Here.Drops.Add(new Drop(Loot.Coin, new V(210,168)));
+            Here.Drops.Add(new Drop(Loot.Coin, new V(270,168)));
+            Here.Drops.Add(new Drop(random.Next(3) == 0 ? Loot.Bomb : Loot.Heart, new V(240,198)));
+        }
+
+        void Collect()
+        {
+            for (int i = Here.Drops.Count - 1; i >= 0; --i)
+            {
+                Drop d = Here.Drops[i];
+                float distance = (d.Pos - Player).Length;
+                if (d.Kind == Loot.Coin && distance < 75 * Count(Relic.Magnet))
+                    d.Pos += (Player - d.Pos).Unit * (210 * Step);
+                if (distance > 13 || Coins < d.Price || (d.Kind == Loot.Heart && Hp >= MaxHp)) continue;
+                if (d.Kind == Loot.Portal)
+                {
+                    if (!Walking || portalDelay > 0) continue;
+                    NextFloor(d.Id);
+                    return;
+                }
+                Events |= d.Price > 0 ? Cue.Sale : d.Kind == Loot.Relic ? Cue.Relic :
+                    d.Kind == Loot.Coin ? Cue.Coin : Cue.Supply;
+                Coins -= d.Price;
+                Here.Drops.RemoveAt(i);
+                switch (d.Kind)
+                {
+                    case Loot.Coin: Coins++; break;
+                    case Loot.Heart: Hp++; break;
+                    case Loot.Bomb: Bombs++; break;
+                    case Loot.Charm:
+                        Active = (Charm)d.Id;
+                        Charge = MaxCharge;
+                        Notify("已装备 " + Catalog.Charms[d.Id].Name);
+                        break;
+                    case Loot.Relic:
+                        Inventory[d.Id]++;
+                        switch ((Relic)d.Id)
+                        {
+                            case Relic.Wick: Hp = ++MaxHp; break;
+                            case Relic.Halo: Shield++; break;
+                            case Relic.Furnace: Bombs += 2; break;
+                        }
+                        var item = Catalog.Items[d.Id];
+                        Notify(item.Name + "   " + item.Effect);
+                        if (Here.Kind == RoomKind.Shrine) Here.Drops.Clear();
+                        break;
+                }
+                Burst(d.Pos, 0xffde7c, 9);
+                if (Here.Drops.Count == 0) return;
+            }
+        }
+
+        void Burst(V pos, int color, int count)
+        {
+            for (int i = 0; i < count; i++)
+                Sparks.Add(new Spark { Pos = pos, Color = color,
+                    Speed = new V(fx.Next(26,118),0).Turn((float)fx.NextDouble() * 6.28f),
+                    Life = .14f + (float)fx.NextDouble() * .22f });
+        }
+    }
+}

@@ -22,6 +22,7 @@
 | 限时与模式 | [头目车轮战](https://isaac.huijiwiki.com/wiki/头目车轮战)、[困难贪婪模式](https://isaac.huijiwiki.com/wiki/困难贪婪模式)、[挑战](https://isaac.huijiwiki.com/wiki/挑战)、[种子](https://isaac.huijiwiki.com/wiki/种子) | 波次、模式限制和进度资格 |
 | 角色 | [人物属性表](https://isaac.huijiwiki.com/wiki/人物/属性表)、[伊甸](https://isaac.huijiwiki.com/wiki/伊甸)、[莉莉丝](https://isaac.huijiwiki.com/wiki/莉莉丝)、[硫磺火](https://isaac.huijiwiki.com/wiki/C118)、[飞行](https://isaac.huijiwiki.com/wiki/飞行) | 初始能力与角色例外 |
 | 战斗 | [属性](https://isaac.huijiwiki.com/wiki/属性)、[射速](https://isaac.huijiwiki.com/wiki/射速)、[弹速](https://isaac.huijiwiki.com/wiki/弹速)、[血量](https://isaac.huijiwiki.com/wiki/血量) | 单位、版本差异和生命类型 |
-| 物品与界面 | [道具](https://isaac.huijiwiki.com/wiki/道具)、[HUD](https://isaac.huijiwiki.com/wiki/HUD) | 主动与被动类型、充能与状态显示 |
+| 敌人 | [怪物族谱](https://isaac.huijiwiki.com/wiki/怪物族谱) | 怪物类别与行为变化 |
+| 物品与界面 | [道具池](https://isaac.huijiwiki.com/wiki/道具池)、[道具](https://isaac.huijiwiki.com/wiki/道具)、[HUD](https://isaac.huijiwiki.com/wiki/HUD) | 主动与被动类型、充能与状态显示 |
 
 另可查阅 [Repentance Lua API · ItemPool](https://wofsauge.github.io/IsaacDocs/rep/ItemPool.html) 对道具池、随机种子与默认返回值的接口说明。模组可见的参数只能说明接口行为，不能据此还原引擎内部实现。

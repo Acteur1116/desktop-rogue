@@ -1,0 +1,309 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace DesktopRogue
+{
+    internal static class Checks
+    {
+        static readonly V Zero = new V();
+        static void Require(bool ok, string message)
+        {
+            if (!ok) throw new InvalidOperationException(message);
+        }
+
+        // Check a conservative grid for each distinct arrangement of rocks.
+        static void Walkable(Room room)
+        {
+            var open = new HashSet<(int x, int y)>();
+            for (int x=-32; x<=32; x++)
+            for (int y=-15; y<=15; y++)
+            {
+                var p=Room.Center+new V(x*6,y*6);
+                if (room.Rocks.All(r=>(r-p).Length>20)) open.Add((x,y));
+            }
+            var todo = new Queue<(int x, int y)>();
+            Require(open.Remove((0,0)),"blocked reward");
+            todo.Enqueue((0,0));
+            var visited = new HashSet<(int x, int y)>();
+            while (todo.Count>0)
+            {
+                var p=todo.Dequeue();
+                visited.Add(p);
+                foreach(var d in Room.Directions)
+                {
+                    var q=(p.x+(int)d.X,p.y+(int)d.Y);
+                    if(open.Remove(q)) todo.Enqueue(q);
+                }
+            }
+            foreach (var p in new[]{(-32,0),(32,0),(0,15),(0,-15),(-5,0),(5,0),(0,5)})
+                Require(visited.Contains(p),"blocked door or loot");
+        }
+
+        static void Maps()
+        {
+            var layouts=new HashSet<string>();
+            for (int seed = 0; seed < 1000; seed++)
+            for (int f = 1; f <= Catalog.LastFloor; f++)
+            for (int branch = 0; branch < (f==1 ? 1 : 2); branch++)
+            {
+                var rooms = Dungeon.Generate(new Random(seed), f, branch);
+                var replay = Dungeon.Generate(new Random(seed), f, branch);
+                Require(rooms.Select(r => new { r.Seed, r.X, r.Y, r.Kind })
+                    .SequenceEqual(replay.Select(r => new { r.Seed, r.X, r.Y, r.Kind })), "seed replay");
+                var reached = new HashSet<Room> { rooms[0] };
+                var queue = new Queue<Room>(reached);
+                while (queue.Count > 0)
+                {
+                    Room room = queue.Dequeue();
+                    for (int d = 0; d < 4; d++)
+                    {
+                        Room next = room.Exits[d];
+                        if (next == null) continue;
+                        Require(next.Exits[(d+2)%4] == room, "asymmetric door");
+                        if (reached.Add(next)) queue.Enqueue(next);
+                    }
+                    if (room.Kind == RoomKind.Battle)
+                    {
+                        var layout=string.Join("|",room.Rocks.Select(p=>p.X+","+p.Y));
+                        if (layouts.Add(layout)) Walkable(room);
+                        Require(room.Enemies.Count >= 3 && room.Enemies.All(e =>
+                            Room.Doors.All(p => (e.Pos-p).Length > 58)), "enemy at entrance");
+                    }
+                    if (room.Kind == RoomKind.Shrine)
+                        Require(room.Drops.Count==2 && room.Drops[0].Id!=room.Drops[1].Id,"shrine pair");
+                    foreach (V rock in room.Rocks)
+                        Require(room.Enemies.All(e => (e.Pos-rock).Length > 19), "spawn overlap");
+                }
+                Require(reached.Count == 8 + f && reached.Count == rooms.Count,"unreachable");
+                var secret = rooms.Single(r => r.Kind==RoomKind.Secret);
+                Require(secret.Sealed && rooms.Skip(1).Where(r => !r.Sealed).All(r =>
+                    r.Exits.Any(n => n != null && !n.Sealed && n.Depth==r.Depth-1)), "secret required");
+                foreach (RoomKind k in new[] { RoomKind.Shrine, RoomKind.Shop, RoomKind.Boss })
+                    Require(rooms.Count(r => r.Kind == k) == 1, "missing special room");
+            }
+        }
+
+        static void Play()
+        {
+            var game = new Game(46);
+            game.Pause();
+            game.Tick(new V(1,0),new V(1,0),true);
+            Require(game.Time == 0 && game.Bombs == 5 && game.Shots.Count == 0,"paused");
+            game.Pause();
+            for (int i = 0; i < 56; i++) game.Tick(new V(0,-1),Zero,false);
+            Require(game.Here != game.Rooms[0] && game.Here.Visited,"door");
+            var chamber = game.Here;
+            chamber.Enemies.Clear();
+            chamber.Drops.Clear();
+            chamber.Rocks.Clear();
+            chamber.Kind = RoomKind.Battle;
+            chamber.Enemies.Add(new Enemy(Monster.Wisp,new V(240,180),1,1));
+            for (int i = 0; i < 8; i++) game.Tick(new V(0,1),Zero,false);
+            Require(game.Here == chamber, "locked door");
+            for (int i = 0; i < 60; i++) game.Tick(Zero,new V(0,-1),false);
+            Require(chamber.Clear && game.Kills == 1 && chamber.Drops.Count == 3,"clear once");
+            for (int i = 0; i < 8; i++) game.Tick(new V(0,1),Zero,false);
+            Require(game.Here == game.Rooms[0],"return");
+            game.Here = game.Rooms.Single(r => r.Kind == RoomKind.Shop);
+            game.Player = Room.Center;
+            game.Tick(Zero,Zero,false);
+            Require(game.Here.Drops.Count == 4,"no credit");
+            game.Coins = 5;
+            game.Tick(Zero,Zero,false);
+            Require(game.Here.Drops.Count == 3 && game.Coins == 0 && game.Inventory.Sum()==1,"sale");
+            game.Here = game.Rooms.Single(r => r.Kind == RoomKind.Shrine);
+            game.Player = game.Here.Drops[1].Pos;
+            game.Tick(Zero,Zero,false);
+            Require(game.Here.Drops.Count == 0 && game.Inventory.Sum()==2,"choice");
+
+            for (int floor = 1; floor <= Catalog.LastFloor; floor++)
+            {
+                game.Here = game.Rooms.Single(r => r.Kind == RoomKind.Boss);
+                game.Player = new V(240,210);
+                game.Here.Enemies[0].Hp = 12;
+                game.Tick(Zero,Zero,true);
+                Require(game.Here.Clear, "boss defeat");
+                if (floor == Catalog.LastFloor) break;
+                Require(game.Here.Drops.Count == 2, "fork");
+                game.Player = game.Here.Drops[1].Pos;
+                game.Tick(new V(0,-1),Zero,false);
+                Require(game.Floor == floor,"accidental descent");
+                for (int delay=0; delay<40; delay++) game.Tick(Zero,Zero,false);
+                game.Tick(new V(0,-1),Zero,false);
+                Require(game.Floor == floor+1 && game.Inventory.Sum()==2 && game.Bombs==5 && game.Location==Catalog.Route(floor+1,1), "descent");
+            }
+            Require(game.State == Phase.Won,"win");
+            game = new Game(1);
+            game.Invincible = 0;
+            game.Here.Enemies.Add(new Enemy(Monster.Wisp,game.Player,1,0));
+            for (int i = 0; i < 20; i++) game.Tick(Zero,Zero,false);
+            Require(game.Hp == 5,"invincibility");
+            for (int i = 0; i < 500; i++) game.Tick(Zero,Zero,false);
+            Require(game.State == Phase.Lost && game.Hp == 0,"loss");
+        }
+
+        static void Interactions()
+        {
+            var game = new Game(101);
+            game.Tick(Zero,Zero,false,true);
+            Require(!game.Intro && game.Charge==Game.MaxCharge,"opening charm hint");
+            var room = game.Here;
+            V right = new V(1,0);
+            foreach (int id in new[] { 0, 1, 2, 3, 4, 5 })
+            {
+                room.Drops.Add(new Drop(Loot.Relic, game.Player, 0, id));
+                game.Tick(Zero, Zero, false);
+            }
+            Require(game.Hp == 7 && game.MaxHp == 7 && game.Speed == 125,"relic stats");
+            Require(Math.Abs(game.FireDelay - .192f) < .0001f, "fire delay");
+            room.Drops.Add(new Drop(Loot.Coin, game.Player + right*60));
+            for (int i = 0; i < 20; i++) game.Tick(Zero, Zero, false);
+            Require(game.Coins == 1, "magnet");
+            game.Tick(Zero, right, false);
+            Require(game.Shots.Count == 2 && game.Shots.All(s => s.Damage == 3), "multi shot");
+            room.Rocks.Add(game.Player + right*35);
+            room.Rocks.Add(game.Player + right*115);
+            for (int i = 0; i < 10; i++) game.Tick(Zero, Zero, false);
+            Require(game.Shots.Count == 0, "rocks stop both shots");
+            game.Shots.Add(new Shot { Pos = game.Player + right*160, Hostile = true, Life = 4 });
+            var near = new Enemy(Monster.Keeper, game.Player + right*64, 1, 1);
+            var far = new Enemy(Monster.Eye, game.Player + right*144, 1, 1);
+            room.Enemies.Add(near);
+            room.Enemies.Add(far);
+            game.Tick(Zero, Zero, true);
+            Require(room.Rocks.Count == 1 && game.Shots.Count == 0 && game.Bombs == 4,"blast");
+            Require(near.Hp == near.MaxHp - 12 && far.Hp == far.MaxHp,"blast radius");
+        }
+
+        public static void Run()
+        {
+            ProgressChecks.Run();
+            Maps();
+            Play();
+            Interactions();
+            Content();
+            Routes();
+            Render();
+        }
+
+        static void Content()
+        {
+            Require(Catalog.Heroes.Length==Enum.GetValues(typeof(Hero)).Length &&
+                Catalog.Items.Length==Enum.GetValues(typeof(Relic)).Length &&
+                Catalog.Charms.Length==Enum.GetValues(typeof(Charm)).Length,"incomplete catalog");
+            Require(Catalog.ShrinePool.Concat(Catalog.ShopPool).Concat(Catalog.SecretPool)
+                .Distinct().Count()==Catalog.Items.Length,"unobtainable relic");
+            V right = new V(1,0);
+            foreach (Hero h in Enum.GetValues(typeof(Hero)))
+            {
+                var hero = new Game(71,h);
+                hero.Hp--;
+                var enemy = new Enemy(Monster.Totem,new V(360,168),1,1);
+                hero.Here.Enemies.Add(enemy);
+                hero.Tick(Zero,right,false,true);
+                if (h==Hero.Lantern) Require(hero.Hp==hero.MaxHp,"healing");
+                if (h==Hero.Falcon) Require(hero.Shots.Count==2 && hero.Haste>0,"gale");
+                if (h==Hero.Bulwark) Require(hero.Invincible>3 && hero.Shots.Single().Pierces==1,"shield");
+                if (h==Hero.Oracle) Require(hero.Here.Clear && hero.Kills==1,"nova");
+                Require(hero.Charge==(h==Hero.Oracle ? 1 : 0),"charge");
+            }
+
+            var game = new Game(87);
+            var secret = game.Rooms.Single(r=>r.Kind==RoomKind.Secret);
+            game.Here = secret.Exits.First(r=>r!=null);
+            game.Here.Enemies.Clear();
+            int d=Array.IndexOf(game.Here.Exits,secret);
+            game.Player = Room.Doors[d] - Room.Directions[d]*7;
+            game.Tick(Room.Directions[d],Zero,false);
+            Require(game.Here!=secret,"walked into a sealed passage");
+            game.Tick(Zero,Zero,true);
+            game.Tick(Room.Directions[d],Zero,false);
+            Require(game.Here==secret && !secret.Sealed,"crack not revealed");
+
+            game=new Game(101);
+            foreach (Relic r in new[]{Relic.Needle,Relic.Prism,Relic.Frost,Relic.Furnace,
+                Relic.Coin,Relic.Halo,Relic.Quill,Relic.Mercy})
+            {
+                game.Here.Drops.Add(new Drop(Loot.Relic,game.Player,0,(int)r));
+                game.Tick(Zero,Zero,false);
+            }
+            Require(game.Shield==1 && game.Bombs==7,"grant on pickup");
+            var a=new Enemy(Monster.Totem,new V(275,168),1,9);
+            var b=new Enemy(Monster.Totem,new V(310,168),1,9);
+            game.Here.Enemies.Add(a);
+            game.Here.Enemies.Add(b);
+            game.Tick(Zero,right,false);
+            Require(game.Shots[0].Speed.X==276 && game.Shots[0].Bounces==1,"shot modifiers");
+            for(int i=0;i<17;i++) game.Tick(Zero,Zero,false);
+            Require(a.Hp==a.MaxHp-2 && b.Hp==b.MaxHp-2 && b.Chill>0,"pierce once and chill");
+            game.Tick(Zero,Zero,true);
+            Require(game.Here.Drops.Count(p=>p.Kind==Loot.Coin)==3,"coin reward");
+            game.Player = new V(435,168);
+            game.Tick(Zero,right,false);
+            for(int i=0;i<4;i++) game.Tick(Zero,Zero,false);
+            Require(game.Shots.Single().Speed.X<0,"reflection");
+            game.Here.Enemies.Add(new Enemy(Monster.Spore,game.Player,1,1){Hp=0});
+            game.Invincible=0;
+            game.Tick(Zero,Zero,false);
+            Require(game.Here.Enemies.Count==2 && !game.Here.Clear,"split blocks clear");
+            game.Tick(Zero,Zero,false);
+            Require(game.Shield==0 && game.Hp==game.MaxHp,"shield priority");
+        }
+
+        static void Routes()
+        {
+            var view = new PixelScene();
+            for (int path=0;path<16;path++)
+            {
+                var game=new Game(991+path,(Hero)(path%4));
+                for(int floor=1;floor<=Catalog.LastFloor;floor++)
+                {
+                    var fight=game.Rooms.First(r=>r.Kind==RoomKind.Battle);
+                    game.Here=fight;
+                    if(fight.Patches.Count>0)
+                    {
+                        game.Player=fight.Patches[0];
+                        game.RoomTime=2.5f;
+                        game.Invincible=0;
+                        int hp=game.Hp;
+                        game.Tick(new V(1,0),Zero,false);
+                        if(Room.Pulses(game.Area.Ground)) Require(game.Hp==hp-1,"terrain damage");
+                        if(Room.Slows(game.Area.Ground))
+                            Require(game.Player.X-fight.Patches[0].X < game.Speed*Game.Step*.6f,"water slow");
+                    }
+                    foreach(Room r in game.Rooms) { game.Here=r; view.Draw(game); }
+                    game.Here=game.Rooms.Single(r=>r.Kind==RoomKind.Boss);
+                    game.Player=new V(240,223);
+                    game.Hp=game.MaxHp;
+                    game.Invincible=20;
+                    for(int j=0;j<300;j++) game.Tick(Zero,Zero,false);
+                    Require(game.Here.Enemies.Single().Pattern>=3,"keeper attack cycle");
+                    game.Here.Enemies[0].Hp=0;
+                    game.Tick(Zero,Zero,false);
+                    if(floor==Catalog.LastFloor) break;
+                    for (int delay=0; delay<40; delay++) game.Tick(Zero,Zero,false);
+                    int next=(path>>(floor-1))&1;
+                    game.Player=game.Here.Drops[next].Pos;
+                    game.Tick(new V(1,0),Zero,false);
+                    Require(game.Location==Catalog.Route(floor+1,next),"wrong destination");
+                }
+                Require(game.State==Phase.Won,"route end");
+            }
+        }
+
+        static void Render()
+        {
+            var view = new PixelScene();
+            var game = new Game(23);
+            foreach (Room room in game.Rooms)
+            {
+                game.Here = room;
+                game.Intro = room.Kind == RoomKind.Start;
+                game.Here.Visited = true;
+                view.Draw(game);
+                Require(view.Frame.Length == 480*300 && view.Frame.Distinct().Take(32).Count() == 32, "empty frame");
+            }
+        }
+    }
+}

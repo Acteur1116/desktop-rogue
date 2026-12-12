@@ -4,38 +4,47 @@
 
 ## 已实现的工程边界
 
-Windows 单进程、单 UI 线程。主工程为 C# WinForms，目标 `net8.0-windows`。另提供调用 .NET Framework 编译器的本地快速构建脚本。两条路径共享游戏逻辑和渲染源文件，窗口初始化按编译目标选择。保持共享代码可被 Windows 旧版编译器解析，新增依赖时同时检查两条路径。
+运行环境固定为 **Unity 2022.3.62f3**，项目使用内置渲染管线、2D 正交摄像机和传统键盘输入。根目录的 [ProjectVersion.txt](../ProjectSettings/ProjectVersion.txt) 记录编辑器版本与修订号。保留资源对应的 `.meta`，避免引用丢失。`Library`、`Temp`、`Logs`、`UserSettings` 与 `Builds` 不进入版本库。
 
-| 文件 | 职责 | 改动后首先验证 |
+| 文件 | 职责 | 优先验证 |
 | --- | --- | --- |
-| [Program.cs](../src/DesktopRogue/Program.cs) | 窗口、按键集合、时间累加、重开、失焦暂停、绘制入口 | 方向键、失焦与恢复、重开 |
-| [Dungeon.cs](../src/DesktopRogue/Dungeon.cs) | 二维向量、房间与掉落模型、树形地图、房间内容 | 固定种子、门对称、特殊房比例 |
-| [Game.cs](../src/DesktopRogue/Game.cs) | 单局状态、固定步模拟、AI、伤害、物品、换层、结算 | 清房、交易、遗物、胜负 |
-| [Arena.cs](../src/DesktopRogue/Arena.cs) | 房间静态缓存、光照、墙体、门与调色 | 换房后不残留旧门和旧底图 |
-| [Sprites.cs](../src/DesktopRogue/Sprites.cs) | 角色与物件像素轮廓、受击和冲刺提示 | 尺寸、朝向、预警 |
-| [Renderer.cs](../src/DesktopRogue/Renderer.cs) | 场景合成、小地图、文字、状态遮罩 | 分辨率、中文、首领血条 |
-| [Checks.cs](../tests/Checks.cs) | 无窗口规则检查、离屏渲染 | 执行 `build.cmd test` |
+| [Main.unity](../Assets/Scenes/Main.unity) | 首个构建场景，含 Main Camera 和 Ember Game | 脚本与相机引用 |
+| [EmberGame.cs](../Assets/Scripts/EmberGame.cs) | 生命周期、输入、失焦暂停、纹理上传、相机适配与资源释放 | Play、暂停、切换窗口与重开 |
+| [Catalog.cs](../Assets/Scripts/Core/Catalog.cs) | 人物、法器、遗物、来源池、区域和路线索引 | 枚举与数组顺序、左右出口映射 |
+| [Dungeon.cs](../Assets/Scripts/Core/Dungeon.cs) | 二维向量、房间模型、随机拓扑、内容分配 | 固定种子、反向门、特殊房 |
+| [Game.cs](../Assets/Scripts/Core/Game.cs) | 固定步模拟、AI、伤害、物品、过层和结算 | 清房、交易、构筑和胜负 |
+| [PixelCanvas.cs](../Assets/Scripts/Presentation/PixelCanvas.cs) | 像素缓冲、透明混合、四向门旋转和基础图元 | 颜色、裁剪和上下方向 |
+| [Arena.cs](../Assets/Scripts/Presentation/Arena.cs) | 按房间缓存墙、灯、地面与植被，绘制门 | 换房后不残留旧背景 |
+| [Sprites.cs](../Assets/Scripts/Presentation/Sprites.cs) | 角色、敌人、物件轮廓与冲刺提示 | 朝向和预警 |
+| [PixelScene.cs](../Assets/Scripts/Presentation/PixelScene.cs) | 合成场景、粒子、小地图、资源和头目血条 | 遮挡关系与暂停遮罩 |
+| [GameLabels.cs](../Assets/Scripts/Presentation/GameLabels.cs) | IMGUI 绘制中文提示，按 Game 视口缩放 | 中文、对齐、可读性 |
+| [Checkpoint.cs](../Assets/Scripts/Core/Checkpoint.cs) | 保存安全点，恢复路线与房间状态 | 购买、拾取、后续地图一致 |
+| [Progress.cs](../Assets/Scripts/Core/Progress.cs) | 永久统计、解锁、设置、校验与文件替换 | 备份、只读保护和结算 |
+| [SoundBank.cs](../Assets/Scripts/Presentation/SoundBank.cs) | 合成与播放音效 | 音量、静音、短时间去重 |
+| [ProgressChecks.cs](../Assets/Editor/ProgressChecks.cs) | 隔离测试档与波形测试 | 续局、解锁与音效回归 |
+| [ProjectTools.cs](../Assets/Editor/ProjectTools.cs) | 打开场景、检查引用、执行测试与构建 | 编辑器菜单与批处理 |
+| [Checks.cs](../Assets/Editor/Checks.cs) | 规则回归和像素帧检查 | Console 返回 PASS |
 
-渲染器由三个 `partial` 文件组成。规则层只使用数值、集合与 `V`，不持有窗体、图形设备或系统时钟。测试通过构建时指定入口复用源码，测试文件不进入正式游戏。
+`DesktopRogue` 为运行时程序集。`DesktopRogue.Editor` 仅在编辑器编译，通过 `InternalsVisibleTo` 访问规则和绘制器。无窗口检查直接驱动 `Game.Tick`，游戏数据不绑定 MonoBehaviour。运行时动态创建一个 SpriteRenderer 展示场景像素缓冲，敌人与房间由规则层管理。
 
 ## 状态归属
 
 | 生命周期 | 持有者与数据 | 结束条件 |
 | --- | --- | --- |
-| 应用 | GameForm、Timer、Stopwatch、Renderer、当前按键 | 关闭窗口，释放计时器、画刷与位图 |
-| 一局 | Game、Seed、属性、背包、生命、资源、累计击败 | R、F2 或关闭窗口 |
-| 一层 | Rooms、房间坐标和双向引用、访问状态 | 进入下一层或重开 |
-| 房间 | Room、Enemies、Drops、Rocks | 离开后仍随本层保留，回访复用 |
+| 场景 | EmberGame、PixelScene、Texture2D、Sprite、字体 | 退出 Play 或卸载场景时释放运行时资源 |
+| 一局 | Game、Seed、人物、属性、背包、法器、充能、资源和累计击败 | 胜负结算或确认开新局 |
+| 一层 | Location、Rooms、房间坐标和双向引用、访问状态 | 进入下一层或重开 |
+| 房间 | Room、Enemies、Drops、Rocks、Patches、Sealed | 离开后仍随本层保留，回访复用 |
 | 当前场景 | Shots、Sparks、震动、震爆、短提示 | 换房清空 |
-| 一次模拟 | move、fire、bomb | 本步结束。按住可继续移动射击，震爆仅触发一次 |
+| 一次模拟 | move、fire、bomb、activate | 本步结束。按住可继续移动射击，震爆与法器按下时各触发一次 |
 
 ## 调度与结算顺序
 
-`Timer` 只负责唤醒 UI 线程。`Stopwatch` 计算经过时间，每次累计至多 0.1 秒，以 `1/60` 秒为一步消费。短暂卡顿后最多补算约六步。暂停或结算时不推进逻辑。窗口重绘读取游戏状态，绘制次数不决定射速。
+`EmberGame.Update` 读取键盘与 `Time.unscaledDeltaTime`，每次累计至多 0.1 秒，以 `1/60` 秒为一步消费。短暂卡顿后最多补算约六步。选人、查看地图、暂停或结算时不推进逻辑。窗口重绘读取游戏状态，绘制次数不决定射速。
 
 ```mermaid
 flowchart TD
-    Input["采样移动、瞄准、震爆"] --> Move["计时与分轴移动"]
+    Input["采样移动、瞄准、震爆、法器"] --> Move["计时、地形伤害、存活时移动和使用法器"]
     Move --> Door{"清房且向门外移动？"}
     Door -->|是| Enter["切换房间并结束本步"]
     Door -->|否| Fire["生成射击、处理震爆"]
@@ -46,28 +55,29 @@ flowchart TD
     Enemy --> Contact{"接触后存活？"}
     Contact -->|否| Lose
     Contact -->|是| Clear{"本步刚清房？"}
-    Clear -->|是| Reward["清弹、结算奖励或胜利"]
+    Clear -->|是| Reward["清弹、充能、结算奖励或胜利"]
     Clear -->|否| Collect["安全房处理拾取、交易或换层"]
 ```
 
 - `Here.Clear` 从敌人列表是否为空派生。只有从有敌人变为无敌人的那一步发放奖励。商店与祭坛初始为空，不触发战利品。
-- 射击弹体在创建时保存伤害。命中或寿命结束后逆序删除。接触伤害在敌人行动阶段结算，玩家死亡即阻止后续奖励。
+- 射击弹体在创建时保存伤害。穿透弹记录已命中的敌人，反弹仅处理外墙，弹体耗尽时逆序删除。接触伤害在敌人行动阶段结算，玩家死亡即阻止后续奖励。
 - 玩家沿 X、Y 分轴移动，中心受房界与岩石半径约束。角色半径 7，岩石半径 10，弹体判定半径 3。冲刺锁定预警开始时的方向。
 - 游戏随机源负责生成每层图和房间种子。房间内容、奖励和装饰分别由房间种子初始化，粒子使用另一随机源。相同版本和运行时下，改变绘制帧数不会推进下一层的随机数。
-- `System.Random` 的跨运行时结果不作为兼容承诺。报告缺陷时同时提供构建路径、种子与操作。F2 能重开当前种子，尚不支持手动输入任意种子或回放输入序列。
+- `System.Random` 的跨运行时结果不作为兼容承诺。报告缺陷时同时提供构建路径、种子与操作。F2 重用当前种子。进入 Play 前可在 Ember Game 组件勾选 Use Fixed Seed 并设置 Initial Seed。暂停页以十六进制显示，Inspector 填写对应的有符号十进制整数。尚不支持输入回放。
 
-## 扩展提案：存档与恢复
+## 存档与恢复
 
-以下为待开发协议。当前关闭窗口不会写入存档。
+每个本地档案含一份续局与永久进度。Windows 目录为 `%USERPROFILE%\AppData\LocalLow\DesktopRogue\Ember Hollow`，运行时以 `Application.persistentDataPath` 为准。下级目录 `Editor` 和 `Player` 分别服务编辑器与独立游戏。先退出游戏再手动备份整个对应目录。
 
-| 数据集 | 内容 | 写入点 |
-| --- | --- | --- |
-| `profile` | 架构版本、全局设置、已解锁编号、角色目标、累计统计 | 修改设置或结算确认后 |
-| `run` | 规则版本、初始种子、随机状态、层号、角色、库存、房间快照、当前房间编号 | 清房后进入安全状态时 |
-| `content` | 角色、房间、遗物与敌人稳定编号，内容校验值 | 构建时生成，运行时只读 |
+| 内容 | 数据与时机 |
+| --- | --- |
+| 永久进度 | 普通清房、暗室发现、击败守卫、胜负、选定开局遗物、静音与音量。解锁资格由累计记录推导 |
+| 安全点 | 初始种子、角色、分支位、所在房间、位置、生命、资源、装备与充能、击败数、增益时间、已访问和清房标记、封印、岩石与剩余掉落 |
+| 触发条件 | 开局、进入安全房、清房、拾取、交易、安全房施法与震爆。暂停或退出时，战斗中保留最近安全点 |
+| 结算 | 在同一份数据里记录胜负并移除续局。没有续局时不再结算。确认重开只替换续局，不计入死亡 |
 
-房间不能直接序列化双向对象引用。用稳定的 `roomId` 和四个邻居编号保存图。加载时先创建所有节点，再补齐邻接，最后验证入口、对称性、玩家位置与库存范围。不要根据初始种子直接覆盖已领取的奖励。
+按保存的种子与分支重新运行每章生成器，使随机源推进到相同位置，恢复双向邻接并核对房间种子。随后覆盖可变状态，清空已清房间的敌人，保留未战斗房间初始配置。读取后先暂停，不恢复弹体、粒子或半场战斗。版本 1 依赖现有枚举编号、内容表顺序及地图生成算法，未来变更要升级格式并处理兼容性。
 
-**恢复策略**。先写入临时文件，再校验并替换主文件，保留上一份可用备份。未知高版本只读提示；旧版逐级迁移；缺失物品编号需要可解释的补偿或中止恢复。完成一局时以唯一局号去重，防止重复授予解锁。测试进程中断、损坏主档、备份恢复、旧版迁移和重复结算。
+`journey.sav` 使用版本号与 SHA-256 校验。写入同目录临时文件，刷盘并读回比对，再替换主档并更新镜像 `journey.sav.bak`。主档损坏时检查备份和残留的临时文件。版本不兼容或全部损坏时保留原件并提示只读。普通写入失败会提示，当前进度暂留内存。备份用于损坏恢复，不能用于撤销一次正常结算。
 
-**扩展边界**。当同一事件有三个以上可互相触发的效果时，优先引入带来源和深度上限的事件队列。新增第二种移动权限再拆地形查询。新增独立内容表后，先把显示文字、效果、价格与图标按稳定编号绑定，避免平行数组错位。
+**扩展边界**。当同一事件有三个以上可互相触发的效果时，优先引入带来源和深度上限的事件队列。新增第二种移动权限再拆地形查询。扩展 Catalog 时保持枚举与表项一致，变更编号时应做版本迁移。

@@ -1,0 +1,287 @@
+using System;
+using UnityEngine;
+
+namespace DesktopRogue
+{
+    [DisallowMultipleComponent]
+    public sealed class EmberGame : MonoBehaviour
+    {
+        [SerializeField] Camera sceneCamera;
+        [SerializeField] Font chineseFont = null;
+        [SerializeField] bool useFixedSeed = false;
+        [SerializeField] int initialSeed = 23;
+        [SerializeField, Range(0, 1)] float shakeStrength = 1;
+
+        const int Ppu = 100;
+        readonly PixelScene view = new PixelScene();
+        Game game;
+        SaveStore saves;
+        Progress profile => saves.Data;
+        SoundBank sounds;
+        bool journal;
+        string confirm="", reward="";
+        float confirmUntil;
+        string saveHint="";
+        Texture2D texture;
+        Sprite screenSprite;
+        SpriteRenderer surface;
+        GameLabels labels;
+        Font systemFont;
+        double accumulated;
+        bool bomb, activate;
+
+        void Awake()
+        {
+            if (!sceneCamera) sceneCamera = Camera.main;
+            if (!sceneCamera) throw new InvalidOperationException("Assign the scene camera to EmberGame.");
+            sceneCamera.orthographic = true;
+            texture = new Texture2D(PixelScene.Width, PixelScene.Height, TextureFormat.RGBA32, false)
+            {
+                name = "Ember Hollow • Frame",
+                filterMode = FilterMode.Point,
+                wrapMode = TextureWrapMode.Clamp
+            };
+            screenSprite = Sprite.Create(texture, new Rect(0,0,texture.width,texture.height),
+                new Vector2(.5f,.5f), Ppu, 0, SpriteMeshType.FullRect);
+            surface = gameObject.AddComponent<SpriteRenderer>();
+            surface.sprite = screenSprite;
+            if (!chineseFont)
+                systemFont = Font.CreateDynamicFontFromOSFont(new[] {
+                    "Microsoft YaHei UI", "Microsoft YaHei", "SimHei", "Noto Sans CJK SC", "PingFang SC", "Arial"
+                }, 24);
+            labels = new GameLabels(chineseFont ? chineseFont : systemFont);
+            saves=new SaveStore(System.IO.Path.Combine(Application.persistentDataPath,
+                Application.isEditor ? "Editor" : "Player"));
+            sounds=new SoundBank(gameObject);
+            sounds.Volume(profile.Volume,profile.Muted);
+            StartRun(useFixedSeed ? initialSeed : Environment.TickCount,Hero.Lantern,true);
+        }
+
+        void StartRun(int seed, Hero hero, bool select = false)
+        {
+            sounds.Stop();
+            confirm=reward=saveHint="";
+            journal=false;
+            game=select ? new Game(seed,hero) : profile.Begin(seed,hero);
+            if (select) game.State = Phase.Select;
+            else saves.Save();
+            sounds.Play(Cue.Menu);
+            ClearInput();
+            Present();
+        }
+
+        void ClearInput()
+        {
+            accumulated = 0;
+            bomb = activate = false;
+        }
+
+        static int Axis(KeyCode positive, KeyCode negative)
+        {
+            return (Input.GetKey(positive) ? 1 : 0) - (Input.GetKey(negative) ? 1 : 0);
+        }
+
+        void SaveSafe()
+        {
+            if(game==null || !profile.HasRun ||
+                (game.State!=Phase.Playing && game.State!=Phase.Paused && game.State!=Phase.Atlas)) return;
+            if(game.Here.Clear) profile.Capture(game);
+            if(saves.Save()) saveHint=game.Here.Clear ? "已保存当前房间" : "战斗中，续局将返回上个安全点";
+        }
+
+        void OnApplicationFocus(bool focused)
+        {
+            if (focused || game == null || game.State != Phase.Playing) return;
+            game.Pause();
+            SaveSafe();
+            ClearInput();
+            Present();
+        }
+
+        void OnApplicationQuit() => SaveSafe();
+
+        bool Confirm(string action)
+        {
+            if (!profile.HasRun || confirm==action)
+            {
+                confirm="";
+                return true;
+            }
+            confirm=action;
+            confirmUntil=Time.unscaledTime+3;
+            sounds.Play(Cue.Menu);
+            return false;
+        }
+
+        void Controls()
+        {
+            int delta=(Input.GetKeyDown(KeyCode.Equals) || Input.GetKeyDown(KeyCode.KeypadPlus) ? 1 : 0)
+                -(Input.GetKeyDown(KeyCode.Minus) || Input.GetKeyDown(KeyCode.KeypadMinus) ? 1 : 0);
+            if (Input.GetKeyDown(KeyCode.M))
+            {
+                profile.Muted=!profile.Muted;
+                if(!profile.Muted && profile.Volume==0) profile.Volume=7;
+            }
+            else if (delta!=0)
+            {
+                profile.Muted=false;
+                profile.Volume=Mathf.Clamp(profile.Volume+delta,0,10);
+            }
+            else return;
+            sounds.Volume(profile.Volume,profile.Muted);
+            sounds.Play(Cue.Menu);
+            saves.Save();
+            if(game.State==Phase.Playing)
+            {
+                game.Intro=false;
+                game.Notify("音效  "+profile.SoundLabel);
+            }
+        }
+
+        static bool Accept() => Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter)
+            || Input.GetKeyDown(KeyCode.Space);
+
+        void SelectHero()
+        {
+            int delta = Input.GetKeyDown(KeyCode.LeftArrow) || Input.GetKeyDown(KeyCode.A) ? -1 :
+                Input.GetKeyDown(KeyCode.RightArrow) || Input.GetKeyDown(KeyCode.D) ? 1 : 0;
+            if (Input.GetKeyDown(KeyCode.U) || journal && (Input.GetKeyDown(KeyCode.Escape) || Accept()))
+            {
+                journal=!journal;
+                confirm="";
+                sounds.Play(Cue.Menu);
+                Present();
+                return;
+            }
+            if (Input.GetKeyDown(KeyCode.B) || journal && delta!=0)
+            {
+                confirm="";
+                profile.Cycle(delta<0 ? -1 : 1);
+                sounds.Play(Cue.Menu);
+                saves.Save();
+                if(!profile.Unlocked(0) && !profile.Unlocked(1) && !profile.Unlocked(2)) journal=true;
+                Present();
+                return;
+            }
+            if(journal) return;
+            if (profile.HasRun && Input.GetKeyDown(KeyCode.L))
+            {
+                game=Game.Restore(profile.Run);
+                sounds.Play(Cue.Door);
+                saveHint="已恢复安全点，按 Esc 继续";
+                confirm="";
+                ClearInput();
+                Present();
+                return;
+            }
+            int n = Catalog.Heroes.Length;
+            if (delta != 0)
+                StartRun(game.Seed,(Hero)(((int)game.Character+n+delta)%n),true);
+            for (int i=0; i<n; i++)
+                if (Input.GetKeyDown((KeyCode)((int)KeyCode.Alpha1+i)))
+                    StartRun(game.Seed,(Hero)i,true);
+            if (Accept() && Confirm("出发")) StartRun(game.Seed,game.Character);
+        }
+
+        void Update()
+        {
+            Controls();
+            if(Time.unscaledTime>confirmUntil) confirm="";
+            if(confirm!="" && Input.GetKeyDown(KeyCode.Escape)) { confirm=""; return; }
+            if (game.State == Phase.Select) { SelectHero(); return; }
+            if (Input.GetKeyDown(KeyCode.C) && (game.State==Phase.Paused ||
+                game.State==Phase.Lost || game.State==Phase.Won))
+            {
+                SaveSafe();
+                StartRun(useFixedSeed ? initialSeed : Environment.TickCount,game.Character,true);
+                return;
+            }
+            if (Input.GetKeyDown(KeyCode.R) || Input.GetKeyDown(KeyCode.F2))
+            {
+                bool replay=Input.GetKeyDown(KeyCode.F2);
+                if(Confirm(replay ? "F2" : "R"))
+                    StartRun(replay ? game.Seed : Environment.TickCount,game.Character);
+                else if(game.State==Phase.Playing || game.State==Phase.Atlas)
+                {
+                    game.State=Phase.Paused;
+                    SaveSafe();
+                    ClearInput();
+                    Present();
+                }
+                return;
+            }
+            if (Input.GetKeyDown(KeyCode.Tab) && (game.State == Phase.Playing || game.State == Phase.Atlas))
+            {
+                game.State = game.State == Phase.Playing ? Phase.Atlas : Phase.Playing;
+                ClearInput();
+                Present();
+                return;
+            }
+            if (Input.GetKeyDown(KeyCode.Escape))
+            {
+                game.Pause();
+                if(game.State==Phase.Paused) SaveSafe();
+                ClearInput();
+                Present();
+                return;
+            }
+            if (game.State != Phase.Playing) return;
+            bomb |= Input.GetKeyDown(KeyCode.Space);
+            activate |= Input.GetKeyDown(KeyCode.Q);
+            accumulated += Math.Min(.1, Time.unscaledDeltaTime);
+            if (accumulated < Game.Step) return;
+            var move = new V(Axis(KeyCode.D,KeyCode.A), Axis(KeyCode.S,KeyCode.W));
+            var fire = new V(Axis(KeyCode.RightArrow,KeyCode.LeftArrow), Axis(KeyCode.DownArrow,KeyCode.UpArrow));
+            while (accumulated >= Game.Step)
+            {
+                game.Tick(move,fire,bomb,activate);
+                Cue cues=game.Events;
+                if(profile.Observe(game,out string unlocked))
+                {
+                    saves.Save();
+                    if(unlocked!=null)
+                    {
+                        reward="已解锁开局遗物  ·  "+unlocked;
+                        game.Notify(reward);
+                        cues|=Cue.Unlock;
+                    }
+                }
+                sounds.Play(cues);
+                accumulated -= Game.Step;
+                bomb = activate = false;
+                if(game.State!=Phase.Playing) { ClearInput(); break; }
+            }
+            Present();
+        }
+
+        void LateUpdate()
+        {
+            float aspect = Mathf.Max(.01f,sceneCamera.aspect);
+            sceneCamera.orthographicSize = Mathf.Max(PixelScene.Height, PixelScene.Width/aspect)/(2*Ppu);
+        }
+
+        void Present()
+        {
+            view.Draw(game,journal);
+            texture.SetPixelData(view.Frame,0);
+            texture.Apply(false,false);
+            float shake = game.Shake * 19 * Mathf.Sin(game.Time*75) * shakeStrength;
+            surface.transform.localPosition = new Vector3(Mathf.Round(shake)/Ppu,0,0);
+        }
+
+        void OnGUI()
+        {
+            if (Event.current.type == EventType.Repaint && game != null)
+                labels.Draw(game,profile,journal,confirm,saves.Notice,saveHint,reward);
+        }
+
+        void OnDestroy()
+        {
+            SaveSafe();
+            sounds?.Dispose();
+            if (systemFont) Destroy(systemFont);
+            if (screenSprite) Destroy(screenSprite);
+            if (texture) Destroy(texture);
+        }
+    }
+}

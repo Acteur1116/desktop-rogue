@@ -1,0 +1,220 @@
+using System;
+using System.Linq;
+
+namespace DesktopRogue
+{
+    internal sealed partial class PixelScene
+    {
+        public void Draw(Game game,bool journal=false)
+        {
+            if (cached != game.Here) BuildArena(game);
+            pixels = Frame;
+            Array.Copy(arena, Frame, Frame.Length);
+            if (game.State == Phase.Select)
+            {
+                if(journal)
+                {
+                    Box(0,0,480,300,Ink,231);
+                    for(int i=0;i<4;i++)
+                    {
+                        int y=92+38*i;
+                        var tint=Catalog.Items[(int)Progress.Gifts[i]].Color;
+                        Box(34,y-16,412,32,0x1d2538);
+                        Box(34,y-16,3,32,tint);
+                        Sprite(Gem,57,y,tint,0x6b4766,0);
+                    }
+                    Box(0,271,480,1,Gold,140);
+                }
+                else Selection(game);
+                return;
+            }
+            Doors(game.Here);
+            TerrainArt(game);
+            foreach (int x in new[] { 100,380 })
+                foreach (int y in new[] { 53,265 })
+                {
+                    int bob = (int)(2*Math.Sin(x+y+game.Time*10));
+                    Oval(x,y-3,5,6,0xf2692f);
+                    Box(x-2,y-11+bob,4,9,0xffbe44);
+                    Box(x-3,y-5,6,6,Gold);
+                    Box(x-1,y-6+bob,2,7,0xffffd9);
+                }
+            for (int i = 0; i < 26; i++)
+            {
+                int x = 42+(i*173)%390, y = 258-(int)((game.Time*8+i*53)%177);
+                Box(x,y,1+i%2,1,Gold,120+(int)(100*Math.Sin(i+game.Time*2)));
+            }
+            foreach (var rock in game.Here.Rocks)
+            {
+                int x = (int)rock.X, y = (int)rock.Y;
+                Oval(x,y+6,13,5,Ink,180);
+                Block(x-9,y-9,17,16,stone);
+                Block(x-4,y-12,11,9,stone);
+                Block(x+2,y-3,9,12,stone);
+                Box(x-6,y-9,6,3,moss);
+                Box(x-5,y-9,2,2,accent);
+            }
+            foreach (var drop in game.Here.Drops) DrawDrop(drop,game.Time);
+            foreach (var enemy in game.Here.Enemies) DrawEnemy(enemy,game);
+            DrawPlayer(game);
+            foreach (var s in game.Shots)
+            {
+                int x = (int)s.Pos.X, y = (int)s.Pos.Y;
+                int color = s.Hostile ? Red : Mint;
+                Oval(x-(int)(s.Speed.X*.02),y-(int)(s.Speed.Y*.02),3,3,color,120);
+                Oval(x,y,5,5,Ink);
+                Oval(x,y,4,4,color);
+                Box(x-2,y-2,3,3,0xffffff);
+            }
+            if (game.Blast > 0)
+            {
+                int r = (int)(84*(1-game.Blast/.27f));
+                Ring((int)game.BlastOrigin.X, (int)game.BlastOrigin.Y, r, Gold);
+            }
+            foreach (var p in game.Sparks) Box((int)p.Pos.X,(int)p.Pos.Y,2,2,p.Color);
+            Hud(game);
+            if (game.State != Phase.Playing) Box(0,0,480,300,Ink,224);
+            if (game.State == Phase.Atlas) Atlas(game);
+        }
+
+        static bool Visible(Room r) => !r.Sealed && (r.Visited || r.Exits.Any(n => n != null && n.Visited));
+
+        void Selection(Game game)
+        {
+            Box(0,0,480,300,Ink,185);
+            for (int x=18;x<463;x+=4)
+                Box(x,68,2,1,Gold,115);
+            for (int i=0; i<Catalog.Heroes.Length; i++)
+            {
+                int x=84+i*104;
+                var hero = Catalog.Heroes[i];
+                bool active = i == (int)game.Character;
+                Box(x-48,82,96,132,Ink);
+                Box(x-47,83,94,130,hero.Color,active ? 250 : 70);
+                Box(x-45,85,90,126,0x171d2c);
+                Box(x-45,85,90,126,hero.Color,active ? 37 : 5);
+                Glow(x,124,39,hero.Color);
+                Oval(x,145,22,4,Ink,175);
+                Portrait((Hero)i,x,123,2,new V());
+                if (active) Sprite(Gem,x,82,Gold,0x91552d,0);
+            }
+            Box(0,272,Width,28,Ink);
+            Box(0,271,Width,1,Catalog.Heroes[(int)game.Character].Color,144);
+        }
+
+        void Atlas(Game game)
+        {
+            Box(19,55,199,169,0x151c29);
+            for(int x=0;x<5;x++)
+            for(int y=0;y<5;y++) Box(117+(x-2)*37,139+(y-2)*31,3,3,0x374356);
+            foreach(var room in game.Rooms)
+            {
+                if(!Visible(room)) continue;
+                int x=118+room.X*37,y=140+room.Y*31;
+                for(int i=0;i<4;i++)
+                {
+                    var next=room.Exits[i];
+                    if(next == null || next.Sealed || !room.Visited) continue;
+                    var dir=Room.Directions[i];
+                    Box(x+(int)dir.X*18-5,y+(int)dir.Y*15-6,11,12,0x536380);
+                }
+                int color=RoomColor(room);
+                if(game.Here==room) Box(x-16,y-12,32,24,Gold);
+                Box(x-14,y-10,28,20,color);
+                Box(x-12,y-8,24,16,Ink);
+                if(room.Visited) Box(x-12,y-8,24,16,color,70);
+            }
+            Box(228,55,1,169,Gold,96);
+        }
+
+        void TerrainArt(Game game)
+        {
+            var t = game.Area.Ground;
+            foreach (V p in game.Here.Patches)
+            {
+                int x=(int)p.X,y=(int)p.Y;
+                bool slow=Room.Slows(t), flashing=!slow && game.Pulse>=1.8f && !game.Here.Clear;
+                bool active=flashing && game.Pulse>=2.4f;
+                int color=active ? Red : flashing ? Gold : accent;
+                Oval(x,y,22,22,color,game.Here.Clear ? 14 : active ? 180 : 56);
+                if (game.Here.Clear) continue;
+                if (slow)
+                {
+                    for (int i=-1; i<=1; i++)
+                        Box(x-9+(int)(4*Math.Sin(game.Time*4+i)),y+i*8,16,2,color,155);
+                }
+                else
+                {
+                    Ring(x,y,Room.PatchRadius,color);
+                    if (flashing) Ring(x,y,10,color);
+                    for (int i=-1; i<=1; i++)
+                    {
+                        int h=active ? 12 : 5;
+                        Box(x+i*8-2,y+4-h,5,h,color);
+                        Box(x+i*8-1,y+1-h,3,4,0xffdfae);
+                    }
+                }
+            }
+            if(game.Here.Kind==RoomKind.Battle)
+            {
+                foreach(var rock in game.Here.Rocks)
+                {
+                    int x=(int)rock.X,y=(int)rock.Y;
+                    if (t==Terrain.Crystal)
+                    {
+                        for(int j=0;j<10;j++) Box(x-4+j/2,y-11-j,9-j,1,accent);
+                        Box(x-1,y-18,2,8,0xffffff,185);
+                    }
+                    if (t==Terrain.Seal)
+                        Block(x-10,y-17,20,24,stone);
+                }
+            }
+        }
+
+        void Hud(Game game)
+        {
+            Box(0,0,480,33,Ink);
+            for (int i = 0; i < game.MaxHp; i++)
+                Sprite(Heart,16+11*i,11,i < game.Hp ? Red : 0x434456,0x95243e,0);
+            Coin(16,24);
+            Bomb(54,24);
+            int at = 0;
+            for (int j = 0; j < game.Inventory.Length; j++)
+                if (game.Inventory[j] > 0)
+                {
+                    Sprite(Gem,336+at%7*11,10+at/7*13,Catalog.Items[j].Color,0x6b4766,0);
+                    at++;
+                }
+            for (int j=0; j<Game.MaxCharge; j++)
+                Box(138+j*10,23,8,3,j<game.Charge ? Catalog.Charms[(int)game.Active].Color : 0x474554);
+            foreach (var room in game.Rooms)
+            {
+                if (!Visible(room)) continue;
+                int x = 448+room.X*10, y = 16+room.Y*6;
+                for (int i = 0; i < 4; i++)
+                {
+                    if (room.Exits[i] == null || room.Exits[i].Sealed || !room.Visited) continue;
+                    Box(x+(int)Room.Directions[i].X*5-1,y+(int)Room.Directions[i].Y*3-1,3,2,0x626480);
+                }
+                Box(x-4,y-2,8,5,room == game.Here ? 0xffffff : RoomColor(room),room.Visited ? 255 : 146);
+                if (!room.Visited) Box(x-3,y-1,6,3,Ink);
+                if (room == game.Here) Box(x-2,y-1,4,3,0x28636b);
+            }
+            if (game.Intro)
+            {
+                for (int side = -1; side < 2; side+=2)
+                {
+                    Box(240+side*104-18,103,36,1,Gold,172);
+                    Sprite(Gem,240+side*87,103,Gold,0xd37730,0);
+                }
+            }
+            Box(0,282,480,18,Ink);
+            if (game.Here.Kind == RoomKind.Boss && !game.Here.Clear)
+            {
+                var boss = game.Here.Enemies[0];
+                Box(154,288,236,6,0x442337);
+                Box(154,288,236*boss.Hp/boss.MaxHp,6,Red);
+            }
+        }
+    }
+}
