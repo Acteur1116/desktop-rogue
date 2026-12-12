@@ -187,7 +187,7 @@ MonoBehaviour:
       Weight: 100
     - Id: 7
       Name: "盾徽"
-      Description: "增加{n}护盾"
+      Description: "护盾补至{n}点"
       Power: 2
       Color: 9686015
       Quality: 1

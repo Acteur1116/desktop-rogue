@@ -101,7 +101,7 @@ namespace DesktopRogue
             new ItemInfo(4,3f,"寒钟","全场冻结{n}秒",0xa6eeff,2),
             new ItemInfo(5,5f,"火炬","全场点燃{n}秒",0xff845f,1),
             new ItemInfo(6,8f,"雾瓶","全场中毒{n}秒",0x9fff86,1),
-            new ItemInfo(7,2f,"盾徽","增加{n}护盾",0x93cbff,1),
+            new ItemInfo(7,2f,"盾徽","护盾补至{n}点",0x93cbff,1),
             new ItemInfo(8,5f,"光环","十六向散射，每发{n}伤",0xffe584,1),
             new ItemInfo(9,10f,"十字灯","四向激光，每束{n}伤",0xe5a4ff,2),
             new ItemInfo(10,9f,"雷鼓","连锁打击至多五敌，各{n}伤",0xfff491,2),

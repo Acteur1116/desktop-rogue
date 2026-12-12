@@ -11,7 +11,7 @@ namespace DesktopRogue
         public V Pos, Speed;
         public int Damage;
         public float Life;
-        public bool Hostile, Secondary;
+        public bool Hostile, Secondary, Icy;
         public int Pierces, Bounces;
         public List<Enemy> HitTargets;
     }
@@ -86,6 +86,7 @@ namespace DesktopRogue
         public bool Intro = true, Walking;
         public string Message = "";
         float fireTimer, portalDelay;
+        bool triggerDown, queuedShot;
         public float Recoil { get; private set; }
         public V Facing { get; private set; }
         public int Damage => Stats.Damage + Bonus(Relic.Ruby) + ConditionalDamage();
@@ -136,13 +137,20 @@ namespace DesktopRogue
             Blast = Shake = MessageTime = 0;
             fireTimer = RoomTime = Recoil = 0;
             Facing=default;
+            triggerDown=queuedShot=false;
             if (room.Kind == RoomKind.Start && Floor > 1)
                 Notify(Area.Name + "   ·   " + Area.Feature);
         }
 
+        public void ClearTrigger() => triggerDown=queuedShot=false;
+
         public void Pause()
         {
-            if (State == Phase.Playing) State = Phase.Paused;
+            if (State == Phase.Playing)
+            {
+                queuedShot=triggerDown=false;
+                State = Phase.Paused;
+            }
             else if (State == Phase.Paused || State == Phase.Atlas) State = Phase.Playing;
         }
 
@@ -228,18 +236,21 @@ namespace DesktopRogue
             if (activate) Activate();
             TickEffects();
             if (Here.Clear && ThroughDoor(move)) return;
-            if (fire.Length > 0)
+            bool pressed=fire.Squared>0;
+            // Buffer only a fresh press during the last five ticks. Releasing a
+            // sustained burst must never generate an additional shot.
+            if(pressed && !triggerDown && fireTimer<=5*Step) queuedShot=true;
+            triggerDown=pressed;
+            if ((pressed || queuedShot) && fireTimer<=0)
             {
-                if (fireTimer <= 0)
-                {
-                    fireTimer = FireDelay;
-                    Recoil=1;
-                    Facing=Aim;
-                    Events |= Cue.Shot;
-                    OnVolley();
-                }
+                queuedShot=false;
+                fireTimer=FireDelay;
+                Recoil=1;
+                Facing=Aim;
+                Events |= Cue.Shot;
+                OnVolley();
             }
-            else idle+=Step;
+            else if(!pressed) idle+=Step;
             if (bomb && Bombs > 0)
             {
                 Events |= Cue.Blast;
@@ -350,6 +361,7 @@ namespace DesktopRogue
             var shot=ammo.Rent();
             shot.Pos=pos;
             shot.Secondary=secondary;
+            shot.Icy=false;
             shot.Speed=dir*speed;
             shot.Hostile=hostile;
             shot.Pierces=pierces;
@@ -637,6 +649,11 @@ namespace DesktopRogue
             if(enraged && !e.Ascended)
             {
                 e.Ascended=true;
+                if(annexes && Shield==0)
+                {
+                    Shield=1;
+                    Ripple(Player,0x80dcff);
+                }
                 Seals.Clear();
                 ClearShots(true);
                 e.Pattern=0;
@@ -766,7 +783,8 @@ namespace DesktopRogue
             {
                 int cleared=Rooms.Count(r=>r.Kind==RoomKind.Battle && r.Clear);
                 if(HasKey && cleared==1) Notify("获得试炼钥匙  ·  寻找青色锁门");
-                if(!singleCell && cleared%3==0 && Hp<MaxHp)
+                int interval=annexes && (Character==Hero.Falcon || Character==Hero.Frost)?2:3;
+                if(!singleCell && cleared%interval==0 && Hp<MaxHp)
                 {
                     Hp++;
                     Notify("烬灯回暖  ·  生命 +1");

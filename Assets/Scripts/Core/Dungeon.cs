@@ -30,7 +30,7 @@ namespace DesktopRogue
         public Monster Kind;
         public V Pos, Velocity;
         public float Poison, Burn, Frozen, PoisonTick, BurnTick;
-        public float Cooldown, Flash, Windup, Dash, Chill;
+        public float Cooldown, Flash, Windup, Dash, Chill, FlareReady;
         public int Hp, MaxHp, Pattern;
         public bool Ascended;
         public int Radius { get { return Kind == Monster.Keeper ? 17 : 8; } }
@@ -47,7 +47,7 @@ namespace DesktopRogue
             Velocity=default;
             Cooldown=delay;
             Poison=Burn=Frozen=PoisonTick=BurnTick=0;
-            Flash=Windup=Dash=Chill=0;
+            Flash=Windup=Dash=Chill=FlareReady=0;
             Pattern=0;
             Ascended=false;
             var info=Catalog.Monsters[(int)kind];

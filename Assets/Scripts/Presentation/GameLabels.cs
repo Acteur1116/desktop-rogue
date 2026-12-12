@@ -180,6 +180,7 @@ namespace DesktopRogue
             if(game.BagPages>1) TextAt("A / D  ·  PgUp / PgDn   "+(keys.BagPage+1)+" / "+game.BagPages,350,226,8,Mint,true);
             if(line==0) TextAt("去金色祭坛选择第一件遗物",350,135,9,0xbbc6d7);
             TextAt("伤害 "+game.Damage+"   ·   移速 "+game.Speed+"   ·   护盾 "+game.Shield,350,246,8,0xffefd1);
+            if(game.Resonance.Length>0) TextAt("共鸣  "+game.Resonance,350,258,8,Gold,true);
             TextAt("清房充能 +"+(1+game.Count(Relic.Battery)*(int)Catalog.Items[(int)Relic.Battery].Power)+"      ·      I  图鉴      ·      "+keys.Name(10)+" / Esc  返回",240,276,9,Mint,true);
         }
 

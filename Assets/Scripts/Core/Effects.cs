@@ -27,6 +27,16 @@ namespace DesktopRogue
         public readonly List<Beam> Beams=new List<Beam>();
         readonly List<Enemy> chained=new List<Enemy>(6);
         int volleys, impacts;
+        public bool EmberMist => Count(Relic.Venom)>0 && Count(Relic.Ember)>0;
+        public bool IceMirror => Count(Relic.Frost)>0 && Count(Relic.Shard)>0;
+        public bool TwinArc => Count(Relic.Shock)>0 && Count(Relic.Copper)>0;
+        public string Resonance => (EmberMist?"毒焰  ":"")+(IceMirror?"冰镜  ":"")+(TwinArc?"双弧":"");
+        public readonly List<(V point,int color,float start)> Ripples=new List<(V,int,float)>(24);
+
+        void Ripple(V p,int color)
+        {
+            if(Ripples.Count<24) Ripples.Add((p,color,Time));
+        }
         float idle, orbitTimer, companionTimer;
         public bool Ready => Count(Relic.Focus)>0 && idle>=1;
         public V Orb => Player+new V(31,0).Turn(Time*3.6f);
@@ -48,6 +58,7 @@ namespace DesktopRogue
         {
             Seals.Clear();
             Beams.Clear();
+            Ripples.Clear();
             chained.Clear();
             idle=orbitTimer=companionTimer=0;
             volleys=impacts=0;
@@ -115,7 +126,9 @@ namespace DesktopRogue
             idle=0;
             // A focused third volley against a keeper. Weaver already has a three-shot burst.
             bool burst=!singleCell && Here.Kind==RoomKind.Boss && volleys%3==0 && Character!=Hero.Weaver;
-            Shoot(Player,Aim,false,damage:damage+(burst?2:0));
+            int focus=annexes && (Character==Hero.Oracle || Character==Hero.Bulwark)?4:2;
+            Shoot(Player,Aim,false,damage:damage+(burst?focus:0));
+            if(burst) Ripple(Player,0xffdd82);
             int sides=Bonus(Relic.Moons)+(Character==Hero.Falcon?1:0);
             if(volleys%3==0) sides+=Bonus(Relic.Echo)+(Character==Hero.Weaver?2:0);
             for(int j=0;j<sides;j++)
@@ -131,24 +144,47 @@ namespace DesktopRogue
         {
             int extra=e.Poison>0?Bonus(Relic.Fang):0;
             if(e.Frozen>0 || e.Chill>0) extra+=Bonus(Relic.Shatter);
+            bool flare=!shot.Secondary && EmberMist && e.Poison>0 && e.Burn>0 && Time>=e.FlareReady;
             Hit(e,shot.Damage+extra);
-            if(shot.Secondary) return;
+            if(shot.Secondary)
+            {
+                if(shot.Icy)
+                {
+                    e.Chill=Math.Max(e.Chill,.8f);
+                    Ripple(e.Pos,0x65eaff);
+                }
+                return;
+            }
+            if(flare)
+            {
+                e.FlareReady=Time+.75f;
+                Ripple(e.Pos,0xff9643);
+                foreach(var other in Here.Enemies)
+                    if((other.Pos-e.Pos).Squared<=48*48) Hit(other,3);
+            }
             e.Chill=Math.Max(e.Chill,Power(Relic.Frost)+(Character==Hero.Frost?.7f:0));
             e.Poison=Math.Max(e.Poison,Power(Relic.Venom));
             e.Burn=Math.Max(e.Burn,Power(Relic.Ember));
             if(++impacts%4==0) e.Frozen=Math.Max(e.Frozen,Power(Relic.Ice));
             int arc=Bonus(Relic.Shock)+(Count(Relic.Copper)>0?1:0);
-            if(arc>0) Chain(e.Pos,e,arc,1,100+Bonus(Relic.Copper));
+            if(arc>0)
+            {
+                int before=Beams.Count;
+                Chain(e.Pos,e,arc,TwinArc?2:1,100+Bonus(Relic.Copper));
+                if(Beams.Count-before==2) Ripple(Beams[before].To,0xcbadff);
+            }
             int n=Math.Min(8,Bonus(Relic.Shard));
             for(int j=0;j<n;j++)
             {
                 V d=shot.Speed.Unit.Turn((j%2==0?1:-1)*(.46f+j/2*.24f));
                 Shoot(e.Pos+d*(e.Radius+4),d,false,175,Math.Max(1,shot.Damage/2),true);
+                Shots[Shots.Count-1].Icy=IceMirror;
             }
         }
 
         void TickEffects()
         {
+            for(int i=Ripples.Count-1;i>=0;i--) if(Time-Ripples[i].start>=.25f) Ripples.RemoveAt(i);
             for(int i=Beams.Count-1;i>=0;i--) if(Beams[i].Until<=Time) Beams.RemoveAt(i);
             if(Here.Clear) return;
             companionTimer-=Step;
@@ -193,7 +229,13 @@ namespace DesktopRogue
 
         bool ExtraCharm(int power)
         {
-            if(Active==Charm.Barrier) { Shield=Math.Min(99,Shield+power); return true; }
+            if(Active==Charm.Barrier)
+            {
+                int limit=Math.Min(99,power);
+                if(Shield>=limit) { Notify("护盾充足，保留充能"); return false; }
+                Shield=limit;
+                return true;
+            }
             if(Active==Charm.Forge) { Bombs=Math.Min(999,Bombs+power); return true; }
             if(Active==Charm.Trade)
             {

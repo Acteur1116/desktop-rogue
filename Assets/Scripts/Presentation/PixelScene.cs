@@ -132,6 +132,18 @@ namespace DesktopRogue
                 if(enemy.Frozen>0 || enemy.Chill>0)
                     Ring(x,y,enemy.Radius+2,enemy.Frozen>0?0xdbffff:0x58a5fd);
             }
+            foreach(var pulse in game.Ripples)
+            {
+                int x=(int)pulse.point.X, y=(int)pulse.point.Y;
+                float t=(game.Time-pulse.start)*4;
+                int r=6+(int)((pulse.color==0xff9643?42:18)*t);
+                if(!Calm && t<.8f) Ring(x,y,r,pulse.color);
+                for(int i=0;i<8;i++)
+                {
+                    var v=new V(r+3,0).Turn(i*.7854f+t*.45f);
+                    Box(x+(int)v.X-1,y+(int)v.Y-1,2,2,pulse.color,(int)(230*(1-t)));
+                }
+            }
             foreach(var beam in game.Beams)
             {
                 var d=beam.To-beam.From;
@@ -164,7 +176,7 @@ namespace DesktopRogue
                 // The muzzle flash already covers the first few pixels of a friendly shot.
                 if(!s.Hostile && (s.Pos-game.Player).Squared<9*9) continue;
                 int x = (int)s.Pos.X, y = (int)s.Pos.Y;
-                int color = s.Hostile ? Red : s.Secondary ? 0xcba7ff : game.Stats.Color;
+                int color = s.Hostile ? Red : s.Icy ? 0x65eaff : s.Secondary ? 0xcba7ff : game.Stats.Color;
                 for(int k=2;k<=4;k++)
                     Box(x-(int)(s.Speed.X*.014*k)-1,y-(int)(s.Speed.Y*.014*k)-1,3,3,color,160-30*k);
                 Oval(x-(int)(s.Speed.X*.02),y-(int)(s.Speed.Y*.02),3,3,color,120);

@@ -119,6 +119,7 @@ namespace DesktopRogue
         float chapterUntil;
         bool chapterVisible => game.State==Phase.Playing && chapterUntil>Time.unscaledTime;
         bool bomb, activate;
+        V pendingFire;
 
         void Awake()
         {
@@ -175,6 +176,8 @@ namespace DesktopRogue
         void ClearInput()
         {
             accumulated = 0;
+            game?.ClearTrigger();
+            pendingFire=default;
             bomb = activate = false;
         }
 
@@ -455,14 +458,19 @@ namespace DesktopRogue
             if (game.State != Phase.Playing) return;
             bomb |= Input.GetKeyDown(prefs.Keys[8]);
             activate |= Input.GetKeyDown(prefs.Keys[9]);
+            // A complete tap can fit between two simulation ticks on high refresh displays.
+            var held = new V(Axis(prefs.Keys[7],prefs.Keys[6]), Axis(prefs.Keys[5],prefs.Keys[4]));
+            if(held.Squared>0) pendingFire=held;
             accumulated += Math.Min(.1, Time.unscaledDeltaTime);
             if (accumulated < Game.Step) return;
             var move = new V(Axis(prefs.Keys[3],prefs.Keys[2]), Axis(prefs.Keys[1],prefs.Keys[0]));
-            var fire = new V(Axis(prefs.Keys[7],prefs.Keys[6]), Axis(prefs.Keys[5],prefs.Keys[4]));
+            var fire=pendingFire;
+            pendingFire=default;
             while (accumulated >= Game.Step)
             {
                 int floor=game.Floor;
                 game.Tick(move,fire,bomb,activate);
+                fire=held;
                 Cue cues=game.Events;
                 if(profile.Observe(game,out string unlocked))
                 {

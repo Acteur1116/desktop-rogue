@@ -24,8 +24,52 @@ namespace DesktopRogue
             foreach(var relic in list) g.Inventory[(int)relic]++;
         }
 
+        static void Resonances()
+        {
+            var g=new Game(986);
+            Give(g,Relic.Ember,Relic.Venom);
+            var a=Target(g,255);
+            var b=Target(g,282);
+            a.Burn=a.Poison=2;
+            g.Tick(default,Right,false);
+            g.Tick(default,default,false);
+            Check(a.Hp==495 && b.Hp==497 && g.Ripples.Count==1,"flare area");
+            for(int i=0;i<20;i++) g.Tick(default,Right,false);
+            Check(b.Hp==497 && g.Ripples.Count==0,"flare cooldown");
+            g=new Game(985);
+            Give(g,Relic.Frost,Relic.Shard);
+            a=Target(g,255);
+            b=Target(g,290);
+            b.Pos.Y+=17;
+            for(int i=0;i<13;i++) g.Tick(default,Right,false);
+            Check(b.Chill>0 && b.Hp==499 && g.Shots.Count<=1,"ice fragments do not recurse");
+            g=new Game(984);
+            Give(g,Relic.Shock,Relic.Copper);
+            a=Target(g,255);
+            b=Target(g,310);
+            var c=Target(g,378);
+            g.Tick(default,Right,false);
+            g.Tick(default,default,false);
+            Check(a.Hp==498 && b.Hp==496 && c.Hp==496 && g.Beams.Count==2,"twin arc");
+            g=new Game(983,Hero.Weaver);
+            g.Shield=4;
+            g.Tick(default,default,false,true);
+            Check(g.Shield==4 && g.Charge==3,"barrier should preserve stronger shield");
+            g.Shield=1;
+            g.Tick(default,default,false,true);
+            Check(g.Shield==2 && g.Charge==0,"barrier top up");
+            g=new Game(982);
+            g.Tick(default,Right,false);
+            for(int i=0;i<10;i++) g.Tick(default,default,false);
+            g.Tick(default,new V(0,-1),false);
+            Check(g.Shots.Count==1,"buffer respects cooldown");
+            for(int i=0;i<6;i++) g.Tick(default,default,false);
+            Check(g.Shots.Count==2 && g.Shots[1].Speed.Y<0,"buffered tap");
+        }
+
         public static void Run()
         {
+            Resonances();
             Check(Catalog.Items.Length==50 && Catalog.Charms.Length==15,"content count");
             var rng=new Random(553);
             int common=0;
