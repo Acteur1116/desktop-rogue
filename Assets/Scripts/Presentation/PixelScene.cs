@@ -86,6 +86,17 @@ namespace DesktopRogue
             }
             Doors(game.Here);
             TerrainArt(game);
+            Furniture(game.Here,game.Time);
+            foreach(var p in game.Seals)
+            {
+                int x=(int)p.X,y=(int)p.Y;
+                int hue=game.SealDelay<.3f?Red:Gold;
+                Oval(x,y,Game.SealRadius,Game.SealRadius,0x5b1836,158);
+                Ring(x,y,Game.SealRadius,hue);
+                int radius=1+(int)(13*game.SealDelay/Game.SealWarning);
+                Ring(x,y,radius,hue);
+                Inlay(x,y,3,0xffffff,194);
+            }
             int lamp=game.Here.HalfW*2/3;
             for(int x=240-lamp;x<=240+lamp;x+=2*lamp)
                 for(int y=game.Here.Top-16;y<=game.Here.Bottom-2;y+=2*game.Here.HalfH+14)

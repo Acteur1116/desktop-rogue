@@ -532,28 +532,147 @@ namespace DesktopRogue
             if(Calm && enemy.Windup>0) Ring(x,y,r+2,Red);
             if (enemy.Chill>0) Box(x-6,y+r+1,12,2,0x79e9ff);
             if(!boss) { Creature(enemy,x,y,frame,hit); return; }
-            switch (enemy.Kind)
+            Guardian(game.Location,x,y,frame,hit,game.Time);
+        }
+
+        void Guardian(Region region,int x,int y,int frame,bool hit,float time)
+        {
+            int shift=StepOffset[frame],pulse=WingHeight[frame];
+            int paint=hit?0xffffff:accent,trim=hit?0xffffff:Gold;
+            if(region==Region.Spire || region==Region.Abyss)
             {
-                case Monster.Keeper when game.Location==Region.Spire || game.Location==Region.Abyss:
-                    FinalKeeper(x,y,game.Location==Region.Spire,hit,game.Time);
-                    break;
-                default:
-                    if (boss)
+                FinalKeeper(x,y,region==Region.Spire,hit,time);
+                return;
+            }
+            Glow(x,y,33,accent);
+            void EyeStone(int u,int v,int radius)
+            {
+                Oval(u,v,radius+2,radius+1,Ink);
+                Oval(u,v,radius,radius-1,0xffead2);
+                Oval(u+shift/2,v,radius-2,radius-1,Red);
+                Box(u+shift/2-1,v-radius+1,3,2*radius-2,Ink);
+                Box(u-2,v-3,3,2,0xffffff);
+            }
+            switch(region)
+            {
+                case Region.Cellar:
+                    // Root antlers, lacquered bark and a lantern heart.
+                    for(int d=-1;d<=1;d+=2)
                     {
-                        Glow(x,y,34,accent);
-                        for (int j = -1; j <= 1; j++) Box(x+j*6-2,y-19+Math.Abs(j)*2,4,8,Gold);
-                        Box(x-8,y-13,16,3,Gold);
-                        Box(x-2,y-14,4,4,Red);
+                        for(int j=0;j<14;j++)
+                        {
+                            int u=x+d*(10+j/2),v=y-7-j+shift;
+                            Box(u-3,v,6,3,Ink);
+                            Box(u-2,v,4,2,0xb66c48);
+                            if(j%5==0) Inlay(u+d*3,v,3,paint,255);
+                        }
+                        Block(x+12*d-6,y-3+d*shift,12,16,moss);
                     }
-                    var shape = !boss ? Beetle : game.Location switch {
-                        Region.Canal or Region.Rift => Eye,
-                        Region.Grotto => Moth, Region.Garden => Spore,
-                        Region.Crypt => Shade,
-                        _ => Beetle
-                    };
-                    Sprite(shape,x,y,boss ? accent : 0xffc565,boss ? moss : 0xcd532e,
-                        boss ? 0x332041 : 0x692446,boss ? 2 : 1,hit);
+                    Oval(x,y,15,16,Ink);
+                    Oval(x,y-1,13,14,hit?paint:0x77473b);
+                    for(int j=-2;j<=2;j++)
+                        Box(x+j*5-1,y-9,2,19,0xe69854,126);
+                    for(int j=-2;j<=2;j++)
+                        Inlay(x+j*6,y-12+Math.Abs(j)*2,6,j%2==0?paint:moss,255);
+                    Inlay(x,y+6,6,Ink,255);
+                    Inlay(x,y+6,4,trim,255);
                     break;
+                case Region.Grotto:
+                    for(int d=-1;d<=1;d+=2)
+                    for(int i=0;i<4;i++)
+                    {
+                        int u=x+d*(15+i%2*4),v=y-10+i*7+shift*d;
+                        Box(x+(d<0?-18:6),v,12,3,Ink);
+                        Box(u-2,v-4,4,9,moss);
+                        Inlay(u,v-4,4,paint,255);
+                        Box(u-1,v-6,2,3,0xffffff);
+                    }
+                    Inlay(x,y-4,16,Ink,255);
+                    Inlay(x,y-4,14,moss,255);
+                    Inlay(x,y-6,10,paint,255);
+                    Inlay(x,y-10,4,0xffffff,210);
+                    Oval(x,y+5,11,9,Ink);
+                    for(int i=-1;i<=1;i++) Oval(x+i*6,y+4,2,3,trim);
+                    return;
+                case Region.Canal:
+                    for(int i=0;i<8;i++)
+                    {
+                        var p=new V(18,0).Turn(i*.785398f+shift*.05f);
+                        int u=x+(int)p.X,v=y+(int)p.Y;
+                        Inlay(u,v,6,Ink,255);
+                        Inlay(u,v,4,paint,255);
+                    }
+                    Oval(x,y,18,18,Ink);
+                    Ring(x,y,15,paint);
+                    EyeStone(x,y,11);
+                    return;
+                case Region.Foundry:
+                    for(int d=-1;d<=1;d+=2)
+                    {
+                        int u=x+d*15,v=y+shift*d;
+                        Block(u-7,v-7,14,18,0x9a4937);
+                        for(int j=0;j<3;j++) Box(u-4,v+j*4-4,8,2,paint);
+                        Block(x+d*10-3,y-18,7,15,stone);
+                        Box(x+d*10-2,y-20+pulse,5,6-pulse,paint);
+                    }
+                    Block(x-13,y-12,26,27,stone);
+                    Block(x-10,y+3,20,11,Ink);
+                    for(int i=-2;i<=2;i++) Box(x+i*3-1,y+5,2,6,i%2==0?trim:paint);
+                    Box(x-11,y-10,22,3,trim);
+                    break;
+                case Region.Crypt:
+                    for(int d=-1;d<=1;d+=2)
+                    {
+                        Block(x+d*16-5,y-8+shift*d,10,17,stone);
+                        Inlay(x+d*16,y+shift*d,4,trim,255);
+                    }
+                    Ring(x,y-4,18,trim);
+                    for(int j=0;j<20;j++)
+                    {
+                        int w=7+j/3;
+                        Box(x-w,y-3+j,2*w,1,Ink);
+                        Box(x-w+2,y-3+j,2*w-4,1,moss);
+                    }
+                    Oval(x,y-4,13,12,Ink);
+                    Oval(x,y-5,11,10,hit?paint:0xe1c596);
+                    Box(x-7,y,14,6,0xe1c596);
+                    for(int i=-1;i<=1;i++) Box(x+i*4-1,y+3,2,4,Ink);
+                    Inlay(x,y-11,4,paint,255);
+                    Inlay(x,y+12,4,trim,255);
+                    break;
+                case Region.Garden:
+                    for(int j=0;j<8;j++)
+                    {
+                        var p=new V(15+shift,0).Turn(j*.785398f);
+                        int u=x+(int)p.X,v=y+(int)p.Y;
+                        Inlay(u,v,9,Ink,255);
+                        Inlay(u,v,7,j%2==0?paint:moss,255);
+                        Inlay(u-1,v-1,3,0xffffb5,150);
+                    }
+                    Oval(x,y,13,13,Ink);
+                    Oval(x,y,10,10,0xa0345a);
+                    for(int i=-2;i<=2;i++) Box(x+i*3,y+4,2,4-Math.Abs(i),0xffe9c5);
+                    break;
+                case Region.Rift:
+                    for(int j=0;j<9;j++)
+                    {
+                        var p=new V(19,0).Turn(j*.698132f+shift*.08f);
+                        int u=x+(int)p.X,v=y+(int)p.Y;
+                        Inlay(u,v,5,moss,255);
+                        Inlay(u,v,3,paint,255);
+                    }
+                    Oval(x,y,17,17,Ink);
+                    Oval(x-2,y-3,14,13,paint);
+                    Oval(x+3,y-6,14,13,Ink);
+                    EyeStone(x+3,y-3,7);
+                    return;
+            }
+            for(int d=-1;d<=1;d+=2)
+            {
+                int u=x+d*5;
+                Oval(u,y-2,5,4,Ink);
+                Box(u-2,y-3,4,3,trim);
+                Box(u-1,y-3,1,2,0xffffff);
             }
         }
 
@@ -654,6 +773,89 @@ namespace DesktopRogue
             Box(x-2,y-3,2,2,0xe8fbff);
         }
 
+        void Furniture(Room room,float time)
+        {
+            for(int i=0;i<room.Containers.Count;i++)
+            {
+                int x=(int)room.Containers[i].X,y=(int)room.Containers[i].Y;
+                bool jar=i%2==0;
+                Oval(x,y+6,10,4,Ink,140);
+                if(room.BrokenAt(i))
+                {
+                    for(int j=0;j<4;j++)
+                        Box(x-7+4*j,y+2+j%3,3,2,jar?0x5899a8:0x905940);
+                }
+                else if(jar)
+                {
+                    Oval(x,y,8,9,Ink);
+                    Oval(x,y,7,8,0x296580);
+                    Oval(x-1,y-2,6,5,0x48afa8);
+                    Box(x-5,y-10,10,5,Ink);
+                    Box(x-4,y-9,8,2,0x85e9cd);
+                    Box(x-3,y-8,6,2,0x295879);
+                    Box(x-6,y,12,2,Gold);
+                    Box(x-4,y-4,2,3,0xe2fff5);
+                }
+                else
+                {
+                    Block(x-9,y-9,18,18,0x995233);
+                    for(int j=-6;j<=6;j++)
+                    {
+                        Box(x+j,y+j-1,1,3,0x502838);
+                        Box(x+j,y+j-1,1,1,0xffbd74);
+                        Box(x+j,y-j-1,1,3,0xc67843);
+                        Box(x+j,y-j-1,1,1,0xffd58a);
+                    }
+                    Inlay(x,y,2,Gold,230);
+                }
+            }
+            if(room.Kind!=RoomKind.Spring && room.Kind!=RoomKind.Forge) return;
+            bool full=room.Drops.Count>0,water=room.Kind==RoomKind.Spring;
+            int hue=water?0x5defff:0xff9138;
+            for(int d=-1;d<=1;d+=2)
+            {
+                int x=240+d*73;
+                Oval(x,176,21,7,Ink,168);
+                Block(x-13,144,26,33,stone);
+                Block(x-15,139,30,9,stone);
+                Block(x-17,172,34,9,stone);
+                Box(x-9,150,18,20,Ink);
+                if(full)
+                {
+                    Glow(x,159,32,hue);
+                    for(int i=0;i<5;i++)
+                    {
+                        int h=6+(int)(4*Math.Sin(time*6+i));
+                        int u=x-7+i*3;
+                        if(water) Box(u,149+h,2,16-h,hue);
+                        else Box(u,168-h,2,h,hue);
+                    }
+                }
+                Inlay(x,144,4,full?hue:moss,255);
+            }
+            Oval(240,176,25,7,Ink,198);
+            if(water)
+            {
+                Oval(240,169,22,10,stone);
+                Oval(240,166,22,9,0x87a7ac);
+                Oval(240,165,19,7,Ink);
+                if(full)
+                {
+                    Oval(240,165,18,6,0x238db2);
+                    for(int i=0;i<4;i++)
+                        Box(227+i*6,162+(int)(Math.Sin(i+time*4)*3),5,1,0x94faff);
+                }
+            }
+            else
+            {
+                Block(225,172,30,8,stone);
+                Block(232,158,16,15,stone);
+                Block(222,153,36,10,full?0xc97d4a:stone);
+                Box(221,154,38,2,full?Gold:moss);
+                Inlay(240,166,4,full?Gold:moss,200);
+            }
+        }
+
         void DrawDrop(Drop drop, float time)
         {
             int x = (int)drop.Pos.X, y = (int)drop.Pos.Y;
@@ -661,6 +863,23 @@ namespace DesktopRogue
             int bob = (int)(2*Math.Sin(time*4));
             switch (drop.Kind)
             {
+                case Loot.Water:
+                    Glow(x,y-18,26,0x5beaff);
+                    Inlay(x,y-20+bob,6,Ink,255);
+                    Inlay(x,y-20+bob,5,0x87ffed,255);
+                    Box(x-1,y-23+bob,2,4,0xffffff);
+                    break;
+                case Loot.Ward:
+                    Glow(x,y-22,26,0xff873d);
+                    for(int j=0;j<14;j++)
+                    {
+                        int w=Math.Min(7,14-j);
+                        Box(x-w-1,y-30+j+bob,w*2+2,1,Ink);
+                        Box(x-w,y-30+j+bob,w*2,1,Gold);
+                        Box(x-w+2,y-30+j+bob,w*2-4,1,0xa64c37);
+                    }
+                    Inlay(x,y-24+bob,3,Gold,255);
+                    break;
                 case Loot.Coin: Coin(x,y+bob); break;
                 case Loot.Heart: Sprite(Heart,x,y+bob,Red,0x992649,0); break;
                 case Loot.Bomb: Bomb(x,y+bob); break;

@@ -52,8 +52,9 @@ namespace DesktopRogue
                 g.Here.Enemies.Add(new Enemy(Monster.Wisp,g.Player,1,1));
                 g.Tick(Zero,Zero,true);
                 Check(p.Observe(g,out var reward) && (reward!=null)==(i==2),"clear milestone");
+                int rewards=g.Here.Drops.Count;
                 g=Game.Restore(p.Run);
-                Check(g.State==Phase.Paused && g.Here.Clear && g.Here.Drops.Count==3,"restore clear");
+                Check(g.State==Phase.Paused && g.Here.Clear && rewards>=3 && g.Here.Drops.Count==rewards,"restore clear");
                 g.Pause();
                 g.Tick(Zero,Zero,false);
                 Check(!p.Observe(g,out _) && p.Clears==i+1,"duplicate clear");
@@ -137,6 +138,18 @@ namespace DesktopRogue
                 store.Data.Muted=true;
                 store.Data.Clears=3;
                 store.Data.Cycle(1);
+                store.Data.Capture(new Game(999,Hero.Oracle,false,false,false));
+                Check(store.Save(),"write v7 fixture");
+                var multi=File.ReadAllBytes(file);
+                multi[4]=7;
+                using(var sha=System.Security.Cryptography.SHA256.Create())
+                    sha.ComputeHash(multi,0,multi.Length-32).CopyTo(multi,multi.Length-32);
+                File.WriteAllBytes(file,multi);
+                var v7=new SaveStore(folder);
+                Check(v7.Notice=="" && v7.Data.HasRun && v7.Save(),"v7 migration");
+                var oldMulti=Game.Restore(new SaveStore(folder).Data.Run);
+                Check(oldMulti.Rooms.Count==16 && oldMulti.Rooms.Any(r=>r.Cells==3) &&
+                    oldMulti.Rooms.All(r=>r.Containers.Count==0),"v7 map after resave");
                 store.Data.Capture(new Game(999,Hero.Oracle,false,true));
                 Check(store.Save(),"write v6 fixture");
                 var expanded=File.ReadAllBytes(file);
@@ -155,7 +168,7 @@ namespace DesktopRogue
                 Check(read.Data.Muted && read.Data.Volume==4 && read.Data.Gift==0 &&
                     Game.Restore(read.Data.Run).Character==Hero.Oracle,"disk reload");
                 var bytes=File.ReadAllBytes(file);
-                Check(bytes[4]==7,"save format");
+                Check(bytes[4]==8,"save format");
                 // Versions 1–3 had no trial counter between gift and snapshot length.
                 bytes[4]=5;
                 using(var sha=System.Security.Cryptography.SHA256.Create())
@@ -179,7 +192,7 @@ namespace DesktopRogue
                     read=new SaveStore(folder);
                     Check(read.Notice=="" && read.Data.HasRun && read.Save(),"migrate profile");
                     bytes=File.ReadAllBytes(file);
-                    Check(bytes[4]==7 && read.Data.Trials==0 && read.Data.Gift==0 &&
+                    Check(bytes[4]==8 && read.Data.Trials==0 && read.Data.Gift==0 &&
                         Game.Restore(read.Data.Run).Seed==999,"migrated version");
                 }
                 var other=new SaveStore(folder,1);

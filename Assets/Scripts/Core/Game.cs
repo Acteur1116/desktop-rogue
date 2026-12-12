@@ -93,13 +93,14 @@ namespace DesktopRogue
             (Haste > 0 ? .55f : 1)*(1+.25f*Count(Relic.Heavy)));
         public int Speed => Stats.Speed + Bonus(Relic.Bell) + (Here!=null && !Here.Clear?Bonus(Relic.Sprint):0);
 
-        readonly bool classic,singleCell;
+        readonly bool classic,singleCell,annexes;
         public Game(int seed, Hero character = Hero.Lantern) : this(seed,character,false) { }
 
-        internal Game(int seed, Hero character,bool classic,bool singleCell=false)
+        internal Game(int seed, Hero character,bool classic,bool singleCell=false,bool annexes=true)
         {
             this.classic=classic;
             this.singleCell=singleCell || classic;
+            this.annexes=annexes && !this.singleCell;
             Character = character;
             Hp = MaxHp = Stats.Hp;
             Active = Stats.Active;
@@ -114,7 +115,7 @@ namespace DesktopRogue
             ReleaseFloor();
             Location = Catalog.Route(++Floor,branch);
             if (branch == 1) Branches |= 1 << (Floor-2);
-            Rooms = Dungeon.Generate(rng,Floor,branch,enemies,classic,singleCell);
+            Rooms = Dungeon.Generate(rng,Floor,branch,enemies,classic,singleCell,annexes);
             Shield = Bonus(Relic.Halo);
             Hp=Math.Min(MaxHp,Hp+Bonus(Relic.Alms));
             Enter(Rooms[0], Room.Center);
@@ -249,6 +250,7 @@ namespace DesktopRogue
                 Blast = .27f;
                 Shake = .16f;
                 ClearShots(true);
+                BreakContainers(Player,84);
                 Here.Rocks.RemoveAll(p => (p - Player).Length <= 84);
                 foreach (Enemy enemy in Here.Enemies)
                     if ((enemy.Pos - Player).Length <= 84 + enemy.Radius) Hit(enemy, 12 + Bonus(Relic.Furnace));
@@ -264,6 +266,8 @@ namespace DesktopRogue
                 }
                 Burst(Player, 0xffce61, 22);
             }
+            ResolveSeals();
+            if(State!=Phase.Playing) return;
             UpdateShots();
             if (State != Phase.Playing) return;
             bool fighting = !Here.Clear;
@@ -398,6 +402,7 @@ namespace DesktopRogue
                     RemoveShot(i);
                     continue;
                 }
+                if(!s.Hostile) BreakContainers(s.Pos,10);
                 if (s.Hostile)
                 {
                     if ((Player - s.Pos).Squared < 100)
@@ -557,12 +562,82 @@ namespace DesktopRogue
             if ((Player - e.Pos).Length < e.Radius + 6) Hurt();
         }
 
+        // Third beat of a keeper cycle. Positions lock at the warning, never on impact.
+        public readonly List<V> Seals=new List<V>(12);
+        public float SealDelay { get; private set; }
+        public const int SealRadius=16;
+        public const float SealWarning=.92f;
+
+        void Inscribe(Enemy keeper)
+        {
+            Seals.Clear();
+            SealDelay=SealWarning;
+            Events|=Cue.Warning;
+            void Mark(V p)
+            {
+                if(Here.Inside(p,SealRadius)) Seals.Add(p);
+            }
+            void Circle(V center,int count,int radius,float angle)
+            {
+                for(int i=0;i<count;i++) Mark(center+new V(radius,0).Turn(i*6.2831853f/count+angle));
+            }
+            Mark(Here.Clamp(Player,SealRadius));
+            switch(Location)
+            {
+                case Region.Cellar:
+                    Mark(Player+new V(48,0)); Mark(Player-new V(48,0));
+                    break;
+                case Region.Grotto:
+                    foreach(var d in Room.Directions) Mark(Player+d.Turn(.785398f)*50);
+                    break;
+                case Region.Canal:
+                    for(int i=1;i<=4;i++) Mark(Player+new V(0,Player.Y<168?i*34:-i*34));
+                    break;
+                case Region.Foundry:
+                    for(int j=-1;j<=1;j+=2)
+                    for(int i=-2;i<=2;i++) Mark(Player+new V(38*i,j*56));
+                    break;
+                case Region.Crypt:
+                    foreach(var d in Room.Directions) Mark(Player+d*36);
+                    break;
+                case Region.Garden:
+                    Circle(Player,6,64,keeper.Pattern*.25f);
+                    break;
+                case Region.Rift:
+                    Circle(Room.Center*2-Player,5,42,.62f);
+                    break;
+                case Region.Spire:
+                    Circle(Room.Center,8,78,keeper.Pattern*.24f);
+                    break;
+                case Region.Abyss:
+                    Circle(keeper.Pos,7,56,keeper.Pattern*.4f);
+                    for(int i=1;i<=3;i++) Mark(keeper.Pos+(Player-keeper.Pos)*(i*.25f));
+                    break;
+            }
+        }
+
+        void ResolveSeals()
+        {
+            if(Seals.Count==0) return;
+            SealDelay-=Step;
+            if(SealDelay>0) return;
+            bool touched=false;
+            foreach(var p in Seals)
+            {
+                Burst(p,Area.Accent,6);
+                touched|=(Player-p).Squared<=SealRadius*SealRadius;
+            }
+            Seals.Clear();
+            if(touched) Hurt();
+        }
+
         void UpdateKeeper(Enemy e,V dir,float speed)
         {
             bool enraged = e.Hp*2 <= e.MaxHp;
             if(enraged && !e.Ascended)
             {
                 e.Ascended=true;
+                Seals.Clear();
                 ClearShots(true);
                 e.Pattern=0;
                 e.Cooldown=1.05f;
@@ -575,6 +650,12 @@ namespace DesktopRogue
             int pattern = e.Pattern++;
             e.Cooldown = (enraged ? 1.24f : 1.62f) - .08f*Floor;
             if(!singleCell && Floor>=3) e.Cooldown+=.14f;
+            if(annexes && pattern%3==2)
+            {
+                Inscribe(e);
+                e.Cooldown=Math.Max(e.Cooldown,SealWarning+.24f);
+                return;
+            }
             if(enraged && pattern%3==0)
             {
                 Signature(e,dir,pattern);
@@ -671,6 +752,7 @@ namespace DesktopRogue
 
         void Reward()
         {
+            Seals.Clear();
             ClearShots();
             if(Here.Kind==RoomKind.Trial && Here.Wave==1)
             {
@@ -756,6 +838,21 @@ namespace DesktopRogue
             return vault;
         }
 
+        // Scenery never obstructs movement or absorbs a shot aimed at a creature.
+        void BreakContainers(V origin,int radius)
+        {
+            for(int i=0;i<Here.Containers.Count;i++)
+            {
+                var pos=Here.Containers[i];
+                if(Here.BrokenAt(i) || (pos-origin).Squared>radius*radius) continue;
+                Here.Broken|=1<<i;
+                Burst(pos,i%2==0?0x70dfde:0xf6b36a,9);
+                Events|=Cue.Supply;
+                int roll=(Here.Seed%11+i*3)%11;
+                if(roll<5) Here.Drops.Add(new Drop(roll==0?Loot.Heart:roll==1?Loot.Bomb:Loot.Coin,pos));
+            }
+        }
+
         void Collect()
         {
             for (int i = Here.Drops.Count - 1; i >= 0; --i)
@@ -765,6 +862,8 @@ namespace DesktopRogue
                 if (d.Kind == Loot.Coin && distance < Bonus(Relic.Magnet))
                     d.Pos = Here.Clamp(d.Pos + (Player - d.Pos).Unit * (210 * Step),1);
                 if (distance > 13 || Coins < d.Price || (d.Kind == Loot.Heart && Hp >= MaxHp)) continue;
+                if(d.Kind==Loot.Water && Hp==MaxHp && Charge==MaxCharge) continue;
+                if(d.Kind==Loot.Ward && Shield>=99) continue;
                 if(d.Kind==Loot.Gate)
                 {
                     if(!Walking || portalDelay>0) continue;
@@ -786,6 +885,15 @@ namespace DesktopRogue
                 Here.Drops.RemoveAt(i);
                 switch (d.Kind)
                 {
+                    case Loot.Water:
+                        Hp=Math.Min(MaxHp,Hp+2);
+                        Charge=MaxCharge;
+                        Notify("泉水恢复生命，法器已充满");
+                        break;
+                    case Loot.Ward:
+                        Shield=Math.Min(99,Shield+2);
+                        Notify("锻坊  ·  护盾 +2");
+                        break;
                     case Loot.Coin: Coins++; break;
                     case Loot.Heart: Hp=Math.Min(MaxHp,Hp+1+Bonus(Relic.Pack)); break;
                     case Loot.Bomb: Bombs++; break;

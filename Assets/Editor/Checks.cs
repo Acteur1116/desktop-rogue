@@ -103,7 +103,7 @@ namespace DesktopRogue
                 var secret = rooms.Single(r => r.Kind==RoomKind.Secret);
                 Require(secret.Sealed && rooms.Skip(1).Where(r => !r.Sealed).All(r =>
                     r.Exits.Any(n => n != null && !n.Sealed && n.Depth==r.Depth-1)), "secret required");
-                foreach (RoomKind k in new[] { RoomKind.Shrine, RoomKind.Shop, RoomKind.Boss })
+                foreach (RoomKind k in new[] { RoomKind.Shrine, RoomKind.Shop, RoomKind.Boss, RoomKind.Spring, RoomKind.Forge })
                     Require(rooms.Count(r => r.Kind == k) == 1, "missing special room");
             }
         }
@@ -208,6 +208,7 @@ namespace DesktopRogue
             Maps();
             Render();
             ScrollAndRestore();
+            AnnexChecks();
             CornersAndPoses();
             Recovery();
             var bag=new Game(1);
@@ -353,8 +354,15 @@ namespace DesktopRogue
                     game.Invincible=20;
                     for(int j=0;j<300;j++) game.Tick(Zero,Zero,false);
                     Require(game.Here.Enemies.Single().Pattern>=3,"keeper attack cycle");
-                    game.Here.Enemies[0].Hp=game.Here.Enemies[0].MaxHp/2;
-                    for(int tick=0;tick<130;tick++) game.Tick(Zero,Zero,false);
+                    var boss=game.Here.Enemies[0];
+                    boss.Cooldown=boss.Windup=boss.Dash=0;
+                    boss.Pattern=2;
+                    game.Tick(Zero,Zero,false);
+                    Require(game.Seals.Count>0 && game.Seals.All(p=>game.Here.Inside(p,Game.SealRadius)),"regional warning");
+                    boss.Hp=boss.MaxHp/2;
+                    game.Tick(Zero,Zero,false);
+                    Require(game.Seals.Count==0,"phase break");
+                    for(int tick=1;tick<130;tick++) game.Tick(Zero,Zero,false);
                     Require(game.Here.Enemies[0].Ascended && game.Here.Enemies[0].Pattern>0,"phase two");
                     game.Here.Enemies[0].Hp=0;
                     game.Tick(Zero,Zero,false);
@@ -507,6 +515,61 @@ namespace DesktopRogue
                 mage.Tick(Zero,Zero,false,true);
                 mage.Tick(Zero,Zero,false,true);
                 Require(mage.Shield==1 && mage.Charge==0,"keeper charm shield");
+            }
+        }
+
+        static void AnnexChecks()
+        {
+            var g=new Game(1604);
+            g.Here=g.Rooms.Single(r=>r.Kind==RoomKind.Spring);
+            g.Here.Visited=true;
+            g.Player=Room.Center;
+            g.Tick(Zero,Zero,false);
+            Require(g.Here.Drops.Count==1,"full spring");
+            g.Hp-=2;
+            g.Charge=0;
+            g.Tick(Zero,Zero,false);
+            Require(g.Here.Drops.Count==0 && g.Hp==g.MaxHp && g.Charge==Game.MaxCharge,"spring");
+            g.Here=g.Rooms.Single(r=>r.Kind==RoomKind.Forge);
+            g.Here.Visited=true;
+            g.Coins=2;
+            g.Tick(Zero,Zero,false);
+            Require(g.Coins==2 && g.Shield==0 && g.Here.Drops.Count==1,"forge credit");
+            g.Coins=3;
+            g.Tick(Zero,Zero,false);
+            Require(g.Coins==0 && g.Shield==2 && g.Here.Drops.Count==0,"forge");
+            g.Here=g.Rooms.First(r=>r.Kind==RoomKind.Battle && r.Containers.Count>=2);
+            g.Here.Visited=true;
+            g.Here.Enemies.Clear();
+            g.Player=g.Here.Containers[0];
+            g.Tick(Zero,new V(1,0),false);
+            Require(g.Here.BrokenAt(0),"shot at container");
+            g.Player=g.Here.Containers[1];
+            g.Tick(Zero,Zero,true);
+            Require(g.Here.BrokenAt(1),"blast at container");
+            var copy=Game.Restore(g.Snapshot());
+            Require(copy.Here.Broken==g.Here.Broken && copy.Here.Containers.Count==g.Here.Containers.Count &&
+                copy.Rooms.Where(r=>r.Kind==RoomKind.Spring || r.Kind==RoomKind.Forge).All(r=>r.Drops.Count==0),
+                "annex restore");
+            copy.Pause();
+            copy.Tick(Zero,Zero,true);
+            Require(copy.Coins==g.Coins && copy.Here.Drops.Count==g.Here.Drops.Count,"container respawn");
+
+            foreach(bool dodge in new[]{true,false})
+            {
+                var h=new Game(123);
+                h.Here=h.Rooms.Single(r=>r.Kind==RoomKind.Boss);
+                h.Player=new V(100,168);
+                h.Invincible=0;
+                var keeper=h.Here.Enemies.Single();
+                keeper.Pattern=2;
+                keeper.Cooldown=0;
+                h.Tick(Zero,Zero,false);
+                Require(h.Seals.Count==3,"cellar pattern");
+                for(int i=0;i<50;i++) h.Tick(dodge?new V(0,1):Zero,Zero,false);
+                Require(h.Seals.Count==3 && h.Hp==h.MaxHp,"early impact");
+                for(int i=0;i<7;i++) h.Tick(Zero,Zero,false);
+                Require(h.Seals.Count==0 && h.Hp==h.MaxHp-(dodge?0:1),"locked impact");
             }
         }
 

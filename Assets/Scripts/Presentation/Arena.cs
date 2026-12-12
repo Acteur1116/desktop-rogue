@@ -603,12 +603,14 @@ namespace DesktopRogue
             }
         }
 
-        static readonly int[] Diamond={4,10,17,10,4},Purse={14,4,14,31,14},
+        static readonly int[] Tear={4,4,14,31,14},Anvil={31,14,4,14,31},
+            Diamond={4,10,17,10,4},Purse={14,4,14,31,14},
             Key={6,5,6,8,24},Crown={21,31,14,14,31};
 
         void DoorMark(int x,int y,RoomKind kind,int hue)
         {
             var rows=kind switch {
+                RoomKind.Spring=>Tear, RoomKind.Forge=>Anvil,
                 RoomKind.Shrine=>Diamond, RoomKind.Shop=>Purse, RoomKind.Trial=>Key,
                 RoomKind.Boss=>Crown, _=>null
             };
@@ -623,6 +625,8 @@ namespace DesktopRogue
         {
             switch (r.Kind)
             {
+                case RoomKind.Spring: return 0x74c3ff;
+                case RoomKind.Forge: return 0xff9454;
                 case RoomKind.Vault: return Gold;
                 case RoomKind.Trial: return 0x42e8ff;
                 case RoomKind.Secret: return 0xcf99ff;

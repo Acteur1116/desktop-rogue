@@ -4,7 +4,7 @@
 
 ## 本地构建
 
-使用 Unity 2022.3.62f3 和 Windows Build Support（Mono）。先保存场景并退出 Play，在编辑器选择 **Ember Hollow → Run Checks**。检查入口会验证编辑器版本、双场景顺序、控制器、相机、音频监听器、标题事件系统和像素字体，再调用规则与像素测试。Console 出现 `PASS: Title and Main scenes, 9000 maps, 16 routes, combat, items, transitions, saves, unlocks, audio, content, 1225 relic pairs, 15 charms, status effects, trials, keeper phases, pools, 3 slots, v1-v6 migration, vault, input, music, endurance, v0.1 saves and pixel rendering.` 表示通过。
+使用 Unity 2022.3.62f3 和 Windows Build Support（Mono）。先保存场景并退出 Play，在编辑器选择 **Ember Hollow → Run Checks**。检查入口会验证编辑器版本、双场景顺序、控制器、相机、音频监听器、标题事件系统和像素字体，再调用规则与像素测试。Console 出现 `PASS: Title and Main scenes, 9000 maps, 16 routes, combat, items, transitions, saves, unlocks, audio, content, 1225 relic pairs, 15 charms, status effects, trials, keeper phases, pools, 3 slots, v1-v7 migration, vault, input, music, endurance, v0.1 saves and pixel rendering.` 表示通过。
 
 选择 **Ember Hollow → Build Windows x64** 会先执行同一套检查，再在 `Builds/Windows` 输出播放器。不要单独复制 exe，需要同时保留 UnityPlayer.dll、EmberHollow_Data、MonoBleedingEdge 等文件。
 
@@ -160,3 +160,17 @@ Unity 2022.3.62f3。9,000 张地图逐一检查占格无冲突、房间双向连
 使用 **Ember Hollow → Simulate 96 Holdout Runs** 可重跑种子 8400～8495，输出 Logs/holdout.csv。游戏数值在本组测试前已确定。首次运行时种子 8485 在图腾附近超时，修正测试角色的绕行方式后重跑三组，未调整游戏数值与限时。
 
 [独立 96 局报告](v1.3-holdout.csv)中通关 11 局，战败 85 局，超时 0 局。铸甲师通关 2 局，占星师 1 局，织灯师 8 局。两批交叉模拟均显示织灯师在此策略下通关次数最多。
+
+## v1.4.0 守卫与探索
+
+Unity 2022.3.62f3 的 Windows x64 构建已通过。检查 9,000 张地图的占地、连通、可重现性与特殊房数量。16 条路线逐章检查守卫印记在合法边界内，半血切换时清场。单独验证地窖预警期间不掉血、移动可避开、原地停留只受一次伤害。泉室满状态保留，锻坊余额不足不扣款，射击及震爆能破坏容器。读档后确认房间使用状态和容器破损记录保持不变。迁移覆盖版本 7 多格地图。
+
+| 输入模拟 | 通关 | 战败 | 超时 |
+| --- | ---: | ---: | ---: |
+| [18 局主路](v1.4-playthrough.csv) | 3 | 15 | 0 |
+| [六角色 × 16 条预定路线](v1.4-hero-routes.csv) | 12 | 84 | 0 |
+| [另取种子 8400～8495](v1.4-holdout.csv) | 11 | 85 | 0 |
+
+三组共 210 次运行。前两组种子有重合。模拟器按主线寻路，单房上限 60 秒，整局上限 800 秒。独立组中守灯人通关 2 次、占星师 1 次、织灯师 8 次。交叉组中织灯师也占 9 次。该策略偏好哪些角色、主动探索支路能否改善其他角色的生存率，仍需真人试玩比较。
+
+人工复核时，在一章内分别以满状态和受伤状态进泉室，带 2 金币和 3 金币各进一次锻坊。离开安全房后重载，核对资源与地图。守卫战中观察印记与弹幕重叠时的辨识度，开启静音后重复一次。

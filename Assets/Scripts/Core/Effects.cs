@@ -46,6 +46,7 @@ namespace DesktopRogue
 
         void ResetCombat()
         {
+            Seals.Clear();
             Beams.Clear();
             chained.Clear();
             idle=orbitTimer=companionTimer=0;

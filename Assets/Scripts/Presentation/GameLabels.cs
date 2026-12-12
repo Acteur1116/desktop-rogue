@@ -147,7 +147,7 @@ namespace DesktopRogue
                 "A / D  切换     1 – 6  选择     Enter  新冒险     F1  手册     Esc  标题",240,286,10,confirm!="" ? 0xff997a : 0xfff0d5,true);
         }
 
-        static readonly string[] RoomNames = { "起","战","祭","商","王","秘","试","库" };
+        static readonly string[] RoomNames = { "起","战","祭","商","王","秘","试","库","泉","锻" };
 
         void Atlas(Game game)
         {
@@ -299,6 +299,10 @@ namespace DesktopRogue
                 TextAt(game.Message,240,95,11,Gold,true);
             else if (room.Kind == RoomKind.Shrine && room.Drops.Count > 0)
                 TextAt("祭坛    ·    靠近选择一件遗物",240,95,10,Gold,true);
+            else if(room.Kind==RoomKind.Spring)
+                TextAt(room.Drops.Count==0?"泉水已用尽":"泉室  ·  靠近恢复两点生命并充满法器",240,95,10,Mint,true);
+            else if(room.Kind==RoomKind.Forge)
+                TextAt(room.Drops.Count==0?"锻炉已熄灭":"锻坊  ·  靠近花费三金获得两层护盾",240,95,10,Gold,true);
             else if(room.Kind==RoomKind.Trial)
                 TextAt(room.Clear?"试炼完成":"烬灯试炼    "+room.Wave+" / 2",240,92,10,0x42e8ff,true);
             else if (room.Kind == RoomKind.Shop)
@@ -329,7 +333,7 @@ namespace DesktopRogue
                 else if (d.Kind == Loot.Relic || d.Price > 0)
                 {
                     string name = d.Kind == Loot.Relic ? Catalog.Items[d.Id].Name :
-                        d.Kind == Loot.Bomb ? "震爆" : "生命";
+                        d.Kind == Loot.Ward ? "护盾" : d.Kind == Loot.Bomb ? "震爆" : "生命";
                     if(d.Kind==Loot.Relic) name=Catalog.Items[d.Id].Grade+"  "+name;
                     if (d.Price > 0) name += "  " + d.Price + " 金";
                     TextAt(name,d.Pos.X,d.Pos.Y+18,9,game.Coins < d.Price ? 0xff9184 : Gold,true);

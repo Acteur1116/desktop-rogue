@@ -19,6 +19,16 @@ namespace DesktopRogue
             Creatures(view);
             var facades=new uint[840*264];
             Wall(view,game,facades);
+            var keepers=new uint[720*576];
+            Keeper(view,game,keepers);
+            foreach(var kind in new[]{RoomKind.Spring,RoomKind.Forge})
+            {
+                game.Here=game.Rooms.Single(r=>r.Kind==kind);
+                game.Player=new V(178,210);
+                Capture(view,game,kind.ToString());
+            }
+            game.Player=Room.Center;
+            game.Here=game.Rooms[0];
             Capture(view,game,"start");
             foreach(RoomShape shape in System.Enum.GetValues(typeof(RoomShape)))
             {
@@ -50,9 +60,27 @@ namespace DesktopRogue
                     game.Player=Room.Center;
                     Capture(view,game,game.Location.ToString());
                     Wall(view,game,facades);
+                    Keeper(view,game,keepers);
                 }
             }
             Save("Facades",840,264,facades);
+            Save("Keepers",720,576,keepers);
+        }
+
+        static void Keeper(PixelScene view,Game g,uint[] pixels)
+        {
+            var previous=g.Here;
+            V player=g.Player;
+            g.Here=g.Rooms.Single(r=>r.Kind==RoomKind.Boss);
+            g.Player=new V(111,168);
+            view.Draw(g);
+            int i=(int)g.Location;
+            for(int y=0;y<192;y++)
+            for(int x=0;x<240;x++)
+                pixels[((2-i/3)*192+y)*720+i%3*240+x]=x<3 || y<3?0xff201713:
+                    view.Frame[(PixelScene.Height-198+y/3)*480+200+x/3];
+            g.Here=previous;
+            g.Player=player;
         }
 
         static void Save(string name,int w,int h,uint[] pixels)

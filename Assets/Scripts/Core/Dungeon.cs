@@ -21,9 +21,9 @@ namespace DesktopRogue
         }
     }
 
-    internal enum RoomKind { Start = 0, Battle = 1, Shrine = 2, Shop = 3, Boss = 4, Secret = 5, Trial = 6, Vault = 7 }
+    internal enum RoomKind { Start = 0, Battle = 1, Shrine = 2, Shop = 3, Boss = 4, Secret = 5, Trial = 6, Vault = 7, Spring = 8, Forge = 9 }
     internal enum Monster { Wisp = 0, Eye = 1, Beetle = 2, Moth = 3, Spore = 4, Totem = 5, Shade = 6, Keeper = 7, Dancer = 8, Chime = 9 }
-    internal enum Loot { Coin = 0, Heart = 1, Bomb = 2, Relic = 3, Portal = 4, Charm = 5, Gate = 6 }
+    internal enum Loot { Coin = 0, Heart = 1, Bomb = 2, Relic = 3, Portal = 4, Charm = 5, Gate = 6, Water = 7, Ward = 8 }
 
     internal sealed class Enemy
     {
@@ -86,6 +86,10 @@ namespace DesktopRogue
         public readonly Room[] Exits = new Room[4];
         public readonly List<Enemy> Enemies = new List<Enemy>();
         public readonly List<Drop> Drops = new List<Drop>();
+        // Fixed positions from the room seed. A bit per container stores one-time breakage.
+        public readonly List<V> Containers=new List<V>();
+        public int Broken;
+        public bool BrokenAt(int i) => (Broken & (1<<i))!=0;
         public readonly List<V> Rocks = new List<V>();
         public bool Clear { get { return Enemies.Count == 0; } }
 
@@ -150,19 +154,68 @@ namespace DesktopRogue
     internal static class Dungeon
     {
         public const int Radius=4;
-        public static int Count(int floor) => 13+3*floor;
+        static int BaseCount(int floor) => 13+3*floor;
+        public static int Count(int floor) => BaseCount(floor)+2;
 
         // Keep the original sequence of random calls for saves made before 1.2.
         // New floors start from three arms. Extra cross-links never gate critical rooms.
-        public static List<Room> Generate(Random rng, int floor, int branch = 0, Reuse<Enemy> pool = null, bool classic=false,bool singleCell=false)
+        public static List<Room> Generate(Random rng, int floor, int branch = 0, Reuse<Enemy> pool = null, bool classic=false,bool singleCell=false,bool annexes=true)
         {
             List<Room> rooms;
             // Retry before renting enemies if a dense graph has no legal footprint assignment.
             do { rooms=Graph(rng,floor,branch,classic); }
-            while(!classic && !singleCell && !FitRooms(rooms));
+            while(!classic && !singleCell && (!FitRooms(rooms) ||
+                annexes && (!Annex(rooms,RoomKind.Spring) || !Annex(rooms,RoomKind.Forge))));
             var area=Catalog.Regions[(int)Catalog.Route(floor,branch)];
-            foreach(var room in rooms) Populate(room,floor,area,pool);
+            foreach(var room in rooms)
+            {
+                Populate(room,floor,area,pool);
+                if(annexes && !classic && !singleCell && room.Kind==RoomKind.Battle)
+                    Furnish(room);
+            }
             return rooms;
+        }
+
+        static bool Annex(List<Room> rooms,RoomKind kind)
+        {
+            var rng=new Random(rooms[0].Seed^(int)kind*7919);
+            var candidates=rooms.Where(r=>r.Kind==RoomKind.Battle).OrderBy(r=>rng.Next()).ToArray();
+            foreach(var parent in candidates)
+            {
+                int first=rng.Next(4);
+                for(int i=0;i<4;i++)
+                {
+                    int d=(i+first)%4;
+                    if(parent.Exits[d]!=null) continue;
+                    int x=parent.X+(int)Room.Directions[d].X,y=parent.Y+(int)Room.Directions[d].Y;
+                    if(Math.Abs(x)>Radius || Math.Abs(y)>Radius || rooms.Any(r=>r.Occupies(x,y))) continue;
+                    var child=new Room { X=x,Y=y,Kind=kind,Depth=parent.Depth+1,Seed=rng.Next() };
+                    parent.Exits[d]=child;
+                    child.Exits[(d+2)%4]=parent;
+                    child.Drops.Add(kind==RoomKind.Spring?new Drop(Loot.Water,Room.Center):
+                        new Drop(Loot.Ward,Room.Center,3));
+                    // Trial stays last for checkpoints that omit the unvisited trial.
+                    rooms.Insert(rooms.Count-1,child);
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        static void Furnish(Room room)
+        {
+            var rng=new Random(room.Seed^0x14ad);
+            int wanted=room.Cells>1?3:2;
+            for(int i=0;i<40 && room.Containers.Count<wanted;i++)
+            {
+                int u=rng.Next(2)==0?-1:1,v=rng.Next(2)==0?-1:1;
+                V p=Room.Center+new V(u*rng.Next(55,room.HalfW-20),v*(room.HalfH-24));
+                if(!room.Inside(p,18) || !room.ClearOfDoors(p,55) ||
+                    room.Containers.Any(q=>(p-q).Squared<42*42) || room.Rocks.Any(q=>(p-q).Squared<25*25) ||
+                    room.Patches.Any(q=>(p-q).Squared<32*32) ||
+                    room.Enemies.Any(e=>(p-e.Pos).Squared<24*24)) continue;
+                room.Containers.Add(p);
+            }
         }
 
         static List<Room> Graph(Random rng,int floor,int branch,bool classic)
@@ -170,7 +223,7 @@ namespace DesktopRogue
             int radius=classic?2:Radius;
             var rooms = new List<Room> { new Room { Kind = RoomKind.Start, Seed = rng.Next() } };
             int first = rng.Next(4);
-            while (rooms.Count < (classic?7+floor:Count(floor)-2))
+            while (rooms.Count < (classic?7+floor:BaseCount(floor)-2))
             {
                 var edges = new List<Tuple<Room, int>>();
                 foreach (var room in rooms)
