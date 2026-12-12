@@ -90,12 +90,6 @@ namespace DesktopRogue
                     Block(x+3,y-3,20,8,stone);
                 }
             }
-            for(int u=54;u<cached.HalfW-15;u+=59)
-            {
-                if(Math.Abs(lamp-u)<23) continue;
-                Pennant(240-u,t);
-                Pennant(240+u,t);
-            }
             foreach(int x in new[]{l-13,240-lamp,240+lamp,r+13})
             {
                 Block(x-9,t-29,18,27,stone);
@@ -134,6 +128,7 @@ namespace DesktopRogue
                 if(Math.Abs(y-cached.Door(1).Y)<28) continue;
                 Garden(x+rng.Next(-4,4),y,region,rng);
             }
+            Facade(region,l,t,r,b,lamp);
             foreach(int x in new[]{240-lamp,240+lamp})
             foreach(int y in new[]{t-16,b-2})
             {
@@ -147,6 +142,157 @@ namespace DesktopRogue
                 Box(x-1,y+5,2,3,Gold);
             }
             if(cached.Shape==RoomShape.Elbow) InnerWall();
+        }
+
+        // All reliefs are baked into the wall strip. The door pass covers them at exits.
+        void Facade(Region region,int l,int t,int r,int b,int lamp)
+        {
+            int y=t-17;
+            for(int sign=-1;sign<=1;sign+=2)
+            {
+                int wall=sign<0?l-13:r+13;
+                for(int v=t+23;v<b-13;v+=51)
+                {
+                    if(Math.Abs(v-cached.Door(1).Y)<29) continue;
+                    if(region==Region.Canal || region==Region.Foundry)
+                    {
+                        Box(wall-7,v-19,15,39,Ink);
+                        Box(wall-5,v-18,11,37,region==Region.Canal?0x15517a:0x86362c);
+                        for(int i=0;i<4;i++)
+                            Box(wall-4,v-16+9*i,9,2,accent,180);
+                        Block(wall-10,v-3,21,7,stone);
+                        Inlay(wall,v,2,Gold,240);
+                    }
+                    else
+                    {
+                        Oval(wall,v,10,12,Ink,225);
+                        Inlay(wall,v,8,moss,230);
+                        Inlay(wall,v,6,Ink,220);
+                        Rune(region,wall,v);
+                    }
+                }
+                for(int u=57;u<cached.HalfW-14;u+=49)
+                {
+                    if(Math.Abs(u-lamp)<22) continue;
+                    int x=240+sign*u;
+                    if(Math.Abs(x-cached.Door(0).X)<27) continue;
+                    if(region==Region.Cellar)
+                    {
+                        Pennant(x,t);
+                        for(int d=-1;d<=1;d+=2)
+                        {
+                            int k=x+d*14;
+                            Box(k-2,y-13,5,29,0x35242d);
+                            Box(k-1,y-12,2,26,0xa06c43);
+                            Box(k-3,y+8,7,3,Ink);
+                            Box(k-1,y+9,2,1,Gold);
+                        }
+                        continue;
+                    }
+                    if(region==Region.Grotto || region==Region.Spire)
+                    {
+                        for(int i=-1;i<=1;i++)
+                        {
+                            int center=x+i*10,top=y-14+Math.Abs(i)*5;
+                            for(int j=0;j<=y+12-top;j++)
+                            {
+                                int width=Math.Min(4,j);
+                                Box(center-width-1,top+j,width*2+3,1,Ink);
+                                Box(center-width,top+j,width*2+1,1,moss);
+                                Box(center-width,top+j,width+1,1,accent,184);
+                                if(j%7==6) Box(center-width,top+j,width*2+1,1,stone);
+                            }
+                            Box(center,top+5,1,14,0xffedcb,158);
+                            if(region==Region.Spire) Box(center-3,top+9,7,2,Gold);
+                        }
+                        Block(x-17,y+11,35,5,stone);
+                        Glow(x,y,24,accent);
+                    }
+                    else if(region==Region.Canal || region==Region.Foundry)
+                    {
+                        Oval(x,y-1,18,15,Ink);
+                        Oval(x,y-1,15,13,stone);
+                        Oval(x,y-1,13,11,Ink);
+                        Box(x-12,y,25,14,Ink);
+                        for(int k=-10;k<=10;k+=4)
+                        {
+                            int h=region==Region.Canal?9:13+(k+11)%7;
+                            Box(x+k,y+13-h,3,h,moss);
+                            Box(x+k,y+14-h,2,h-1,accent);
+                            Box(x+k,y+13-h,2,2,0xffefd7,155);
+                        }
+                        for(int k=-9;k<=9;k+=6) Box(x+k,y-8,2,21,Ink,210);
+                        Block(x-15,y+12,31,4,stone);
+                        Glow(x,y+5,20,accent);
+                    }
+                    else if(region==Region.Crypt)
+                    {
+                        Block(x-15,y-15,31,31,stone);
+                        Block(x-12,y-12,25,24,Ink);
+                        Oval(x,y-2,8,8,0xd0b892);
+                        Box(x-5,y,11,8,0xa78a71);
+                        for(int d=-1;d<=1;d+=2) Oval(x+d*4,y-2,3,3,Ink);
+                        for(int k=-3;k<=3;k+=3) Box(x+k,y+5,1,4,Ink);
+                        Inlay(x,y-6,2,accent,250);
+                    }
+                    else
+                    {
+                        Oval(x,y,17,16,Ink);
+                        for(int j=0;j<12;j++)
+                        {
+                            V p=new V(12,0).Turn(j*.523599f);
+                            Inlay(x+(int)p.X,y+(int)p.Y,4,j%2==0?stone:moss,255);
+                        }
+                        if(region==Region.Garden)
+                        {
+                            for(int j=0;j<6;j++)
+                            {
+                                V p=new V(6,0).Turn(j*1.0472f);
+                                Oval(x+(int)p.X,y+(int)p.Y,4,4,accent);
+                            }
+                            Inlay(x,y,4,Gold,245);
+                        }
+                        else if(region==Region.Rift)
+                        {
+                            Glow(x,y,19,accent);
+                            Oval(x,y,8,8,accent);
+                            Oval(x+3,y-2,7,7,Ink);
+                            Inlay(x+5,y+1,2,Gold,255);
+                        }
+                        else
+                        {
+                            Oval(x,y,10,6,accent);
+                            Oval(x,y,4,6,Ink);
+                            Box(x-2,y-4,2,3,0xffe4e8);
+                        }
+                    }
+                }
+            }
+            if(region==Region.Canal || region==Region.Foundry)
+                for(int x=l;x<r-5;x+=7)
+                {
+                    Box(x,b+4,6,5,moss);
+                    Box(x,b+5,6,2,accent,199);
+                }
+        }
+
+        void Rune(Region region,int x,int y)
+        {
+            if(region==Region.Crypt || region==Region.Spire)
+            {
+                Box(x-1,y-6,3,13,Gold);
+                Box(x-4,y-3,9,2,Gold);
+            }
+            else if(region==Region.Abyss || region==Region.Rift)
+            {
+                Oval(x,y,6,4,accent);
+                Oval(x,y,2,4,Ink);
+            }
+            else
+            {
+                Inlay(x,y,4,accent,240);
+                Inlay(x,y,2,Gold,240);
+            }
         }
 
         void InnerWall()

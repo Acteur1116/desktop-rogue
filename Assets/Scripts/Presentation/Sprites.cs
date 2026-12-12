@@ -104,77 +104,121 @@ namespace DesktopRogue
             "#ba######ab#","#aabbccbbba#"," #aabbbbba# "," #baaaaaab# ","#bb#aa#aaab#"," ## ##  ### "
         };
 
+        // Each mask is aligned at the collar. Boots are shared with the walk cycle.
+        static readonly string[] FalconMask={
+            "           ##         ",
+            "        ###wa#        ",
+            "     ###waaa#         ",
+            "   ##waaaaabb###      ",
+            "  #waaaawaaaaabb#     ",
+            "  #aaawwwwwaaabb#     ",
+            "##baawwaaaawwaaab###  ",
+            "#waabbaaagaaabbaaaaw# ",
+            " #waaabgggggbbaaaaw#  ",
+            "  #ba##ddgdd##aabb#   ",
+            "   ##dddddddddd##     ",
+            "   #bddddddddddb#     ",
+            "   #abdddggdddbb#     ",
+            "    #abdggggdbb#      ",
+            "    #aaabggbaa#       ",
+            "   #abbbaaaaabb#      "
+        };
+        static readonly string[] IronMask={
+            "        ####        ",
+            "       #gaag#       ",
+            "      #gaaaag#      ",
+            "    ###gbbbbg###    ",
+            "   #wwgggaagggbb#   ",
+            "  #waaaagwwgaaaab#  ",
+            "  #aaabegwwgebbab#  ",
+            " #gbbbbeggggebbbbg# ",
+            " #gggggggaaggggggg# ",
+            " #ab##dddddddd##ba# ",
+            " #bb#dddddddddd#bb# ",
+            " #eb#dddddddddd#be# ",
+            " #gbbb##dddd##bbbg# ",
+            "##abbgggeeeegggbba##",
+            "#gaab#bebbbbe#baabg#",
+            "#bbbe#gggaaggg#ebbb#"
+        };
+        static readonly string[] OracleMask={
+            "             ###      ",
+            "            #ga#      ",
+            "         ###ab#       ",
+            "        #aabb#        ",
+            "       #aaabb#        ",
+            "      #aaaagbb#       ",
+            "     #aawagwgbb#      ",
+            "    #aabbggggbbb#     ",
+            "   #ggggggwaggggg#    ",
+            " ##aaabbbbbbbbaaaa##  ",
+            "#aabbb########bbbaab# ",
+            " ##b#dddddddddd#bb##  ",
+            "   #bddddddddddbb#    ",
+            "   #abdddddddddbb#    ",
+            "   #bbdddddddddbb#    ",
+            "  #aabbb####bbbbaa#   ",
+            " #ab#gggaaagggg#bba#  ",
+            "  ## #bbbgwgbbb# ##   "
+        };
+        static readonly string[] IceMask={
+            "         ##         ",
+            "     #  #ww#  #     ",
+            "    #w# #wa# #w#    ",
+            "  # #a##waaa##a# #  ",
+            " #w##awwwaawwwa##w# ",
+            " #aaawwaaaaaawwaaa# ",
+            " #bawwaabwwbaawwaa# ",
+            "  #wwaabbwwbbaaww#  ",
+            "  #waabbbggbbbaaw#  ",
+            "  #wab##dddd##baw#  ",
+            " #aab#dddddddd#baa# ",
+            " #abbddddddddddbaa# ",
+            " #aabddddddddddbaa# ",
+            " #wabbb######bbbaa# ",
+            "#wa##wwaaawwaaww##a#",
+            "##  #bbaaawwaabb# ##"
+        };
+        static readonly string[] LoomMask={
+            "   ###          ###   ",
+            "  #wag#        #gaw#  ",
+            " #aaab#  ####  #baaa# ",
+            " #abbag##waaa##gabbba#",
+            "#baaagaaawwaaabaagbaa#",
+            "#agaaggabbbbbbaaggaag#",
+            " #gggbbbaaaabbbbbggg# ",
+            "  #gaabbbwwbbbbaag#   ",
+            "  #bab##bgwgb##bab#   ",
+            " #gaa#dddddddddd#aag# ",
+            " #baa#dddddddddd#aab# ",
+            " #gaa#dddddddddd#aag# ",
+            "  #bbabddddddddbabb#  ",
+            "  #gaab########baag#  ",
+            "  #ab#agggwwggga#ba#  ",
+            "  #g# #abbggbba# #g#  "
+        };
+
         void Portrait(Hero hero,int x,int y,int z,V aim,bool animated=false)
         {
-            var color = Catalog.Heroes[(int)hero].Color;
-            int shade = hero == Hero.Falcon ? 0x468b90 : hero == Hero.Oracle ? 0x7352a0 :
-                hero == Hero.Bulwark ? 0x845446 : 0x9cb9c9;
-            Sprite(animated?Cowl:Hood,x,animated?y-3:y,color,shade,0x992e42,z);
+            int hue=Catalog.Heroes[(int)hero].Color;
+            var (mask,shade)=hero switch {
+                Hero.Falcon=>(FalconMask,0x226577), Hero.Bulwark=>(IronMask,0x804051),
+                Hero.Oracle=>(OracleMask,0x523881), Hero.Frost=>(IceMask,0x3362a2),
+                Hero.Weaver=>(LoomMask,0x852e62), _=>(Cowl,0x9cb9c9)
+            };
+            if(!animated) Sprite(Boots[0],x,y+9*z,hue,shade,Gold,z);
+            Sprite(mask,x,y+(5-mask.Length/2)*z,hue,shade,0xad383c,z);
             void Part(int dx,int dy,int w,int h,int c) => Box(x+dx*z,y+dy*z,w*z,h*z,c);
-            switch (hero)
+            int ax=(int)Math.Round(aim.X*1.5),ay=(int)Math.Round(aim.Y);
+            int eyes=hero==Hero.Lantern?Mint:hue;
+            for(int i=-1;i<=1;i+=2)
             {
-                case Hero.Frost:
-                    Part(-7,-9,14,3,shade);
-                    for(int i=-1;i<=1;i++) Part(i*5-1,-12+Math.Abs(i)*2,3,6,color);
-                    Part(-1,-11,1,4,0xffffff);
-                    break;
-                case Hero.Weaver:
-                    for(int i=-1;i<=1;i+=2)
-                    {
-                        Part(i*7-3,-10,6,6,color);
-                        Part(i*7-1,-9,2,12,Gold);
-                    }
-                    Part(-5,-7,10,2,shade);
-                    for(int d=-1;d<=1;d+=2)
-                    {
-                        Part(d*7-2,-9,4,3,0x973a70);
-                        Part(d*7-1,-9,2,2,0xffe0ba);
-                    }
-                    break;
-                case Hero.Falcon:
-                    for (int j=0;j<3;j++)
-                    {
-                        Part(-12+j,-7+j*2,6,2,j==0 ? Mint : color);
-                        Part(6-j,-7+j*2,6,2,j==0 ? Mint : color);
-                    }
-                    Part(-6,-5,12,2,shade);
-                    Part(-3,-7,6,3,0x276476);
-                    Part(-1,-8,2,4,Gold);
-                    Part(-1,-8,1,2,0xffffff);
-                    break;
-                case Hero.Bulwark:
-                    Part(-8,-9,16,6,shade);
-                    Part(-9,-6,18,3,color);
-                    Part(-2,-11,4,8,Gold);
-                    Part(-10,4,5,5,color);
-                    Part(5,4,5,5,color);
-                    Part(-6,-8,12,1,0xc07a50);
-                    Part(-1,-10,2,6,0xffedbe);
-                    for(int d=-1;d<=1;d+=2)
-                    {
-                        Part(7*d-2,5,4,3,shade);
-                        Part(7*d-1,5,2,1,Gold);
-                        Part(6*d-1,-5,2,1,Gold);
-                    }
-                    break;
-                case Hero.Oracle:
-                    for (int j=0;j<5;j++) Part(-1-j*2,-12+j*2,3+j*3,2,shade);
-                    Part(-10,-6,20,2,color);
-                    Part(-1,-8,2,4,Gold);
-                    Part(-2,-7,4,2,Gold);
-                    break;
+                int u=ax+(i<0?-3:1);
+                Part(u,ay-1,2,hero==Hero.Bulwark?2:3,eyes);
+                Part(u,ay-1,1,1,0xffffff);
             }
-            int ax = (int)Math.Round(aim.X*2), ay = (int)Math.Round(aim.Y*2);
-            int eyes = hero == Hero.Lantern ? Mint : color;
-            Part(ax-3,ay-1,2,3,eyes);
-            Part(ax+1,ay-1,2,3,eyes);
-            Part(ax-3,ay-1,1,1,0xffffff);
-            Part(ax+1,ay-1,1,1,0xffffff);
-            Part(-3,5,5,1,0xd43b38);
-            Part(-1,5,2,2,Gold);
-            Part(-1,5,1,1,0xfffddd);
-            Part(-3,7,1,2,shade);
-            Part(2,7,1,2,0x19203b);
+            Part(-1,4,2,2,Gold);
+            Part(-1,4,1,1,0xfffddd);
         }
 
         void Sprite(string[] sprite, int x, int y, int a, int b, int c, int scale = 1, bool flash = false)
@@ -189,7 +233,7 @@ namespace DesktopRogue
                     char k = row[i];
                     if (k == ' ') continue;
                     int color = k == '#' ? 0x0b0e18 : flash ? 0xffffff :
-                        k == 'w' ? 0xfff4df : k == 'a' ? a : k == 'b' ? b :
+                        k == 'g' ? Gold : k == 'w' ? 0xfff4df : k == 'a' ? a : k == 'b' ? b :
                         k == 'c' ? c : k == 'e' ? 0x39556d : 0x182033;
                     int px=x+i*scale;
                     Box(px,y,scale,scale,color);
@@ -349,6 +393,104 @@ namespace DesktopRogue
                 Ring(x,y,15,0x8fb5ff);
         }
 
+        // Discrete silhouettes, timed by the simulation. A freeze also stops the animation.
+        static readonly int[] WingHeight={-5,-2,2,-1}, StepOffset={-2,0,2,1};
+        void Creature(Enemy e,int x,int y,int frame,bool flash)
+        {
+            int stride=StepOffset[frame],wing=WingHeight[frame];
+            int light=flash?0xffffff:Gold;
+            switch(e.Kind)
+            {
+                case Monster.Beetle:
+                    for(int d=-1;d<=1;d+=2)
+                    for(int k=0;k<3;k++)
+                    {
+                        int v=y+k*4-4+(k==1?-stride:stride)*d;
+                        Box(x+d*8-2,v,5,2,Ink);
+                        Box(x+d*9-1,v+1,2,2,0xd57644);
+                    }
+                    Sprite(Beetle,x,y,0xffc565,0xcd532e,0x692446,1,flash);
+                    break;
+                case Monster.Dancer:
+                case Monster.Moth:
+                    bool pink=e.Kind==Monster.Dancer;
+                    for(int d=-1;d<=1;d+=2)
+                    {
+                        int u=x+d*(8-frame%2),v=y+wing;
+                        int color=pink?0xff9ed6:0x64ebd2;
+                        int baseColor=pink?0x773f97:0x256487;
+                        Oval(u,v,6,frame==2?3:5,Ink);
+                        Oval(u,v,5,frame==2?2:4,baseColor);
+                        Inlay(u+d,v-1,2,flash?0xffffff:color,255);
+                        Box(u+d*3,v-2,1,2,0xfff1cd);
+                        Oval(u-d*2,y+4-wing/2,4,3,Ink);
+                        Oval(u-d*2,y+4-wing/2,3,2,color);
+                    }
+                    if(pink) Sprite(Wisp,x,y,0xff9ed6,0xcb5090,0x664280,1,flash);
+                    else Sprite(Moth,x,y,0x64ebd2,0x287291,0x69557e,1,flash);
+                    break;
+                case Monster.Chime:
+                    if(e.Cooldown<.48f) Ring(x,y,10+(int)(e.Cooldown*20),Gold);
+                    Sprite(Chime,x,y,Gold,0x975036,Red,1,flash);
+                    Box(x-3,y+7,6,2,Ink);
+                    Oval(x+stride,y+8,2,2,light);
+                    Box(x+stride-1,y+6,2,1,0xffffff);
+                    break;
+                case Monster.Wisp:
+                    for(int j=0;j<3;j++)
+                    {
+                        int h=3+(frame+j)%4;
+                        Box(x+j*4-5+stride,y-4-h,2,h,0xf8654b);
+                        Box(x+j*4-5+stride,y-3-h,1,h-1,light);
+                    }
+                    Sprite(Wisp,x,y,0xffaa70,Red,0x752b58,1,flash);
+                    break;
+                case Monster.Eye:
+                    Sprite(Eye,x,y,0xe399ff,0x883f93,0xec4268,1,flash);
+                    if(frame==3 && !flash)
+                    {
+                        Box(x-6,y-3,12,6,0x883f93);
+                        Box(x-6,y,12,1,Ink);
+                    }
+                    else
+                    {
+                        Oval(x,y,5,3,0xfff4df);
+                        Oval(x+stride,y,3,3,Red);
+                        Oval(x+stride,y,2,2,Ink);
+                        Box(x+stride-1,y-2,2,2,0xffffff);
+                    }
+                    break;
+                case Monster.Spore:
+                    for(int d=-1;d<=1;d+=2)
+                    {
+                        int u=x+d*(5+frame%2),v=y+5+d*stride;
+                        Box(u-2,v,5,3,Ink);
+                        Box(u-1,v,3,2,0xffdbaa);
+                    }
+                    Sprite(Spore,x,y,0xf69065,0xbc455b,0x661e4c,1,flash);
+                    Box(x+stride-1,y-8-frame,2,2,0xffbd75,205);
+                    break;
+                case Monster.Totem:
+                    Sprite(Totem,x,y,0xf1bc61,0x7f5664,Red,1,flash);
+                    for(int i=0;i<3;i++)
+                    {
+                        var p=new V(10,0).Turn(i*2.0944f+frame*.5236f);
+                        Inlay(x+(int)p.X,y+(int)p.Y,2,Ink,255);
+                        Inlay(x+(int)p.X,y+(int)p.Y,1,light,255);
+                    }
+                    break;
+                case Monster.Shade:
+                    Sprite(Shade,x,y,0xa492ff,0x664cb0,Red,1,flash);
+                    for(int k=-1;k<=1;k++)
+                    {
+                        int u=x+k*4,v=y+3;
+                        int length=3+(frame+k+1)%4;
+                        for(int j=0;j<length;j++) Box(u-1+j*stride/3,v+j,3,1,0x9978ee,200-j*22);
+                    }
+                    break;
+            }
+        }
+
         void DrawEnemy(Enemy enemy, Game game)
         {
             int x = (int)enemy.Pos.X, y = (int)enemy.Pos.Y;
@@ -356,7 +498,8 @@ namespace DesktopRogue
             int r = enemy.Radius;
             Oval(x+2,y+r,r+3,5,Ink,97);
             Oval(x,y+r-2,r,4,Ink,177);
-            y += (int)(2*Math.Sin(game.Time*5+x)) - 2;
+            int frame=enemy.Frozen>0?0:(int)(game.Time*8)%4;
+            y+=boss?(int)(2*Math.Sin(game.Time*5+x))-2:StepOffset[frame]/2-2;
             if(!boss && enemy.Hp<enemy.MaxHp)
             {
                 Box(x-8,y-16,16,3,Ink);
@@ -388,29 +531,9 @@ namespace DesktopRogue
             bool hit = !Calm && (enemy.Flash > 0 || (enemy.Windup > 0 && (int)(game.Time*12)%2 == 0));
             if(Calm && enemy.Windup>0) Ring(x,y,r+2,Red);
             if (enemy.Chill>0) Box(x-6,y+r+1,12,2,0x79e9ff);
+            if(!boss) { Creature(enemy,x,y,frame,hit); return; }
             switch (enemy.Kind)
             {
-                case Monster.Dancer:
-                    int wing=(int)(3*Math.Sin(game.Time*14));
-                    for(int side=-1;side<=1;side+=2)
-                    {
-                        Oval(x+side*7,y-3+wing,6,5,Ink);
-                        Oval(x+side*7,y-3+wing,5,4,0x7743a0);
-                        Box(x+side*10-1,y-7+wing,3,3,0xffe4db);
-                        Oval(x+side*8,y-4+wing,3,2,0xff9ed6);
-                    }
-                    Sprite(Wisp,x,y,0xff9ed6,0xcb5090,0x664280,1,hit);
-                    break;
-                case Monster.Chime:
-                    if(enemy.Cooldown<.48f) Ring(x,y,10+(int)(enemy.Cooldown*20),Gold);
-                    Sprite(Chime,x,y,Gold,0x975036,Red,1,hit);
-                    break;
-                case Monster.Wisp: Sprite(Wisp,x,y,0xffaa70,Red,0x752b58,1,hit); break;
-                case Monster.Eye: Sprite(Eye,x,y,0xe399ff,0x883f93,0xec4268,1,hit); break;
-                case Monster.Moth: Sprite(Moth,x,y,0x64ebd2,0x287291,0x69557e,1,hit); break;
-                case Monster.Spore: Sprite(Spore,x,y,0xf69065,0xbc455b,0x661e4c,1,hit); break;
-                case Monster.Totem: Sprite(Totem,x,y,0xf1bc61,0x7f5664,Red,1,hit); break;
-                case Monster.Shade: Sprite(Shade,x,y,0xa492ff,0x664cb0,Red,1,hit); break;
                 case Monster.Keeper when game.Location==Region.Spire || game.Location==Region.Abyss:
                     FinalKeeper(x,y,game.Location==Region.Spire,hit,game.Time);
                     break;

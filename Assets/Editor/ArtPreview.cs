@@ -16,6 +16,9 @@ namespace DesktopRogue
             var view=new PixelScene();
             var game=new Game(1604) { Intro=false, Time=2.5f };
             Poses(view);
+            Creatures(view);
+            var facades=new uint[840*264];
+            Wall(view,game,facades);
             Capture(view,game,"start");
             foreach(RoomShape shape in System.Enum.GetValues(typeof(RoomShape)))
             {
@@ -46,8 +49,62 @@ namespace DesktopRogue
                     game.Here=game.Rooms.First(r=>r.Kind==RoomKind.Battle && r.Shape==RoomShape.Standard);
                     game.Player=Room.Center;
                     Capture(view,game,game.Location.ToString());
+                    Wall(view,game,facades);
                 }
             }
+            Save("Facades",840,264,facades);
+        }
+
+        static void Save(string name,int w,int h,uint[] pixels)
+        {
+            var image=new Texture2D(w,h,TextureFormat.RGBA32,false);
+            try
+            {
+                image.SetPixelData(pixels,0);
+                image.Apply(false,false);
+                File.WriteAllBytes("Logs/Room-"+name+".png",image.EncodeToPNG());
+            }
+            finally { Object.DestroyImmediate(image); }
+        }
+
+        static void Wall(PixelScene view,Game g,uint[] pixels)
+        {
+            g.Here=g.Rooms[0];
+            view.Draw(g);
+            int i=(int)g.Location;
+            for(int y=0;y<88;y++)
+            for(int x=0;x<280;x++)
+                pixels[((2-i/3)*88+y)*840+i%3*280+x]=x<3 || y<3?0xff201713:
+                    view.Frame[(PixelScene.Height-77+y/2)*480+57+x/2];
+        }
+
+        static void Creatures(PixelScene view)
+        {
+            const int w=720,h=288;
+            var pixels=new uint[w*h];
+            var g=new Game(36){Intro=false};
+            g.Player=new V(128,166);
+            int i=0;
+            foreach(Monster kind in System.Enum.GetValues(typeof(Monster)))
+            {
+                if(kind==Monster.Keeper) continue;
+                g.Here.Enemies.Clear();
+                g.Here.Enemies.Add(new Enemy(kind,Room.Center,1,1));
+                for(int j=0;j<4;j++)
+                {
+                    g.Time=j*.125f;
+                    view.Draw(g);
+                    for(int y=0;y<96;y++)
+                    for(int x=0;x<60;x++)
+                    {
+                        int u=i%3*240+j*60+x,v=(2-i/3)*96+y;
+                        pixels[v*w+u]=x<3 && j==0 || y<3?0xff201713:
+                            view.Frame[(PixelScene.Height-182+y/2)*480+225+x/2];
+                    }
+                }
+                i++;
+            }
+            Save("Creatures",w,h,pixels);
         }
 
         static void Poses(PixelScene view)
