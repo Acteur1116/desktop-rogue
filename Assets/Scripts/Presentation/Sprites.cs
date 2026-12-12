@@ -168,6 +168,7 @@ namespace DesktopRogue
         void DrawPlayer(Game game)
         {
             int x = (int)game.Player.X, y = (int)game.Player.Y;
+            LampLight(x,y+4,19,Gold);
             Oval(x,y+6,10,4,Ink,181);
             float stride=game.Walking?(float)Math.Sin(game.Time*17):0;
             int bob=game.Walking?-(int)(Math.Abs(stride)*2):(int)(1.25*Math.Sin(game.Time*4));
@@ -277,6 +278,9 @@ namespace DesktopRogue
                 case Monster.Spore: Sprite(Spore,x,y,0xf69065,0xbc455b,0x661e4c,1,hit); break;
                 case Monster.Totem: Sprite(Totem,x,y,0xf1bc61,0x7f5664,Red,1,hit); break;
                 case Monster.Shade: Sprite(Shade,x,y,0xa492ff,0x664cb0,Red,1,hit); break;
+                case Monster.Keeper when game.Location==Region.Spire || game.Location==Region.Abyss:
+                    FinalKeeper(x,y,game.Location==Region.Spire,hit,game.Time);
+                    break;
                 default:
                     if (boss)
                     {
@@ -288,13 +292,89 @@ namespace DesktopRogue
                     var shape = !boss ? Beetle : game.Location switch {
                         Region.Canal or Region.Rift => Eye,
                         Region.Grotto => Moth, Region.Garden => Spore,
-                        Region.Spire => Totem, Region.Crypt or Region.Abyss => Shade,
+                        Region.Crypt => Shade,
                         _ => Beetle
                     };
                     Sprite(shape,x,y,boss ? accent : 0xffc565,boss ? moss : 0xcd532e,
                         boss ? 0x332041 : 0x692446,boss ? 2 : 1,hit);
                     break;
             }
+        }
+
+        static readonly string[] Judge={
+            "      a      ",
+            "  a  awa  a  ",
+            "  waawwwaaw  ",
+            "  #baaaaab#  ",
+            " #wwwwwwwww# ",
+            " #waaaaaaaw# ",
+            " #ab#####ba# ",
+            " #b##wcw##b# ",
+            "  #bbwcwbb#  ",
+            " #wa#####aw# ",
+            "#wwbaawaabww#",
+            " #wbbawabbw# ",
+            "  #baawaab#  ",
+            "    #bab#    ",
+            "      a      "
+        };
+        static readonly string[] NightKing={
+            " a         a ",
+            " aa       aa ",
+            "  aa  c  aa  ",
+            "   aaaaaaa   ",
+            "  ##bbbbb##  ",
+            " #baaaaaaab# ",
+            " #ab#####ba# ",
+            " #b#cc#cc#b# ",
+            "  #d#####d#  ",
+            " #abdddddba# ",
+            "#abbbbcbbbba#",
+            "#bbddcacddbb#",
+            " #dddbcbddd# ",
+            " #d##bbb##d# ",
+            " #   #b#   # "
+        };
+
+        void FinalKeeper(int x,int y,bool sun,bool hit,float time)
+        {
+            Glow(x,y-3,35,sun?Gold:0x974dc8);
+            if(sun)
+            {
+                Ring(x,y-5,18,Gold);
+                for(int i=0;i<12;i++)
+                {
+                    V v=new V(22,0).Turn(i*.523599f);
+                    Box(x+(int)v.X-1,y-6+(int)v.Y,3,3,0xfff6bc);
+                }
+            }
+            for(int side=-1;side<=1;side+=2)
+            {
+                int lift=Calm?0:(int)(2*Math.Sin(time*4));
+                if(sun)
+                {
+                    for(int j=0;j<4;j++)
+                    for(int k=0;k<10-j;k++)
+                    {
+                        int px=x+side*(9+2*k),py=y+j*4-k-5+lift;
+                        Box(px-1,py,3,4,0xde893d);
+                        Box(px-1,py,3,2,0xfff5c8);
+                    }
+                }
+                else
+                {
+                    for(int k=0;k<19;k++)
+                    {
+                        int edge=9+k/2+(k>13?lift:0);
+                        Box(x+(side<0?-edge:0),y+k-3,edge,1,0x221632);
+                        Box(x+side*edge-1,y+k-3,2,1,0xa962da);
+                    }
+                    for(int k=0;k<4;k++)
+                        Box(x+side*(5+4*k)-1,y+15,3,2+(k*3)%5,0x39234e);
+                }
+            }
+            if(sun) Sprite(Judge,x,y,Gold,0xa65538,Red,2,hit);
+            else Sprite(NightKing,x,y,0xc6a8ff,0x603c87,0xff759e,2,hit);
         }
 
         void Coin(int x,int y)
@@ -330,7 +410,7 @@ namespace DesktopRogue
                     Block(x-8,y,16,9,stone);
                     Block(x-11,y-3,22,6,stone);
                     int hue = Catalog.Items[drop.Id].Color;
-                    Glow(x,y-10,21,hue);
+                    LampLight(x,y-10,21,hue);
                     Sprite(Gem,x,y-13+bob,hue,0x6b4766,0,2);
                     break;
                 case Loot.Charm:

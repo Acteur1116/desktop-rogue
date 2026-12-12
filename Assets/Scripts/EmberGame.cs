@@ -116,6 +116,8 @@ namespace DesktopRogue
         SpriteRenderer surface;
         GameLabels labels;
         double accumulated;
+        float chapterUntil;
+        bool chapterVisible => game.State==Phase.Playing && chapterUntil>Time.unscaledTime;
         bool bomb, activate;
 
         void Awake()
@@ -158,6 +160,7 @@ namespace DesktopRogue
 
         void StartRun(int seed, Hero hero, bool select = false)
         {
+            chapterUntil=0;
             sounds.Stop();
             confirm=reward=saveHint="";
             journal=false;
@@ -308,12 +311,23 @@ namespace DesktopRogue
             for (int i=0; i<n; i++)
                 if (Input.GetKeyDown((KeyCode)((int)KeyCode.Alpha1+i)))
                     StartRun(game.Seed,(Hero)i,true);
-            if (Accept() && Confirm("出发")) StartRun(game.Seed,game.Character);
+            if (Accept() && Confirm("出发"))
+            {
+                StartRun(game.Seed,game.Character);
+                chapterUntil=Time.unscaledTime+.6f;
+            }
         }
 
         void Update()
         {
             if(LoadingOverlay.Busy) return;
+            if(chapterVisible)
+            {
+                if(!Input.anyKeyDown) return;
+                chapterUntil=0;
+                if(!Input.GetKeyDown(KeyCode.R) && !Input.GetKeyDown(KeyCode.F2) &&
+                    !Input.GetKeyDown(KeyCode.F11)) return;
+            }
             if(Input.GetKeyDown(KeyCode.F11)) { DisplaySettings.Toggle(); return; }
             if(prefs.Help)
             {
@@ -447,6 +461,7 @@ namespace DesktopRogue
             var fire = new V(Axis(prefs.Keys[7],prefs.Keys[6]), Axis(prefs.Keys[5],prefs.Keys[4]));
             while (accumulated >= Game.Step)
             {
+                int floor=game.Floor;
                 game.Tick(move,fire,bomb,activate);
                 Cue cues=game.Events;
                 if(profile.Observe(game,out string unlocked))
@@ -462,6 +477,12 @@ namespace DesktopRogue
                 sounds.Play(cues);
                 accumulated -= Game.Step;
                 bomb = activate = false;
+                if(game.Floor!=floor)
+                {
+                    chapterUntil=Time.unscaledTime+.6f;
+                    ClearInput();
+                    break;
+                }
                 if(game.State!=Phase.Playing) { ClearInput(); break; }
             }
             Present();
@@ -488,8 +509,9 @@ namespace DesktopRogue
 
         void OnGUI()
         {
-            if (Event.current.type == EventType.Repaint && game != null && !LoadingOverlay.Opaque)
-                labels.Draw(game,slots,activeSlot,cursor,journal,confirm,saveHint,reward,prefs);
+            if(Event.current.type != EventType.Repaint || game==null || LoadingOverlay.Busy) return;
+            if(chapterVisible) labels.Chapter(game);
+            else labels.Draw(game,slots,activeSlot,cursor,journal,confirm,saveHint,reward,prefs);
         }
 
         void OnDestroy()

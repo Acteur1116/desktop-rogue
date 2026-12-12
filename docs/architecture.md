@@ -4,11 +4,15 @@
 
 ## 已实现的工程边界
 
-运行环境固定为 **Unity 2022.3.62f3**，项目使用内置渲染管线、2D 正交摄像机和传统键盘输入。根目录的 [ProjectVersion.txt](../ProjectSettings/ProjectVersion.txt) 记录编辑器版本与修订号。保留资源对应的 `.meta`，避免引用丢失。`Library`、`Temp`、`Logs`、`UserSettings` 与 `Builds` 不进入版本库。
+运行环境固定为 **Unity 2022.3.62f3**，项目使用内置渲染管线、2D 正交摄像机和传统输入系统与 UGUI。根目录的 [ProjectVersion.txt](../ProjectSettings/ProjectVersion.txt) 记录编辑器版本与修订号。保留资源对应的 `.meta`，避免引用丢失。`Library`、`Temp`、`Logs`、`UserSettings` 与 `Builds` 不进入版本库。
 
 | 文件 | 职责 | 优先验证 |
 | --- | --- | --- |
-| [Main.unity](../Assets/Scenes/Main.unity) | 首个构建场景，含 Main Camera 和 Ember Game | 脚本与相机引用 |
+| [Title.unity](../Assets/Scenes/Title.unity) | 构建入口，含正交相机、唯一监听器、EventSystem 和 TitleMenu | 鼠标点击、键盘导航、读档保护 |
+| [TitleMenu.cs](../Assets/Scripts/TitleMenu.cs) | 运行时创建 UGUI、9 切片边框、档案与设置 | 只读、空档、改键冲突、关闭面板 |
+| [SessionBridge.cs](../Assets/Scripts/SessionBridge.cs) | 复用当前档位，启动意图只消费一次 | 直开 Main 默认选人，继续时暂停 |
+| [LoadingOverlay.cs](../Assets/Scripts/LoadingOverlay.cs) | 单次异步切场景，阻止重入，激活后淡出并销毁 | 两场景往返不残留监听器或过渡层 |
+| [Main.unity](../Assets/Scenes/Main.unity) | 第二个构建场景，含 Main Camera 和 Ember Game | 脚本与相机引用 |
 | [EmberGame.cs](../Assets/Scripts/EmberGame.cs) | 生命周期、输入、失焦暂停、纹理上传、相机适配与资源释放 | Play、暂停、切换窗口与重开 |
 | [GameContent.cs](../Assets/Scripts/Core/GameContent.cs) | 启动时加载 ScriptableObject | 同一资源参与 Play 和构建检查 |
 | [ContentEditor.cs](../Assets/Editor/ContentEditor.cs) | 八页配置、预览、校验及保存 | [配置指南](content-editor.md) |
@@ -96,3 +100,9 @@ flowchart TD
 ## v0.3 战斗效果
 
 [Effects.cs](../Assets/Scripts/Core/Effects.cs) 将开火、命中、击败、受伤、清房与计时效果分开处理。每轮只推进一次射击计数，分裂和连锁从主弹命中触发。次级弹可吃到对中毒、减速或冻结目标的伤害加成，随后直接返回。连锁在一次传递中排除已命中目标。切换房间会清空光束、连锁记录与蓄力等临时状态。
+
+## v1.1 会话与配置
+
+Title 通过 SaveStore 读取三份档案，按原有 Ember.Editor.Slot 或 Ember.Player.Slot 选择。音效和静音保存在所选档案中。音乐、震动、低闪烁和键位仍由 Preferences 读写 Ember.Controls.Music、Shake、Calm 和 0 到 10。显示模式由 DisplaySettings 读写 Ember.Controls.Fullscreen，编辑器只记录选项，独立版会切换显示模式。
+
+LoadingOverlay 在切换期间跨场景保留，单次展示至少 0.62 秒，场景激活后约 0.2 秒淡出。加载未结束前禁用游戏输入。新局和过层提示只在表现层计时，不改写种子、固定步模拟或存档。R 与 F2 重开不重复展示。

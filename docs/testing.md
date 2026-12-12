@@ -4,7 +4,7 @@
 
 ## 本地构建
 
-使用 Unity 2022.3.62f3 和 Windows Build Support（Mono）。先保存场景并退出 Play，在编辑器选择 **Ember Hollow → Run Checks**。检查入口会验证编辑器版本、首场景、控制器和摄像机，再调用规则与像素测试。Console 出现 `PASS: Main scene, 9000 maps, 16 routes, combat, items, transitions, saves, unlocks, audio, content, 1225 relic pairs, 15 charms, status effects, trials, keeper phases, pools, 3 slots, v1-v4 migration, vault, input, music, endurance, v0.1 saves and pixel rendering.` 表示通过。
+使用 Unity 2022.3.62f3 和 Windows Build Support（Mono）。先保存场景并退出 Play，在编辑器选择 **Ember Hollow → Run Checks**。检查入口会验证编辑器版本、双场景顺序、控制器、相机、音频监听器、标题事件系统和像素字体，再调用规则与像素测试。Console 出现 `PASS: Title and Main scenes, 9000 maps, 16 routes, combat, items, transitions, saves, unlocks, audio, content, 1225 relic pairs, 15 charms, status effects, trials, keeper phases, pools, 3 slots, v1-v4 migration, vault, input, music, endurance, v0.1 saves and pixel rendering.` 表示通过。
 
 选择 **Ember Hollow → Build Windows x64** 会先执行同一套检查，再在 `Builds/Windows` 输出播放器。不要单独复制 exe，需要同时保留 UnityPlayer.dll、EmberHollow_Data、MonoBleedingEdge 等文件。
 
@@ -113,3 +113,20 @@ Unity 2022.3.62f3，Windows x64，2026-12-12。每次构建会重跑两组输入
 主路回归中的种子 1611 为织灯师、路线 11，抵达永夜深渊，击败 91 名敌人，用时 198 秒。种子 1616 为霜行者、路线 0，抵达晨星圣塔，击败 49 名敌人，用时 160 秒。两组部分种子相同，不能当作独立的随机样本。交叉测试的路线列表示计划选择的分支，角色可能在抵达分叉前战败。模拟只使用局内输入，能提前读取地图，不覆盖真实玩家的探索策略或完整的人机交互体验。
 
 另有 9,000 张地图、16 条强制路线、1,225 对遗物、15 件法器、三档数据隔离、旧档迁移、断写恢复、按键冲突、音乐循环首尾、全背包分页及像素绘制检查。仍需在有音频设备的电脑上实听，并进行六角色人工长局平衡、不同 DPI 和键盘布局测试。
+
+## v1.1.0 验收记录
+
+Unity 2022.3.62f3，Windows x64，2026-12-12。独立界面验收使用单独产品目录，分别准备霜行者续局、空档和损坏测试档案，与正式存档隔离。以下为本次测试的覆盖范围。
+
+| 项目 | 结果 |
+| --- | --- |
+| 编辑器 16:10 | 鼠标打开设置、保留键 K 冲突提示、键盘新局、Esc 回标题，已有第三章续局恢复到暂停页 |
+| 960×600 窗口 | 标题、设置、手册控件边界检查通过，霜行者续局进入暂停 |
+| 1920×1080 无边框全屏 | 同一套控件边界检查通过，新局进入选人页 |
+| 档案保护 | 损坏档不可选、空档禁止续局。修改第二档音量，重读后第一档仍为 7，第二档为 3。音乐 4 和低闪烁开启可重读 |
+| 两次场景往返 | 加载完成后各场景仅一个 AudioListener，Title 有一个 EventSystem，Main 无 EventSystem，无残留 LoadingOverlay |
+| 构建与回归 | 9,000 张地图、16 条路线、1,225 对遗物、15 件法器、旧存档和三档保护。18 局及 96 组报告与 v1.0 相同 |
+
+[标题与只读告警](images/title-v11.png) · [设置弹窗](images/settings-v11.png) · [燃灯加载页](images/loading-v11.png)
+
+隔离测试客户端通过界面事件触发按钮，不覆盖每一种物理键盘布局。后台受限进程不能写入 PlayerPrefs，桌面启动的测试客户端通过设置重读。测试机没有可用音频输出，仍需实听。两次场景往返仅检查对象数量，长时间内存趋势与全量改键重启仍需专项复测。

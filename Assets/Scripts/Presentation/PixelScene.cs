@@ -90,6 +90,7 @@ namespace DesktopRogue
                 for(int y=53;y<=265;y+=212)
                 {
                     int bob = (int)(2*Math.Sin(x+y+game.Time*10));
+                    LampLight(x,y,22,Gold);
                     Oval(x,y-3,5,6,0xf2692f);
                     Box(x-2,y-11+bob,4,9,0xffbe44);
                     Box(x-3,y-5,6,6,Gold);

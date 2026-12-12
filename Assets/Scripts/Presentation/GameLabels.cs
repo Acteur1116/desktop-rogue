@@ -203,6 +203,26 @@ namespace DesktopRogue
             TextAt("A / D  翻页      ·      祭坛 / 商店 / 暗室 / 试炼      ·      I / Esc  返回",240,282,9,Mint,true);
         }
 
+        static readonly string[] Dreams={
+            "镇上的第一盏灯醒了。","水晶把一点微光折成千重。","水下仍有钟声。",
+            "炉火在梦里呼吸。","石墙记得每一个名字。","花在无人的夜里盛开。",
+            "裂隙尽头，有人在等你。","让黎明重新出发。","把灯芯带出长夜。"
+        };
+
+        public void Chapter(Game game)
+        {
+            scale=Mathf.Min(Screen.width/(float)PixelScene.Width, Screen.height/(float)PixelScene.Height);
+            left=(Screen.width-PixelScene.Width*scale)/2;
+            top=(Screen.height-PixelScene.Height*scale)/2;
+            var old=GUI.color;
+            GUI.color=RGB(Ink);
+            GUI.DrawTexture(new Rect(0,0,Screen.width,Screen.height),Texture2D.whiteTexture);
+            GUI.color=old;
+            TextAt("第 "+game.Floor+" 章    ·    "+game.Area.Name,240,122,22,Gold);
+            TextAt(Dreams[(int)game.Location],240,164,12,0xd9d2e9);
+            TextAt("任意键跳过",240,244,9,Mint);
+        }
+
         public void Draw(Game game,SaveStore[] slots,int activeSlot,int cursor,bool journal,string confirm,string hint,string reward,Preferences prefs)
         {
             Progress p=slots[activeSlot].Data;

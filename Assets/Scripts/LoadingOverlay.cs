@@ -9,7 +9,6 @@ namespace DesktopRogue
     {
         static LoadingOverlay current;
         public static bool Busy => current;
-        public static bool Opaque => current && current.group && current.group.alpha>=1;
         static readonly string[] Tips={
             "遇到紫色裂纹时，在墙边震爆可打开暗室",
             "完成试炼后进入暗室，踏入金色回廊可直达守卫",
@@ -18,7 +17,6 @@ namespace DesktopRogue
             "碎掉的光，也能缝回来。"
         };
         EmberUI ui;
-        CanvasGroup group;
 
         public static void Travel(string scene)
         {
@@ -31,7 +29,7 @@ namespace DesktopRogue
         IEnumerator Load(string scene)
         {
             ui=new EmberUI(transform,32767);
-            group=ui.Root.gameObject.AddComponent<CanvasGroup>();
+            var group=ui.Root.gameObject.AddComponent<CanvasGroup>();
             var screen=ImageAt(ui.Root,"Shade",0,0,0,0,Ink);
             screen.raycastTarget=true;
             Fill(screen.rectTransform);

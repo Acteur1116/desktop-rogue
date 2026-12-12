@@ -17,12 +17,19 @@ namespace DesktopRogue
             Box(x+2, y+2, 2, 1, 0xffffff, 28);
         }
 
+        static int MutedStone(int color)
+        {
+            int r=color>>16,g=color>>8 & 255,b=color & 255;
+            int grey=(r+2*g+b)/4;
+            return ((6*r+grey)/7<<16) | ((6*g+grey)/7<<8) | (6*b+grey)/7;
+        }
+
         void BuildArena(Game game)
         {
             cached = game.Here;
             var rng = new Random(cached.Seed);
-            tile = game.Area.Tile;
-            stone = game.Area.Stone;
+            tile = MutedStone(game.Area.Tile);
+            stone = MutedStone(game.Area.Stone);
             moss = game.Area.Moss;
             accent = game.Area.Accent;
             pixels = arena;
@@ -185,10 +192,28 @@ namespace DesktopRogue
                     Box(-4,-13,8,8,Red);
                     Box(-1,-11,2,5,Ink);
                 }
-                Box(-5,-28,10,8,Ink);
-                Box(-3,-26,6,4,hue);
-                originX = originY = rotation = 0;
+                // Keep the five-row glyph upright even on side and bottom doors.
+                int dx=i==1?24:i==3?-24:0,dy=i==0?-24:i==2?24:0;
+                rotation=0;
+                DoorMark(dx,dy,target.Kind,hue);
+                originX=originY=0;
             }
+        }
+
+        static readonly int[] Diamond={4,10,17,10,4},Purse={14,4,14,31,14},
+            Key={6,5,6,8,24},Crown={21,31,14,14,31};
+
+        void DoorMark(int x,int y,RoomKind kind,int hue)
+        {
+            var rows=kind switch {
+                RoomKind.Shrine=>Diamond, RoomKind.Shop=>Purse, RoomKind.Trial=>Key,
+                RoomKind.Boss=>Crown, _=>null
+            };
+            Box(x-5,y-4,10,8,Ink);
+            if(rows==null) { Box(x-3,y-2,6,4,hue);return; }
+            for(int j=0;j<5;j++)
+            for(int i=0;i<5;i++)
+                if((rows[j] & 16>>i)!=0) Box(x+i-2,y+j-2,1,1,hue);
         }
 
         static int RoomColor(Room r)

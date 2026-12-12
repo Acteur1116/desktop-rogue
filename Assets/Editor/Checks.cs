@@ -423,6 +423,10 @@ namespace DesktopRogue
         static void Render()
         {
             var view = new PixelScene();
+            view.NightSky();
+            var sky=view.Frame.ToArray();
+            view.NightSky();
+            Require(sky.SequenceEqual(view.Frame) && sky.Distinct().Count()>64,"title backdrop");
             var game = new Game(23);
             foreach (Room room in game.Rooms)
             {

@@ -59,6 +59,13 @@ namespace DesktopRogue
             }
         }
 
+        void LampLight(int x,int y,int radius,int color)
+        {
+            Oval(x,y,radius,radius,color,12);
+            Oval(x,y,radius*3/4,radius*3/4,color,18);
+            Oval(x,y,radius/2,radius/2,color,26);
+        }
+
         void Glow(int x, int y, int r, int color)
         {
             uint src = Pack(color);
