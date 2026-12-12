@@ -70,7 +70,7 @@ namespace DesktopRogue
         }
     }
 
-    internal enum RoomShape { Standard, Nook, Gallery, Shaft, Hall }
+    internal enum RoomShape { Standard, Nook, Gallery, Shaft, Hall, Elbow }
 
     internal sealed class Room
     {
@@ -99,9 +99,35 @@ namespace DesktopRogue
         public int Bottom => 168+HalfH;
         public int PanX => Math.Max(0,HalfW-207);
         public int PanY => Math.Max(0,HalfH-99);
-        public V Door(int d) => Center+Directions[d]*(d%2==0?HalfH:HalfW);
+        // The anchor holds the external doors. Signed extensions occupy adjacent cells.
+        public int ExtX, ExtY;
+        public int Cells => Shape==RoomShape.Elbow?3:(1+Math.Abs(ExtX))*(1+Math.Abs(ExtY));
+        public (int x,int y) Cell(int i) =>
+            (X+(i==1 || i==3?ExtX:0),Y+(i>=2 || i==1 && ExtX==0?ExtY:0));
+        public bool Occupies(int x,int y)
+        {
+            for(int i=0;i<Cells;i++) if(Cell(i)==(x,y)) return true;
+            return false;
+        }
+        public V Door(int d) => Center+Directions[d]*(d%2==0?HalfH:HalfW)-
+            (d%2==0?new V(ExtX*(HalfW/2),0):new V(0,ExtY*(HalfH/2)));
+        public const int CutX=48,CutY=42;
+        public bool Notch(V p,int margin=0) => Shape==RoomShape.Elbow &&
+            (p.X-240)*ExtX>CutX-margin && (p.Y-168)*ExtY>CutY-margin;
+        public V Clamp(V p,int margin)
+        {
+            p.X=Math.Max(Left+margin,Math.Min(Right-margin,p.X));
+            p.Y=Math.Max(Top+margin,Math.Min(Bottom-margin,p.Y));
+            if(Notch(p,margin))
+            {
+                if((p.X-240)*ExtX-CutX < (p.Y-168)*ExtY-CutY)
+                    p.X=240+ExtX*(CutX-margin);
+                else p.Y=168+ExtY*(CutY-margin);
+            }
+            return p;
+        }
         public bool Inside(V p,int margin) => p.X>=Left+margin && p.X<=Right-margin &&
-            p.Y>=Top+margin && p.Y<=Bottom-margin;
+            p.Y>=Top+margin && p.Y<=Bottom-margin && !Notch(p,margin);
         public bool ClearOfDoors(V p,int gap)
         {
             for(int i=0;i<4;i++) if((p-Door(i)).Squared<=gap*gap) return false;
@@ -112,7 +138,7 @@ namespace DesktopRogue
             Shape=shape;
             (HalfW,HalfH)=shape switch {
                 RoomShape.Nook=>(141,81), RoomShape.Gallery=>(345,75),
-                RoomShape.Shaft=>(129,219), RoomShape.Hall=>(321,189),
+                RoomShape.Shaft=>(129,219), RoomShape.Hall=>(321,189),RoomShape.Elbow=>(321,189),
                 _=>(207,99)
             };
         }
@@ -128,10 +154,20 @@ namespace DesktopRogue
 
         // Keep the original sequence of random calls for saves made before 1.2.
         // New floors start from three arms. Extra cross-links never gate critical rooms.
-        public static List<Room> Generate(Random rng, int floor, int branch = 0, Reuse<Enemy> pool = null, bool classic=false)
+        public static List<Room> Generate(Random rng, int floor, int branch = 0, Reuse<Enemy> pool = null, bool classic=false,bool singleCell=false)
+        {
+            List<Room> rooms;
+            // Retry before renting enemies if a dense graph has no legal footprint assignment.
+            do { rooms=Graph(rng,floor,branch,classic); }
+            while(!classic && !singleCell && !FitRooms(rooms));
+            var area=Catalog.Regions[(int)Catalog.Route(floor,branch)];
+            foreach(var room in rooms) Populate(room,floor,area,pool);
+            return rooms;
+        }
+
+        static List<Room> Graph(Random rng,int floor,int branch,bool classic)
         {
             int radius=classic?2:Radius;
-            Chapter area = Catalog.Regions[(int)Catalog.Route(floor, branch)];
             var rooms = new List<Room> { new Room { Kind = RoomKind.Start, Seed = rng.Next() } };
             int first = rng.Next(4);
             while (rooms.Count < (classic?7+floor:Count(floor)-2))
@@ -181,8 +217,57 @@ namespace DesktopRogue
             AddTrial(rooms,radius);
             if(!classic) VaryFloor(rooms);
 
-            foreach (Room room in rooms) Populate(room, floor, area,pool);
             return rooms;
+        }
+
+        static readonly RoomShape[] Large={RoomShape.Hall,RoomShape.Elbow,RoomShape.Gallery,RoomShape.Shaft};
+        static bool FitRooms(List<Room> rooms)
+        {
+            var order=new Random(rooms[0].Seed^0x13b9);
+            var fights=rooms.Where(r=>r.Kind==RoomKind.Battle).OrderBy(r=>order.Next()).ToArray();
+            var taken=new bool[2*Radius+1,2*Radius+1];
+            foreach(var r in rooms) taken[r.X+Radius,r.Y+Radius]=true;
+            foreach(var r in fights) r.Size(RoomShape.Standard);
+
+            bool Place(int index)
+            {
+                if(index==Large.Length) return true;
+                var shape=Large[index];
+                foreach(var r in fights)
+                {
+                    if(r.Cells!=1) continue;
+                    int x=r.X+Radius,y=r.Y+Radius;
+                    for(int n=0;n<4;n++)
+                    {
+                        int turn=(n+r.Seed%4)%4;
+                        int dx=shape==RoomShape.Shaft?0:(turn&1)==0?-1:1;
+                        int dy=shape==RoomShape.Gallery?0:(turn&2)==0?-1:1;
+                        int u=x+dx,v=y+dy;
+                        if(u<0 || v<0 || u>2*Radius || v>2*Radius ||
+                            dx!=0 && taken[u,y] || dy!=0 && taken[x,v] ||
+                            shape==RoomShape.Hall && taken[u,v]) continue;
+                        r.ExtX=dx; r.ExtY=dy;
+                        r.Size(shape);
+                        void Mark(bool value)
+                        {
+                            if(dx!=0) taken[u,y]=value;
+                            if(dy!=0) taken[x,v]=value;
+                            if(shape==RoomShape.Hall) taken[u,v]=value;
+                        }
+                        Mark(true);
+                        if(Place(index+1)) return true;
+                        Mark(false);
+                        r.ExtX=r.ExtY=0;
+                        r.Size(RoomShape.Standard);
+                    }
+                }
+                return false;
+            }
+            if(!Place(0)) return false;
+            int small=0;
+            foreach(var r in fights)
+                if(r.Cells==1 && small++%3==0) r.Size(RoomShape.Nook);
+            return true;
         }
 
         static void VaryFloor(List<Room> rooms)
@@ -364,9 +449,71 @@ namespace DesktopRogue
             }
         }
 
+        // Three cover patterns. Leave a clear cross for rewards and space around each door.
+        static void WingLayout(Room room,int floor,Chapter area,Random rng,Reuse<Enemy> pool)
+        {
+            bool tall=room.Shape==RoomShape.Shaft;
+            bool open=room.Shape==RoomShape.Hall || room.Shape==RoomShape.Elbow;
+            int variant=rng.Next(3),flip=rng.Next(2)==0?-1:1;
+            bool terrain=Room.Pulses(area.Ground) || Room.Slows(area.Ground);
+            void Cover(int u,int v,bool patch)
+            {
+                V p=Room.Center+(tall?new V(v,u):new V(u,v));
+                if(!room.Inside(p,27) || !room.ClearOfDoors(p,53)) return;
+                if(terrain && patch) room.Patches.Add(p);
+                else room.Rocks.Add(p);
+            }
+            int step=tall?58:86;
+            int offset=open?75:tall?64:42;
+            for(int i=-3;i<=3;i++)
+            {
+                if(i==0) continue;
+                int sign=Math.Sign(i)*flip;
+                int u=i*step;
+                if(variant==0) // Broken colonnade
+                {
+                    Cover(u,offset,i==-2);
+                    if(open || i%2!=0) Cover(u,-offset,i==1);
+                }
+                else if(variant==1) // Alternating slalom
+                {
+                    int side=i%2==0?-sign:sign;
+                    Cover(u,side*offset,Math.Abs(i)==2);
+                    if(open) Cover(u,side*127,false);
+                }
+                else // Paired islands
+                {
+                    Cover(u,sign*offset,Math.Abs(i)==1);
+                    if(open || Math.Abs(i)==2) Cover(u,-sign*offset,i==-2);
+                    if(open && Math.Abs(i)==2) Cover(u+sign*45,-sign*123,false);
+                }
+            }
+            var spots=new List<V>();
+            for(int x=room.Left+32;x<room.Right-24;x+=42)
+            for(int y=room.Top+30;y<room.Bottom-23;y+=40)
+            {
+                var p=new V(x+rng.Next(-4,5),y+rng.Next(-4,5));
+                if(room.Inside(p,18) && room.ClearOfDoors(p,64) &&
+                   room.Rocks.All(r=>(r-p).Squared>25*25)) spots.Add(p);
+            }
+            var ordered=spots.OrderBy(p=>tall?p.Y:p.X).ToArray();
+            int count=3+floor/2+(open?1:0),first=rng.Next(area.Enemies.Length);
+            for(int i=0;i<count;i++)
+            {
+                int k=rng.Next(i*ordered.Length/count,(i+1)*ordered.Length/count);
+                var kind=area.Enemies[(first+i)%area.Enemies.Length];
+                room.Enemies.Add((pool?.Rent()??new Enemy()).Reset(kind,ordered[k],floor,1+.23f*i));
+            }
+        }
+
         // Keep the reward zone and the approach to each door clear.
         static void PopulateBattle(Room room, int floor, Chapter area, Random rng, Reuse<Enemy> pool)
         {
+            if(room.Cells>1)
+            {
+                WingLayout(room,floor,area,rng,pool);
+                return;
+            }
             if(room.Shape!=RoomShape.Standard)
             {
                 PopulateSized(room,floor,area,rng,pool);

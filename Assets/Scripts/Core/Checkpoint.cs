@@ -8,7 +8,7 @@ namespace DesktopRogue
     internal sealed partial class Game
     {
         // Branches uses four low bits. Older checkpoints have no generation flag.
-        const int ExpandedMap=1<<16;
+        const int ExpandedMap=1<<16, MultiCell=1<<17;
 
         public byte[] Snapshot()
         {
@@ -19,7 +19,7 @@ namespace DesktopRogue
             w.Write(Seed);
             w.Write((int)Character);
             w.Write(Floor);
-            w.Write(Branches | (classic?0:ExpandedMap));
+            w.Write(Branches | (classic?0:ExpandedMap) | (singleCell?0:MultiCell));
             // A negative index signals that the optional final room has been visited.
             bool trial=Rooms.Find(r=>r.Kind==RoomKind.Trial).Visited;
             int index=Rooms.IndexOf(Here);
@@ -67,13 +67,18 @@ namespace DesktopRogue
                 if(!(v>=low && v<=high)) throw new InvalidDataException("Invalid time or position.");
                 return v;
             }
-            V Position(Room room) => new V(Scalar(room.Left,room.Right),Scalar(room.Top,room.Bottom));
+            V Position(Room room)
+            {
+                var p=new V(Scalar(room.Left,room.Right),Scalar(room.Top,room.Bottom));
+                if(room.Notch(p)) throw new InvalidDataException("Position inside a wall.");
+                return p;
+            }
             int seed=r.ReadInt32();
             var hero=(Hero)Number(Catalog.Heroes.Length-1);
             int floor=Number(Catalog.LastFloor,1), flags=r.ReadInt32();
-            int branches=flags & ~ExpandedMap;
+            int branches=flags & ~(ExpandedMap|MultiCell);
             if(branches<0 || branches>=(1<<(floor-1))) throw new InvalidDataException("Invalid route.");
-            var game=new Game(seed,hero,(flags & ExpandedMap)==0);
+            var game=new Game(seed,hero,(flags & ExpandedMap)==0,(flags & MultiCell)==0);
             for(int f=2;f<=floor;f++) game.NextFloor((branches>>(f-2))&1);
             int index=r.ReadInt32();
             bool trial=index<0;

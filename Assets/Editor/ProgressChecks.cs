@@ -143,7 +143,7 @@ namespace DesktopRogue
                 Check(read.Data.Muted && read.Data.Volume==4 && read.Data.Gift==0 &&
                     Game.Restore(read.Data.Run).Character==Hero.Oracle,"disk reload");
                 var bytes=File.ReadAllBytes(file);
-                Check(bytes[4]==6,"save format");
+                Check(bytes[4]==7,"save format");
                 // Versions 1–3 had no trial counter between gift and snapshot length.
                 bytes[4]=5;
                 using(var sha=System.Security.Cryptography.SHA256.Create())
@@ -167,7 +167,7 @@ namespace DesktopRogue
                     read=new SaveStore(folder);
                     Check(read.Notice=="" && read.Data.HasRun && read.Save(),"migrate profile");
                     bytes=File.ReadAllBytes(file);
-                    Check(bytes[4]==6 && read.Data.Trials==0 && read.Data.Gift==0 &&
+                    Check(bytes[4]==7 && read.Data.Trials==0 && read.Data.Gift==0 &&
                         Game.Restore(read.Data.Run).Seed==999,"migrated version");
                 }
                 var other=new SaveStore(folder,1);

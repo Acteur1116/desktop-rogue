@@ -93,12 +93,13 @@ namespace DesktopRogue
             (Haste > 0 ? .55f : 1)*(1+.25f*Count(Relic.Heavy)));
         public int Speed => Stats.Speed + Bonus(Relic.Bell) + (Here!=null && !Here.Clear?Bonus(Relic.Sprint):0);
 
-        readonly bool classic;
+        readonly bool classic,singleCell;
         public Game(int seed, Hero character = Hero.Lantern) : this(seed,character,false) { }
 
-        internal Game(int seed, Hero character,bool classic)
+        internal Game(int seed, Hero character,bool classic,bool singleCell=false)
         {
             this.classic=classic;
+            this.singleCell=singleCell || classic;
             Character = character;
             Hp = MaxHp = Stats.Hp;
             Active = Stats.Active;
@@ -113,7 +114,7 @@ namespace DesktopRogue
             ReleaseFloor();
             Location = Catalog.Route(++Floor,branch);
             if (branch == 1) Branches |= 1 << (Floor-2);
-            Rooms = Dungeon.Generate(rng,Floor,branch,enemies,classic);
+            Rooms = Dungeon.Generate(rng,Floor,branch,enemies,classic,singleCell);
             Shield = Bonus(Relic.Halo);
             Hp=Math.Min(MaxHp,Hp+Bonus(Relic.Alms));
             Enter(Rooms[0], Room.Center);
@@ -298,8 +299,7 @@ namespace DesktopRogue
 
         V Constrain(V p, int radius)
         {
-            return new V(Math.Max(Here.Left + radius, Math.Min(Here.Right - radius, p.X)),
-                         Math.Max(Here.Top + radius, Math.Min(Here.Bottom - radius, p.Y)));
+            return Here.Clamp(p,radius);
         }
 
         bool Blocked(V p, float radius)
@@ -375,6 +375,13 @@ namespace DesktopRogue
                 s.Life -= Step;
                 bool wallX = s.Pos.X < Here.Left || s.Pos.X > Here.Right;
                 bool wallY = s.Pos.Y < Here.Top || s.Pos.Y > Here.Bottom;
+                if(Here.Notch(s.Pos))
+                {
+                    var prior=s.Pos-s.Speed*Step;
+                    wallX=(prior.X-240)*Here.ExtX<=Room.CutX;
+                    wallY=(prior.Y-168)*Here.ExtY<=Room.CutY;
+                    if(!wallX && !wallY) { RemoveShot(i); continue; }
+                }
                 if ((wallX || wallY) && s.Bounces > 0)
                 {
                     if (wallX) s.Speed.X *= -1;
@@ -543,6 +550,7 @@ namespace DesktopRogue
                 if (offset.Length < 13)
                     e.Pos = rock + (offset.Length < .001f ? new V(1,0) : offset.Unit) * 13;
             }
+            if(Here.Notch(e.Pos,e.Radius)) e.Pos=Constrain(e.Pos,e.Radius);
             if ((Player - e.Pos).Length < e.Radius + 6) Hurt();
         }
 
@@ -724,7 +732,7 @@ namespace DesktopRogue
             for(int n=0;n<width*width;n++)
             {
                 vault.X=n%width-radius; vault.Y=n/width-radius;
-                if(!Rooms.Exists(r=>r.X==vault.X && r.Y==vault.Y)) break;
+                if(!Rooms.Exists(r=>r.Occupies(vault.X,vault.Y))) break;
             }
             vault.Enemies.Add(enemies.Rent().Reset(Monster.Chime,new V(240,111),Floor,1.4f));
             for(int side=-1;side<=1;side+=2)
@@ -743,7 +751,7 @@ namespace DesktopRogue
                 Drop d = Here.Drops[i];
                 float distance = (d.Pos - Player).Length;
                 if (d.Kind == Loot.Coin && distance < Bonus(Relic.Magnet))
-                    d.Pos += (Player - d.Pos).Unit * (210 * Step);
+                    d.Pos = Here.Clamp(d.Pos + (Player - d.Pos).Unit * (210 * Step),1);
                 if (distance > 13 || Coins < d.Price || (d.Kind == Loot.Heart && Hp >= MaxHp)) continue;
                 if(d.Kind==Loot.Gate)
                 {

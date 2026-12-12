@@ -78,6 +78,33 @@ namespace DesktopRogue
             return Aim(goal-g.Player);
         }
 
+        // Use the actual movement distance for four ticks to recover from a blocked tangent.
+        static V ExitStep(Game g,V goal)
+        {
+            float step=g.Speed*Game.Step*4;
+            var queue=new Queue<(int x,int y,V first)>();
+            var seen=new HashSet<(int,int)> { (0,0) };
+            queue.Enqueue((0,0,default));
+            while(queue.Count>0)
+            {
+                var (x,y,first)=queue.Dequeue();
+                V p=g.Player+new V(x*step,y*step);
+                foreach(var dir in Room.Directions)
+                {
+                    int a=x+(int)dir.X,b=y+(int)dir.Y;
+                    V to=g.Player+new V(a*step,b*step);
+                    if(!g.Here.Inside(to,7) || seen.Contains((a,b))) continue;
+                    if(g.Here.Rocks.Any(r=>(to-r).Squared<17*17 ||
+                        (p+dir*(step/2)-r).Squared<17*17)) continue;
+                    V input=first.Squared==0?dir:first;
+                    if((goal-to).Length<10) return input;
+                    seen.Add((a,b));
+                    queue.Enqueue((a,b,input));
+                }
+            }
+            return Navigate(g,goal,true);
+        }
+
         static string Play(int seed,Hero hero,int path)
         {
             var g=new Game(seed,hero);
@@ -87,7 +114,15 @@ namespace DesktopRogue
             for(int tick=0;tick<48000 && g.State==Phase.Playing;tick++)
             {
                 if(previous!=g.Here) { previous=g.Here; entered=tick; walking=0; }
-                if(tick-entered>3600) break;
+                if(tick-entered>3600)
+                {
+                    string Point(V v) => $"({v.X:F1},{v.Y:F1})";
+                    UnityEngine.Debug.LogWarning($"Timeout {seed}: {g.Here.Shape} ({g.Here.ExtX},{g.Here.ExtY}), " +
+                        $"player {Point(g.Player)}, moving {Point(move)}, " +
+                        "targets "+string.Join(" ",g.Here.Enemies.Select(e=>e.Kind+Point(e.Pos)))+
+                        " rocks "+string.Join(" ",g.Here.Rocks.Select(Point)));
+                    break;
+                }
                 if(!g.Here.Clear)
                 {
                     var target=g.Here.Enemies[0];
@@ -145,7 +180,7 @@ namespace DesktopRogue
                     if(d<0) throw new InvalidOperationException("Off route");
                     V goal=g.Here.Door(d)-Room.Directions[d]*12;
                     if((goal-g.Player).Length<10) move=Room.Directions[d];
-                    else if(tick%4==0 || tick==entered) move=Navigate(g,goal,walking>180);
+                    else if(tick%4==0 || tick==entered) move=walking>180?ExitStep(g,goal):Navigate(g,goal);
                     g.Tick(move,default,tick-entered>800 && tick%240==0 && g.Here.Rocks.Count>0);
                 }
                 peak=Math.Max(peak,g.Shots.Count);

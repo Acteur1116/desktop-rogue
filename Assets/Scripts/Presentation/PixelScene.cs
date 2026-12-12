@@ -90,6 +90,8 @@ namespace DesktopRogue
             for(int x=240-lamp;x<=240+lamp;x+=2*lamp)
                 for(int y=game.Here.Top-16;y<=game.Here.Bottom-2;y+=2*game.Here.HalfH+14)
                 {
+                    var point=new V(x,y);
+                    if(game.Here.Notch(point) || !game.Here.ClearOfDoors(point,34)) continue;
                     int bob = (int)(2*Math.Sin(x+y+game.Time*10));
                     LampLight(x,y,22,Gold);
                     Oval(x,y-3,5,6,0xf2692f);
@@ -101,6 +103,7 @@ namespace DesktopRogue
             {
                 int x=game.Here.Left+8+(i*173)%(2*game.Here.HalfW-16);
                 int y=game.Here.Bottom-8-(int)((game.Time*8+i*53)%(2*game.Here.HalfH-16));
+                if(game.Here.Notch(new V(x,y))) continue;
                 Box(x,y,1+i%2,1,Gold,120+(int)(100*Math.Sin(i+game.Time*2)));
             }
             foreach (var rock in game.Here.Rocks)
@@ -285,6 +288,22 @@ namespace DesktopRogue
                 int x=118+room.X*22,y=140+room.Y*19;
                 var (w,h)=MapSize(room.Shape);
                 int color=game.Here==room?Gold:RoomColor(room);
+                if(room.Cells>1)
+                {
+                    // Paint all connected cells in two passes to remove interior borders.
+                    for(int pass=0;pass<2;pass++)
+                    for(int j=0;j<room.Cells;j++)
+                    {
+                        var (u,v)=room.Cell(j);
+                        bool left=room.Occupies(u-1,v),up=room.Occupies(u,v-1);
+                        int l=118+u*22-(left?11:9-pass),t=140+v*19-(up?9:8-pass);
+                        int right=118+u*22+(room.Occupies(u+1,v)?11:10-pass);
+                        int bottom=140+v*19+(room.Occupies(u,v+1)?10:9-pass);
+                        Box(l,t,right-l,bottom-t,pass==0?color:Ink);
+                        if(pass==1 && room.Visited) Box(l,t,right-l,bottom-t,color,game.Here==room?108:70);
+                    }
+                    continue;
+                }
                 if(game.Here==room) Box(x-w-1,y-h-1,w*2+3,h*2+3,Gold);
                 Box(x-w,y-h,w*2+1,h*2+1,color);
                 Box(x-w+1,y-h+1,w*2-1,h*2-1,Ink);
@@ -402,7 +421,15 @@ namespace DesktopRogue
                 int width=room.Shape==RoomShape.Shaft?3:5;
                 if(room.Visited && room.Exits[1]!=null && !room.Exits[1].Sealed) Box(x+2,y,2,1,0x8191ac);
                 if(room.Visited && room.Exits[2]!=null && !room.Exits[2].Sealed) Box(x,y+1,1,2,0x8191ac);
-                Box(x-width/2,y-1,width,2,RoomColor(room),room.Visited?255:122);
+                for(int j=0;j<room.Cells;j++)
+                {
+                    var (u,v)=room.Cell(j);
+                    int px=449+u*6,py=16+v*3;
+                    int hue=room==game.Here?Gold:RoomColor(room),a=room.Visited?255:122;
+                    Box(px-width/2,py-1,width,2,hue,a);
+                    if(room.Occupies(u+1,v)) Box(px+2,py-1,3,2,hue,a);
+                    if(room.Occupies(u,v+1)) Box(px-width/2,py+1,width,1,hue,a);
+                }
             }
             Box(447+game.Here.X*6,15+game.Here.Y*3,5,3,Gold);
             Box(448+game.Here.X*6,16+game.Here.Y*3,3,1,Ink);

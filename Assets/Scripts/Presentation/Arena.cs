@@ -131,12 +131,13 @@ namespace DesktopRogue
             foreach(int x in new[]{l+18,r-18})
             for(int y=t+18;y<=b-13;y+=rng.Next(32,56))
             {
-                if(Math.Abs(y-168)<28) continue;
+                if(Math.Abs(y-cached.Door(1).Y)<28) continue;
                 Garden(x+rng.Next(-4,4),y,region,rng);
             }
             foreach(int x in new[]{240-lamp,240+lamp})
             foreach(int y in new[]{t-16,b-2})
             {
+                if(!cached.ClearOfDoors(new V(x,y),34)) continue;
                 Glow(x,y,64,0xff7e25);
                 Glow(x,y,31,0xffb835);
                 Box(x-3,y,6,9,Ink);
@@ -145,6 +146,36 @@ namespace DesktopRogue
                 Box(x-5,y+2,10,1,Gold);
                 Box(x-1,y+5,2,3,Gold);
             }
+            if(cached.Shape==RoomShape.Elbow) InnerWall();
+        }
+
+        void InnerWall()
+        {
+            int sx=cached.ExtX,sy=cached.ExtY;
+            int x=240+sx*Room.CutX,y=168+sy*Room.CutY;
+            int w=cached.HalfW-Room.CutX,h=cached.HalfH-Room.CutY;
+            // Draw from the concave corner into the missing quadrant in any orientation.
+            int X(int u,int width) => x+sx*u-(sx<0?width:0);
+            int Y(int v,int height) => y+sy*v-(sy<0?height:0);
+            Box(X(0,w+33),Y(0,h+36),w+33,h+36,0x090d1a);
+            for(int u=0;u<w+25;u+=23)
+            for(int v=0;v<h+28;v+=14)
+            {
+                int px=X(u,23),py=Y(v,14);
+                if(u<23 || v<28) Block(px,py,23,14,stone);
+                else Box(px,py,22,13,stone,20+(u+v)%17);
+            }
+            Box(X(0,w),Y(4,2),w,2,Ink,200);
+            Box(X(4,2),Y(0,h),2,h,Ink,200);
+            for(int u=19;u<w;u+=46) Inlay(x+u*sx,y+15*sy,3,accent,165);
+            for(int v=44;v<h;v+=28) Inlay(x+12*sx,y+sy*v,3,accent,165);
+            int cx=x+sx*11,cy=y+sy*13;
+            Block(cx-14,cy-15,28,30,stone);
+            Block(cx-10,cy-11,20,22,Ink);
+            Glow(cx,cy,30,accent);
+            Inlay(cx,cy,7,Gold,210);
+            Inlay(cx,cy,5,Ink,255);
+            Inlay(cx,cy,3,accent,255);
         }
 
         void Inlay(int x,int y,int size,int hue,int alpha)

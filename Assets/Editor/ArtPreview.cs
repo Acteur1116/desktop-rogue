@@ -20,9 +20,13 @@ namespace DesktopRogue
             {
                 var room=game.Rooms.First(r=>r.Kind==RoomKind.Battle && r.Shape==shape);
                 game.Here=room;
-                game.Player=new V(240-room.PanX,168-room.PanY);
+                game.Player=shape==RoomShape.Elbow?Room.Center:new V(240-room.PanX,168-room.PanY);
                 Capture(view,game,shape.ToString());
             }
+            foreach(var r in game.Rooms) r.Visited=true;
+            game.Here=game.Rooms.First(r=>r.Shape==RoomShape.Elbow);
+            game.State=Phase.Atlas;
+            Capture(view,game,"Floor");
             // Visit each palette using the same portals as a normal run.
             for(int branch=0;branch<=1;branch++)
             {

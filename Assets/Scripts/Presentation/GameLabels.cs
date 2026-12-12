@@ -160,7 +160,7 @@ namespace DesktopRogue
             }
             string shape=game.Here.Shape switch {
                 RoomShape.Nook=>"小室",RoomShape.Gallery=>"横廊",RoomShape.Shaft=>"纵廊",
-                RoomShape.Hall=>"大厅",_=>"标准间"
+                RoomShape.Hall=>"大厅",RoomShape.Elbow=>"L形房",_=>"标准间"
             };
             TextAt(shape+"   ·   已探索 "+game.Rooms.Count(r=>r.Visited)+" / "+game.Rooms.Count,119,254,9,Mint);
             TextAt("试：清战斗房取钥匙  ·  秘：震爆破墙",119,239,8,0xd3cbdc);

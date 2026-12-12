@@ -21,7 +21,7 @@ namespace DesktopRogue
             for (int y=-h; y<=h; y++)
             {
                 var p=Room.Center+new V(x*6,y*6);
-                if (room.Rocks.All(r=>(r-p).Length>20)) open.Add((x,y));
+                if (room.Inside(p,8) && room.Rocks.All(r=>(r-p).Length>20)) open.Add((x,y));
             }
             var todo = new Queue<(int x, int y)>();
             Require(open.Remove((0,0)),"blocked reward");
@@ -39,6 +39,11 @@ namespace DesktopRogue
             }
             foreach (var p in new[]{(-w,0),(w,0),(0,h),(0,-h),(-5,0),(5,0),(0,5)})
                 Require(visited.Contains(p),"blocked door or loot");
+            for(int d=0;d<4;d++)
+            {
+                V landing=room.Door(d)-Room.Directions[d]*13-Room.Center;
+                Require(visited.Contains(((int)Math.Round(landing.X/6),(int)Math.Round(landing.Y/6))),"blocked landing");
+            }
         }
 
         static void Maps()
@@ -50,8 +55,8 @@ namespace DesktopRogue
             {
                 var rooms = Dungeon.Generate(new Random(seed), f, branch);
                 var replay = Dungeon.Generate(new Random(seed), f, branch);
-                Require(rooms.Select(r => new { r.Seed, r.X, r.Y, r.Kind, r.Shape })
-                    .SequenceEqual(replay.Select(r => new { r.Seed, r.X, r.Y, r.Kind, r.Shape })), "seed replay");
+                Require(rooms.Select(r => new { r.Seed, r.X, r.Y, r.Kind, r.Shape,r.ExtX,r.ExtY })
+                    .SequenceEqual(replay.Select(r => new { r.Seed, r.X, r.Y, r.Kind, r.Shape,r.ExtX,r.ExtY })), "seed replay");
                 var reached = new HashSet<Room> { rooms[0] };
                 var queue = new Queue<Room>(reached);
                 while (queue.Count > 0)
@@ -66,7 +71,7 @@ namespace DesktopRogue
                     }
                     if (room.Kind == RoomKind.Battle)
                     {
-                        var layout=room.Shape+":"+string.Join("|",room.Rocks.Select(p=>p.X+","+p.Y));
+                        var layout=room.Shape+":"+room.ExtX+","+room.ExtY+":"+string.Join("|",room.Rocks.Select(p=>p.X+","+p.Y));
                         if (layouts.Add(layout)) Walkable(room);
                         Require(room.Enemies.Count >= 3 && room.Enemies.All(e =>
                             room.Inside(e.Pos,8) && room.ClearOfDoors(e.Pos,58)), "enemy at entrance");
@@ -77,8 +82,22 @@ namespace DesktopRogue
                         Require(room.Enemies.All(e => (e.Pos-rock).Length > 19), "spawn overlap");
                 }
                 Require(reached.Count == Dungeon.Count(f) && reached.Count == rooms.Count,"unreachable");
-                Require(rooms.Select(r=>r.Shape).Distinct().Count()==5,"room variety");
-                Require(rooms.Select(r=>(r.X,r.Y)).Distinct().Count()==rooms.Count,"map overlap");
+                Require(rooms.Select(r=>r.Shape).Distinct().Count()==6,"room variety");
+                var cells=new HashSet<(int,int)>();
+                foreach(var r in rooms)
+                {
+                    for(int i=0;i<r.Cells;i++)
+                    {
+                        var (x,y)=r.Cell(i);
+                        Require(Math.Abs(x)<=Dungeon.Radius && Math.Abs(y)<=Dungeon.Radius &&
+                            cells.Add((x,y)),"map overlap or out of bounds");
+                    }
+                    for(int d=0;d<4;d++)
+                        if(r.Exits[d]!=null) Require(!r.Occupies(r.X+(int)Room.Directions[d].X,
+                            r.Y+(int)Room.Directions[d].Y),"door within footprint");
+                    Require(r.Rocks.Concat(r.Patches).All(p=>r.Inside(p,10)),"obstacle in void");
+                }
+                Require(cells.Count==rooms.Count+7,"multi-cell coverage");
                 var trial=rooms.Single(r=>r.Kind==RoomKind.Trial);
                 Require(trial.Exits.Count(n=>n!=null)==1 && !trial.Clear && trial.Wave==1,"optional trial");
                 var secret = rooms.Single(r => r.Kind==RoomKind.Secret);
@@ -103,7 +122,7 @@ namespace DesktopRogue
             chamber.Drops.Clear();
             chamber.Rocks.Clear();
             chamber.Kind = RoomKind.Battle;
-            chamber.Enemies.Add(new Enemy(Monster.Wisp,new V(240,180),1,1));
+            chamber.Enemies.Add(new Enemy(Monster.Wisp,chamber.Door(2)-new V(0,83),1,1));
             for (int i = 0; i < 8; i++) game.Tick(new V(0,1),Zero,false);
             Require(game.Here == chamber, "locked door");
             for (int i = 0; i < 60; i++) game.Tick(Zero,new V(0,-1),false);
@@ -426,6 +445,10 @@ namespace DesktopRogue
 
         static void ScrollAndRestore()
         {
+            var legacy=new Game(1604,Hero.Lantern,false,true);
+            var restored=Game.Restore(legacy.Snapshot());
+            Require(restored.Rooms.Count==16 && restored.Rooms.All(r=>r.Cells==1) &&
+                restored.Rooms.Any(r=>r.Shape==RoomShape.Hall),"v1.2 footprint changed");
             var view=new PixelScene();
             foreach(RoomShape shape in Enum.GetValues(typeof(RoomShape)))
             {
