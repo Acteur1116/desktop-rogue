@@ -34,8 +34,8 @@ namespace DesktopRogue
         public void Draw(Game game,bool journal=false,int cursor=-1)
         {
             if (cached != game.Here) BuildArena(game);
-            pixels = Frame;
-            Array.Copy(arena, Frame, Frame.Length);
+            Follow(game);
+            if(game.Book>=0 || game.State==Phase.Select) offsetX=offsetY=0;
             if(game.Book>=0)
             {
                 Box(0,0,Width,Height,Ink,240);
@@ -86,8 +86,9 @@ namespace DesktopRogue
             }
             Doors(game.Here);
             TerrainArt(game);
-            for(int x=100;x<=380;x+=280)
-                for(int y=53;y<=265;y+=212)
+            int lamp=game.Here.HalfW*2/3;
+            for(int x=240-lamp;x<=240+lamp;x+=2*lamp)
+                for(int y=game.Here.Top-16;y<=game.Here.Bottom-2;y+=2*game.Here.HalfH+14)
                 {
                     int bob = (int)(2*Math.Sin(x+y+game.Time*10));
                     LampLight(x,y,22,Gold);
@@ -98,7 +99,8 @@ namespace DesktopRogue
                 }
             for (int i = 0; i < 26; i++)
             {
-                int x = 42+(i*173)%390, y = 258-(int)((game.Time*8+i*53)%177);
+                int x=game.Here.Left+8+(i*173)%(2*game.Here.HalfW-16);
+                int y=game.Here.Bottom-8-(int)((game.Time*8+i*53)%(2*game.Here.HalfH-16));
                 Box(x,y,1+i%2,1,Gold,120+(int)(100*Math.Sin(i+game.Time*2)));
             }
             foreach (var rock in game.Here.Rocks)
@@ -172,6 +174,8 @@ namespace DesktopRogue
                 }
             }
             foreach (var p in game.Sparks) Box((int)p.Pos.X,(int)p.Pos.Y,2,2,p.Color);
+            EdgeHints(game);
+            offsetX=offsetY=0;
             Hud(game);
             if (game.State != Phase.Playing) Box(0,0,480,300,Ink,224);
             if (game.State == Phase.Atlas) Atlas(game);
@@ -226,27 +230,69 @@ namespace DesktopRogue
             Box(0,271,Width,1,Catalog.Heroes[(int)game.Character].Color,144);
         }
 
+        // Draw off-camera targets at the edge of the playfield, never on top of the HUD.
+        void EdgeHints(Game game)
+        {
+            if(game.Here.PanX==0 && game.Here.PanY==0) return;
+            void Point(V pos,int color)
+            {
+                int x=(int)pos.X+offsetX,y=(int)pos.Y+offsetY;
+                if(x>=7 && x<473 && y>=39 && y<276) return;
+                int u=Math.Max(9,Math.Min(471,x))-offsetX;
+                int v=Math.Max(42,Math.Min(273,y))-offsetY;
+                int dx=x<7?-1:x>=473?1:0,dy=dx!=0?0:y<39?-1:1;
+                Oval(u,v,7,7,Ink,215);
+                for(int i=-3;i<=3;i++)
+                {
+                    int k=2-Math.Abs(i);
+                    Box(u+dx*k+dy*i-1,v+dy*k+dx*i-1,3,3,color);
+                }
+            }
+            if(!game.Here.Clear)
+            {
+                foreach(var e in game.Here.Enemies) Point(e.Pos,Red);
+                return;
+            }
+            for(int d=0;d<4;d++)
+            {
+                var room=game.Here.Exits[d];
+                if(room!=null && !room.Sealed) Point(game.Here.Door(d),RoomColor(room));
+            }
+            foreach(var item in game.Here.Drops) Point(item.Pos,Gold);
+        }
+
+        static (int,int) MapSize(RoomShape shape) => shape switch {
+            RoomShape.Nook=>(5,5), RoomShape.Gallery=>(9,5), RoomShape.Shaft=>(5,8),
+            RoomShape.Hall=>(9,8), _=>(7,6)
+        };
+
         void Atlas(Game game)
         {
-            Box(19,55,199,169,0x151c29);
-            for(int x=0;x<5;x++)
-            for(int y=0;y<5;y++) Box(117+(x-2)*37,139+(y-2)*31,3,3,0x374356);
+            Box(17,54,204,173,0x151c29);
+            for(int i=-4;i<=4;i++)
+            for(int j=-4;j<=4;j++) Box(117+i*22,139+j*19,2,2,0x374356);
+            foreach(var room in game.Rooms)
+            {
+                if(!room.Visited || room.Sealed) continue;
+                int x=118+room.X*22,y=140+room.Y*19;
+                for(int i=0;i<4;i++)
+                {
+                    var n=room.Exits[i];
+                    if(n==null || n.Sealed) continue;
+                    Box(Math.Min(x,118+n.X*22)-1,Math.Min(y,140+n.Y*19)-1,
+                        n.X==room.X?3:23,n.Y==room.Y?3:20,0x7588a1);
+                }
+            }
             foreach(var room in game.Rooms)
             {
                 if(!Visible(room)) continue;
-                int x=118+room.X*37,y=140+room.Y*31;
-                for(int i=0;i<4;i++)
-                {
-                    var next=room.Exits[i];
-                    if(next == null || next.Sealed || !room.Visited) continue;
-                    var dir=Room.Directions[i];
-                    Box(x+(int)dir.X*18-5,y+(int)dir.Y*15-6,11,12,0x536380);
-                }
-                int color=RoomColor(room);
-                if(game.Here==room) Box(x-16,y-12,32,24,Gold);
-                Box(x-14,y-10,28,20,color);
-                Box(x-12,y-8,24,16,Ink);
-                if(room.Visited) Box(x-12,y-8,24,16,color,70);
+                int x=118+room.X*22,y=140+room.Y*19;
+                var (w,h)=MapSize(room.Shape);
+                int color=game.Here==room?Gold:RoomColor(room);
+                if(game.Here==room) Box(x-w-1,y-h-1,w*2+3,h*2+3,Gold);
+                Box(x-w,y-h,w*2+1,h*2+1,color);
+                Box(x-w+1,y-h+1,w*2-1,h*2-1,Ink);
+                if(room.Visited) Box(x-w+1,y-h+1,w*2-1,h*2-1,color,70);
             }
             Box(228,55,1,169,Gold,96);
         }
@@ -321,16 +367,14 @@ namespace DesktopRogue
             foreach (var room in game.Rooms)
             {
                 if (!Visible(room)) continue;
-                int x = 448+room.X*10, y = 16+room.Y*6;
-                for (int i = 0; i < 4; i++)
-                {
-                    if (room.Exits[i] == null || room.Exits[i].Sealed || !room.Visited) continue;
-                    Box(x+(int)Room.Directions[i].X*5-1,y+(int)Room.Directions[i].Y*3-1,3,2,0x626480);
-                }
-                Box(x-4,y-2,8,5,room == game.Here ? 0xffffff : RoomColor(room),room.Visited ? 255 : 146);
-                if (!room.Visited) Box(x-3,y-1,6,3,Ink);
-                if (room == game.Here) Box(x-2,y-1,4,3,0x28636b);
+                int x=449+room.X*6, y=16+room.Y*3;
+                int width=room.Shape==RoomShape.Shaft?3:5;
+                if(room.Visited && room.Exits[1]!=null && !room.Exits[1].Sealed) Box(x+2,y,2,1,0x8191ac);
+                if(room.Visited && room.Exits[2]!=null && !room.Exits[2].Sealed) Box(x,y+1,1,2,0x8191ac);
+                Box(x-width/2,y-1,width,2,RoomColor(room),room.Visited?255:122);
             }
+            Box(447+game.Here.X*6,15+game.Here.Y*3,5,3,Gold);
+            Box(448+game.Here.X*6,16+game.Here.Y*3,3,1,Ink);
             if (game.Intro)
             {
                 for (int side = -1; side < 2; side+=2)

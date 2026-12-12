@@ -77,7 +77,7 @@ namespace DesktopRogue
             for(int i=1;i<=250;i++)
             {
                 V p=Player+dir*(2*i);
-                if(p.X<33 || p.X>447 || p.Y<69 || p.Y>267 || Blocked(p,2)) break;
+                if(!Here.Inside(p,0) || Blocked(p,2)) break;
                 end=p;
             }
             Trace(Player,end,ignite?0xff9452:0xffda63);

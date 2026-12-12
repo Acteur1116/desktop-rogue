@@ -245,7 +245,7 @@ namespace DesktopRogue
                 for (int i = 1; i <= 15; i++)
                 {
                     var p = enemy.Pos + enemy.Velocity * (.035f*i);
-                    if (p.X > 33 && p.X < 447 && p.Y > 69 && p.Y < 267)
+                    if (game.Here.Inside(p,1))
                         Box((int)p.X,(int)p.Y,3,2,Red);
                 }
                 x += (int)(2*Math.Sin(game.Time*55));

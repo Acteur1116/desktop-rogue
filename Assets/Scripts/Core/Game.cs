@@ -93,8 +93,12 @@ namespace DesktopRogue
             (Haste > 0 ? .55f : 1)*(1+.25f*Count(Relic.Heavy)));
         public int Speed => Stats.Speed + Bonus(Relic.Bell) + (Here!=null && !Here.Clear?Bonus(Relic.Sprint):0);
 
-        public Game(int seed, Hero character = Hero.Lantern)
+        readonly bool classic;
+        public Game(int seed, Hero character = Hero.Lantern) : this(seed,character,false) { }
+
+        internal Game(int seed, Hero character,bool classic)
         {
+            this.classic=classic;
             Character = character;
             Hp = MaxHp = Stats.Hp;
             Active = Stats.Active;
@@ -109,7 +113,7 @@ namespace DesktopRogue
             ReleaseFloor();
             Location = Catalog.Route(++Floor,branch);
             if (branch == 1) Branches |= 1 << (Floor-2);
-            Rooms = Dungeon.Generate(rng, Floor,branch,enemies);
+            Rooms = Dungeon.Generate(rng,Floor,branch,enemies,classic);
             Shield = Bonus(Relic.Halo);
             Hp=Math.Min(MaxHp,Hp+Bonus(Relic.Alms));
             Enter(Rooms[0], Room.Center);
@@ -247,7 +251,7 @@ namespace DesktopRogue
                 for (int i=0; i<4; i++)
                 {
                     var neighbor = Here.Exits[i];
-                    if (neighbor != null && neighbor.Sealed && (Room.Doors[i]-Player).Length <= 84)
+                    if (neighbor != null && neighbor.Sealed && (Here.Door(i)-Player).Length <= 84)
                     {
                         neighbor.Sealed = false;
                         Events |= Cue.Secret;
@@ -292,10 +296,10 @@ namespace DesktopRogue
             }
         }
 
-        static V Constrain(V p, int radius)
+        V Constrain(V p, int radius)
         {
-            return new V(Math.Max(33 + radius, Math.Min(447 - radius, p.X)),
-                         Math.Max(69 + radius, Math.Min(267 - radius, p.Y)));
+            return new V(Math.Max(Here.Left + radius, Math.Min(Here.Right - radius, p.X)),
+                         Math.Max(Here.Top + radius, Math.Min(Here.Bottom - radius, p.Y)));
         }
 
         bool Blocked(V p, float radius)
@@ -318,7 +322,7 @@ namespace DesktopRogue
             for (int i = 0; i < 4; i++)
             {
                 Room next = Here.Exits[i];
-                V d = Room.Directions[i], diff = Room.Doors[i] - Player;
+                V d = Room.Directions[i], diff = Here.Door(i) - Player;
                 if (next == null || next.Sealed || d.X * move.X + d.Y * move.Y <= 0) continue;
                 if (Math.Abs(diff.X * d.X + diff.Y * d.Y) > 7.1f || diff.Length > 19) continue;
                 if(next.Kind==RoomKind.Trial && !next.Visited && !HasKey)
@@ -326,7 +330,7 @@ namespace DesktopRogue
                     Notify("试炼锁门  ·  清理一间普通战斗房获得钥匙");
                     return false;
                 }
-                Enter(next, Room.Doors[(i + 2) % 4] + d * 13);
+                Enter(next, next.Door((i+2)%4) + d * 13);
                 return true;
             }
             return false;
@@ -369,8 +373,8 @@ namespace DesktopRogue
                 }
                 s.Pos += s.Speed * Step;
                 s.Life -= Step;
-                bool wallX = s.Pos.X < 33 || s.Pos.X > 447;
-                bool wallY = s.Pos.Y < 69 || s.Pos.Y > 267;
+                bool wallX = s.Pos.X < Here.Left || s.Pos.X > Here.Right;
+                bool wallY = s.Pos.Y < Here.Top || s.Pos.Y > Here.Bottom;
                 if ((wallX || wallY) && s.Bounces > 0)
                 {
                     if (wallX) s.Speed.X *= -1;
@@ -716,9 +720,10 @@ namespace DesktopRogue
             var vault=Rooms.Find(r=>r.Kind==RoomKind.Vault);
             if(vault!=null) return vault;
             vault=new Room {Kind=RoomKind.Vault,Seed=Rooms[0].Seed^0x5be7};
-            for(int n=0;n<25;n++)
+            int radius=classic?2:Dungeon.Radius, width=radius*2+1;
+            for(int n=0;n<width*width;n++)
             {
-                vault.X=n%5-2; vault.Y=n/5-2;
+                vault.X=n%width-radius; vault.Y=n/width-radius;
                 if(!Rooms.Exists(r=>r.X==vault.X && r.Y==vault.Y)) break;
             }
             vault.Enemies.Add(enemies.Rent().Reset(Monster.Chime,new V(240,111),Floor,1.4f));

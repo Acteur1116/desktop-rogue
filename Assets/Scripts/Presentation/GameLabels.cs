@@ -156,8 +156,13 @@ namespace DesktopRogue
             {
                 if (r.Sealed || (!r.Visited && !r.Exits.Any(n => n != null && n.Visited))) continue;
                 string label = r == game.Here ? "你" : RoomNames[(int)r.Kind];
-                TextAt(label,118+r.X*37,140+r.Y*31,9,r==game.Here?Gold:0xf1e6db,true);
+                TextAt(label,118+r.X*22,140+r.Y*19,8,r==game.Here?Gold:0xf1e6db,true);
             }
+            string shape=game.Here.Shape switch {
+                RoomShape.Nook=>"小室",RoomShape.Gallery=>"横廊",RoomShape.Shaft=>"纵廊",
+                RoomShape.Hall=>"大厅",_=>"标准间"
+            };
+            TextAt(shape+"   ·   已探索 "+game.Rooms.Count(r=>r.Visited)+" / "+game.Rooms.Count,119,254,9,Mint);
             TextAt("试：清战斗房取钥匙  ·  秘：震爆破墙",119,239,8,0xd3cbdc);
             TextAt(game.Stats.Name + "   /   遗物  "+game.RelicCount,350,30,12,game.Stats.Color,true);
             var a = Catalog.Charms[(int)game.Active];

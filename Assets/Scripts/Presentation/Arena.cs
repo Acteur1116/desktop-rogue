@@ -32,13 +32,16 @@ namespace DesktopRogue
             stone = MutedStone(game.Area.Stone);
             moss = game.Area.Moss;
             accent = game.Area.Accent;
-            pixels = arena;
+            CacheTerrain(cached);
+            int l=cached.Left,t=cached.Top,r=cached.Right,b=cached.Bottom;
+            int w=r-l,h=b-t;
+            int lamp=cached.HalfW*2/3;
             {
-                Box(0,0,Width,Height,Ink);
-                Box(32,66,416,204,tile);
-                for (int y = 68; y < 270; y += 20)
+                Box(-offsetX,-offsetY,pitch,rows,Ink);
+                Box(l,t,w,h,tile);
+                for (int y = t; y < b; y += 20)
                 {
-                    for (int x = 16 + (y/20%2)*16; x < 448; x += 32)
+                    for (int x = l-16 + ((y-t)/20%2)*16; x < r; x += 32)
                     {
                         Box(x,y,31,19,0x081429,rng.Next(0,42));
                         Box(x,y+19,32,1,Ink,55);
@@ -56,7 +59,7 @@ namespace DesktopRogue
                     }
                 }
                 for (int i = 0; i < 470; i++)
-                    Box(rng.Next(33,445),rng.Next(69,265),rng.Next(1,4),rng.Next(1,3),
+                    Box(rng.Next(l,r-2),rng.Next(t,b-2),rng.Next(1,4),rng.Next(1,3),
                         i%3 == 0 ? 0xe6ffe3 : Ink, i%3 == 0 ? 18 : 75);
                 if (cached.Kind != RoomKind.Battle)
                 {
@@ -64,49 +67,49 @@ namespace DesktopRogue
                         for (int a = 0; a < 360; a++)
                         {
                             double rad = a * Math.PI / 180;
-                            int r = j == 0 ? 41 : j == 1 ? 38 : 27;
+                            int radius = j == 0 ? 41 : j == 1 ? 38 : 27;
                             if (j == 2 && a % 15 != 0) continue;
-                            Box(240+(int)(r*Math.Cos(rad)),168+(int)(r*Math.Sin(rad)),
+                            Box(240+(int)(radius*Math.Cos(rad)),168+(int)(radius*Math.Sin(rad)),
                                 2,2,accent,52);
                         }
                 }
                 for (int j = 0; j < 12; j++)
                 {
-                    Box(32+j*2,68+j*2,416-j*4,1,Ink,120-j*9);
-                    Box(32+j,267-j,416-j*2,1,Ink,135-j*10);
-                    Box(32+j,68,1,200,Ink,130-j*10);
-                    Box(447-j,68,1,200,Ink,130-j*10);
+                    Box(l+j*2,t+j*2,w-j*4,1,Ink,120-j*9);
+                    Box(l+j,b-j,w-j*2,1,Ink,135-j*10);
+                    Box(l+j,t,1,h,Ink,130-j*10);
+                    Box(r-j,t,1,h,Ink,130-j*10);
                 }
-                Box(0,35,480,33,0x171b2b);
-                for (int y = 36; y < 66; y += 10)
-                    for (int x = y == 46 ? -10 : 0; x < 480; x += 24)
+                Box(l-26,t-34,w+52,34,0x171b2b);
+                for (int y = t-33; y < t-3; y += 10)
+                    for (int x = l-(y==t-23?34:24); x < r+24; x += 24)
                         Block(x,y,24,11,stone - rng.Next(0,16)*0x010101);
-                for (int x = 0; x < 480; x += 30)
+                for (int x = l-24; x < r+18; x += 30)
                 {
-                    Block(x,33,30,9,stone);
-                    Block(x,268,30,14,stone);
+                    Block(x,t-36,30,9,stone);
+                    Block(x,b+1,30,14,stone);
                 }
-                for (int y = 40; y < 268; y += 19)
+                for (int y = t-29; y < b; y += 19)
                 {
-                    Block(7,y,26,20,stone);
-                    Block(447,y,26,20,stone);
+                    Block(l-26,y,26,20,stone);
+                    Block(r,y,26,20,stone);
                 }
-                foreach (int x in new[] { 20,100,380,460 })
+                foreach (int x in new[] { l-13,240-lamp,240+lamp,r+13 })
                 {
-                    Block(x-9,40,18,27,stone);
-                    Block(x-12,36,24,8,stone);
-                    Block(x-12,61,24,9,stone);
-                    Box(x-5,45,2,16,Ink,114);
-                    Box(x+3,45,2,16,Ink,114);
+                    Block(x-9,t-29,18,27,stone);
+                    Block(x-12,t-33,24,8,stone);
+                    Block(x-12,t-8,24,9,stone);
+                    Box(x-5,t-24,2,16,Ink,114);
+                    Box(x+3,t-24,2,16,Ink,114);
                 }
                 for (int i = 0; i < 90; i++)
                 {
-                    int x = rng.Next(12,468);
-                    if (Math.Abs(x-240) < 29 || Math.Abs(x-100)<12 || Math.Abs(x-380)<12) continue;
+                    int x = rng.Next(l-18,r+18);
+                    if (Math.Abs(x-240) < 29 || Math.Abs(Math.Abs(x-240)-lamp)<12) continue;
                     int n = rng.Next(1,10);
                     for (int j = 0; j < n; j++)
                     {
-                        int y = 35 + j*3;
+                        int y = t-34 + j*3;
                         Box(x,y,2,4,Ink);
                         Box(x+(j%2 == 0 ? -2 : 1),y,3,3,moss);
                         Box(x+(j%2 == 0 ? -2 : 1),y,2,1,accent,135);
@@ -114,14 +117,14 @@ namespace DesktopRogue
                 }
                 for (int i = 0; i < 220; i++)
                 {
-                    int x = rng.Next(35,445), y = rng.Next(2)==0 ? rng.Next(69,79) : rng.Next(257,268);
+                    int x = rng.Next(l+2,r-2), y = rng.Next(2)==0 ? rng.Next(t,t+10) : rng.Next(b-10,b);
                     if (Math.Abs(x-240) < 28) continue;
                     Box(x,y,4,2,Ink,125);
                     Box(x,y-2,2,3,moss);
                     Box(x+2,y-4,1,4,accent,170);
                 }
-                foreach (int x in new[] { 60,420 })
-                    foreach (int y in new[] { 87,246 })
+                foreach (int x in new[] { l+27,r-27 })
+                    foreach (int y in new[] { t+18,b-21 })
                     {
                         Oval(x,y,12,4,Ink,160);
                         Box(x-5,y-8,2,8,0xffdab4);
@@ -131,8 +134,8 @@ namespace DesktopRogue
                         Box(x+3,y-3,2,4,0xffdab4);
                         Box(x+1,y-5,6,3,0xe35d51);
                     }
-                foreach (int x in new[] { 100,380 })
-                    foreach (int y in new[] { 53,265 })
+                foreach (int x in new[] { 240-lamp,240+lamp })
+                    foreach (int y in new[] { t-16,b-2 })
                     {
                         Glow(x,y,49,0xffa534);
                         Box(x-3,y,6,9,Ink);
@@ -149,7 +152,7 @@ namespace DesktopRogue
                 Room target = room.Exits[i];
                 if (target == null) continue;
                 int hue = RoomColor(target);
-                V p = Room.Doors[i];
+                V p = room.Door(i);
                 originX = (int)p.X;
                 originY = (int)p.Y;
                 rotation = i;

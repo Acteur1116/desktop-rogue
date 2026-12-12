@@ -7,6 +7,9 @@ namespace DesktopRogue
     // The immutable room graph is regenerated, then all mutable room data is restored.
     internal sealed partial class Game
     {
+        // Branches uses four low bits. Older checkpoints have no generation flag.
+        const int ExpandedMap=1<<16;
+
         public byte[] Snapshot()
         {
             if (!Here.Clear || State==Phase.Lost || State==Phase.Won || State==Phase.Select)
@@ -16,7 +19,7 @@ namespace DesktopRogue
             w.Write(Seed);
             w.Write((int)Character);
             w.Write(Floor);
-            w.Write(Branches);
+            w.Write(Branches | (classic?0:ExpandedMap));
             // A negative index signals that the optional final room has been visited.
             bool trial=Rooms.Find(r=>r.Kind==RoomKind.Trial).Visited;
             int index=Rooms.IndexOf(Here);
@@ -64,9 +67,13 @@ namespace DesktopRogue
                 if(!(v>=low && v<=high)) throw new InvalidDataException("Invalid time or position.");
                 return v;
             }
-            V Position() => new V(Scalar(33,447),Scalar(69,267));
-            var game=new Game(r.ReadInt32(),(Hero)Number(Catalog.Heroes.Length-1));
-            int floor=Number(Catalog.LastFloor,1), branches=Number((1<<(floor-1))-1);
+            V Position(Room room) => new V(Scalar(room.Left,room.Right),Scalar(room.Top,room.Bottom));
+            int seed=r.ReadInt32();
+            var hero=(Hero)Number(Catalog.Heroes.Length-1);
+            int floor=Number(Catalog.LastFloor,1), flags=r.ReadInt32();
+            int branches=flags & ~ExpandedMap;
+            if(branches<0 || branches>=(1<<(floor-1))) throw new InvalidDataException("Invalid route.");
+            var game=new Game(seed,hero,(flags & ExpandedMap)==0);
             for(int f=2;f<=floor;f++) game.NextFloor((branches>>(f-2))&1);
             int index=r.ReadInt32();
             bool trial=index<0;
@@ -78,7 +85,7 @@ namespace DesktopRogue
             }
             if(index>=game.Rooms.Count-(trial?0:1)) throw new InvalidDataException("Invalid room index.");
             game.Here=game.Rooms[index];
-            game.Player=Position();
+            game.Player=Position(game.Here);
             game.Hp=Number(100,1); game.MaxHp=Number(100,game.Hp); game.Shield=Number(100);
             game.Coins=Number(10000); game.Bombs=Number(1000); game.Kills=Number(10000);
             game.Active=(Charm)Number(Catalog.Charms.Length-1);
@@ -107,7 +114,7 @@ namespace DesktopRogue
                     throw new InvalidDataException("Invalid sealed room.");
                 int rocks=Number(32);
                 room.Rocks.Clear();
-                for(int i=0;i<rocks;i++) room.Rocks.Add(Position());
+                for(int i=0;i<rocks;i++) room.Rocks.Add(Position(room));
                 int drops=Number(100);
                 room.Drops.Clear();
                 for(int i=0;i<drops;i++)
@@ -118,7 +125,7 @@ namespace DesktopRogue
                     if(kind==Loot.Gate && (room.Kind==RoomKind.Secret?id!=0:room.Kind!=RoomKind.Vault || id==0))
                         throw new InvalidDataException("Invalid gateway.");
                     int price=Number(5);
-                    room.Drops.Add(new Drop(kind,Position(),price,id));
+                    room.Drops.Add(new Drop(kind,Position(room),price,id));
                 }
             }
             var vault=game.Rooms.Find(r=>r.Kind==RoomKind.Vault);

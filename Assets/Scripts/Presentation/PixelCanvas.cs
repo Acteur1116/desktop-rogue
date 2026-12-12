@@ -8,7 +8,35 @@ namespace DesktopRogue
         public const int Width = 480, Height = 300;
         const int Ink = 0x10131f, Gold = 0xffd582, Mint = 0x6fffe0, Red = 0xff5362;
         public readonly uint[] Frame = new uint[Width * Height];
-        readonly uint[] arena = new uint[Width * Height];
+        uint[] arena=Array.Empty<uint>();
+        int pitch=Width,rows=Height,offsetX,offsetY;
+        void CacheTerrain(Room room)
+        {
+            offsetX=room.PanX;
+            offsetY=room.PanY;
+            pitch=Width+2*offsetX;
+            rows=Height+2*offsetY;
+            if(arena.Length<pitch*rows) arena=new uint[pitch*rows];
+            pixels=arena;
+        }
+
+        void Follow(Game game)
+        {
+            var room=game.Here;
+            int dx=room.PanX,dy=room.PanY;
+            offsetX=Math.Max(-dx,Math.Min(dx,240-(int)Math.Round(game.Player.X)));
+            offsetY=Math.Max(-dy,Math.Min(dy,168-(int)Math.Round(game.Player.Y)));
+            if(dx==0 && dy==0) Array.Copy(arena,Frame,Frame.Length);
+            else
+            {
+                int start=(dy+offsetY)*(Width+2*dx)+dx-offsetX;
+                for(int y=0;y<Height;y++)
+                    Array.Copy(arena,start+y*(Width+2*dx),Frame,y*Width,Width);
+            }
+            pitch=Width;
+            rows=Height;
+            pixels=Frame;
+        }
         uint[] pixels;
         int originX, originY, rotation;
 
@@ -35,15 +63,15 @@ namespace DesktopRogue
                 case 2: (x, y) = (-x-w, -y-h); break;
                 case 3: (x, y, w, h) = (y, -x-w, h, w); break;
             }
-            x += originX;
-            y += originY;
-            int right = Math.Min(Width, x+w), bottom = Math.Min(Height, y+h);
+            x += originX+offsetX;
+            y += originY+offsetY;
+            int right = Math.Min(pitch, x+w), bottom = Math.Min(rows, y+h);
             x = Math.Max(0,x);
             if (x >= right) return;
             uint src = Pack(color);
             for (int row = Math.Max(y,0); row < bottom; row++)
             {
-                int offset = (Height-1-row)*Width;
+                int offset = (rows-1-row)*pitch;
                 for (int i = offset+x; i < offset+right; i++)
                     pixels[i] = alpha == 255 ? src : Blend(pixels[i],src,alpha);
             }
@@ -68,13 +96,14 @@ namespace DesktopRogue
 
         void Glow(int x, int y, int r, int color)
         {
+            x+=offsetX; y+=offsetY;
             uint src = Pack(color);
-            for (int dy = Math.Max(-r,-y); dy <= r && y+dy < Height; dy++)
-            for (int dx = Math.Max(-r,-x); dx <= r && x+dx < Width; dx++)
+            for (int dy = Math.Max(-r,-y); dy <= r && y+dy < rows; dy++)
+            for (int dx = Math.Max(-r,-x); dx <= r && x+dx < pitch; dx++)
             {
                 int a = (int)(105 * (1 - Math.Sqrt(dx*dx + dy*dy)/r));
                 if (a <= 0) continue;
-                int i = (Height-1-y-dy)*Width + x+dx;
+                int i = (rows-1-y-dy)*pitch + x+dx;
                 pixels[i] = Blend(pixels[i],src,a);
             }
         }

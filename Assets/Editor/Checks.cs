@@ -16,8 +16,9 @@ namespace DesktopRogue
         static void Walkable(Room room)
         {
             var open = new HashSet<(int x, int y)>();
-            for (int x=-32; x<=32; x++)
-            for (int y=-15; y<=15; y++)
+            int w=(room.HalfW-8)/6,h=(room.HalfH-8)/6;
+            for (int x=-w; x<=w; x++)
+            for (int y=-h; y<=h; y++)
             {
                 var p=Room.Center+new V(x*6,y*6);
                 if (room.Rocks.All(r=>(r-p).Length>20)) open.Add((x,y));
@@ -36,7 +37,7 @@ namespace DesktopRogue
                     if(open.Remove(q)) todo.Enqueue(q);
                 }
             }
-            foreach (var p in new[]{(-32,0),(32,0),(0,15),(0,-15),(-5,0),(5,0),(0,5)})
+            foreach (var p in new[]{(-w,0),(w,0),(0,h),(0,-h),(-5,0),(5,0),(0,5)})
                 Require(visited.Contains(p),"blocked door or loot");
         }
 
@@ -49,8 +50,8 @@ namespace DesktopRogue
             {
                 var rooms = Dungeon.Generate(new Random(seed), f, branch);
                 var replay = Dungeon.Generate(new Random(seed), f, branch);
-                Require(rooms.Select(r => new { r.Seed, r.X, r.Y, r.Kind })
-                    .SequenceEqual(replay.Select(r => new { r.Seed, r.X, r.Y, r.Kind })), "seed replay");
+                Require(rooms.Select(r => new { r.Seed, r.X, r.Y, r.Kind, r.Shape })
+                    .SequenceEqual(replay.Select(r => new { r.Seed, r.X, r.Y, r.Kind, r.Shape })), "seed replay");
                 var reached = new HashSet<Room> { rooms[0] };
                 var queue = new Queue<Room>(reached);
                 while (queue.Count > 0)
@@ -65,17 +66,19 @@ namespace DesktopRogue
                     }
                     if (room.Kind == RoomKind.Battle)
                     {
-                        var layout=string.Join("|",room.Rocks.Select(p=>p.X+","+p.Y));
+                        var layout=room.Shape+":"+string.Join("|",room.Rocks.Select(p=>p.X+","+p.Y));
                         if (layouts.Add(layout)) Walkable(room);
                         Require(room.Enemies.Count >= 3 && room.Enemies.All(e =>
-                            Room.Doors.All(p => (e.Pos-p).Length > 58)), "enemy at entrance");
+                            room.Inside(e.Pos,8) && room.ClearOfDoors(e.Pos,58)), "enemy at entrance");
                     }
                     if (room.Kind == RoomKind.Shrine)
                         Require(room.Drops.Count==2 && room.Drops[0].Id!=room.Drops[1].Id,"shrine pair");
                     foreach (V rock in room.Rocks)
                         Require(room.Enemies.All(e => (e.Pos-rock).Length > 19), "spawn overlap");
                 }
-                Require(reached.Count == 9 + f && reached.Count == rooms.Count,"unreachable");
+                Require(reached.Count == Dungeon.Count(f) && reached.Count == rooms.Count,"unreachable");
+                Require(rooms.Select(r=>r.Shape).Distinct().Count()==5,"room variety");
+                Require(rooms.Select(r=>(r.X,r.Y)).Distinct().Count()==rooms.Count,"map overlap");
                 var trial=rooms.Single(r=>r.Kind==RoomKind.Trial);
                 Require(trial.Exits.Count(n=>n!=null)==1 && !trial.Clear && trial.Wave==1,"optional trial");
                 var secret = rooms.Single(r => r.Kind==RoomKind.Secret);
@@ -263,7 +266,7 @@ namespace DesktopRogue
             game.Here = secret.Exits.First(r=>r!=null);
             game.Here.Enemies.Clear();
             int d=Array.IndexOf(game.Here.Exits,secret);
-            game.Player = Room.Doors[d] - Room.Directions[d]*7;
+            game.Player = game.Here.Door(d) - Room.Directions[d]*7;
             game.Tick(Room.Directions[d],Zero,false);
             Require(game.Here!=secret,"walked into a sealed passage");
             game.Tick(Zero,Zero,true);
@@ -393,7 +396,7 @@ namespace DesktopRogue
             fight.Enemies.Clear();
             parent.Visited=true;
             g.Here=parent;
-            g.Player=Room.Doors[d]-Room.Directions[d]*7;
+            g.Player=g.Here.Door(d)-Room.Directions[d]*7;
             Require(g.HasKey,"trial key");
             g.Tick(Room.Directions[d],Zero,false);
             Require(g.Here==trial && !g.HasKey,"unlock");

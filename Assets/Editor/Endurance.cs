@@ -28,7 +28,7 @@ namespace DesktopRogue
                 for(int i=1;i<=3;i++)
                 {
                     V p=g.Player+delta*i;
-                    if(p.X<41 || p.X>439 || p.Y<77 || p.Y>259) score-=40;
+                    if(!g.Here.Inside(p,8)) score-=40;
                     foreach(var rock in g.Here.Rocks)
                         if((rock-p).Length<18) score-=65;
                     foreach(var e in g.Here.Enemies)
@@ -71,7 +71,7 @@ namespace DesktopRogue
                 foreach(V m in Room.Directions)
                 {
                     V to=p+m*(precise?7:10);
-                    if(to.X<41 || to.X>439 || to.Y<77 || to.Y>259 || !seen.Add(((int)to.X,(int)to.Y))) continue;
+                    if(!g.Here.Inside(to,8) || !seen.Add(((int)to.X,(int)to.Y))) continue;
                     if(g.Here.Rocks.All(r=>(r-to).Squared>(precise?18*18:19*19))) q.Enqueue(to);
                 }
             }
@@ -106,7 +106,7 @@ namespace DesktopRogue
                                 {
                                     if(direction.Length==0) continue;
                                     V point=target.Pos+direction.Unit*54;
-                                    if(point.X<43 || point.X>437 || point.Y<79 || point.Y>257) continue;
+                                    if(!g.Here.Inside(point,10)) continue;
                                     bool blocked=false;
                                     foreach(V rock in g.Here.Rocks)
                                         for(int n=1;n<=6;n++)
@@ -143,7 +143,7 @@ namespace DesktopRogue
                         next=next.Exits.First(r=>r!=null && r.Kind!=RoomKind.Secret && r.Depth==next.Depth-1);
                     int d=Array.IndexOf(g.Here.Exits,next);
                     if(d<0) throw new InvalidOperationException("Off route");
-                    V goal=Room.Doors[d]-Room.Directions[d]*12;
+                    V goal=g.Here.Door(d)-Room.Directions[d]*12;
                     if((goal-g.Player).Length<10) move=Room.Directions[d];
                     else if(tick%4==0 || tick==entered) move=Navigate(g,goal,walking>180);
                     g.Tick(move,default,tick-entered>800 && tick%240==0 && g.Here.Rocks.Count>0);

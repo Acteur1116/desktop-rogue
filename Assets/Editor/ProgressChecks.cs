@@ -65,7 +65,7 @@ namespace DesktopRogue
             g.Here.Visited=true;
             g.Here.Enemies.Clear();
             int dir=Array.IndexOf(g.Here.Exits,secret);
-            g.Player=Room.Doors[dir]-Room.Directions[dir]*7;
+            g.Player=g.Here.Door(dir)-Room.Directions[dir]*7;
             g.Tick(Zero,Zero,true);
             g.Tick(Room.Directions[dir],Zero,false);
             Check(p.Observe(g,out var name) && name=="磁石","hidden room");
@@ -137,14 +137,20 @@ namespace DesktopRogue
                 store.Data.Muted=true;
                 store.Data.Clears=3;
                 store.Data.Cycle(1);
-                store.Data.Begin(999,Hero.Oracle);
+                store.Data.Capture(new Game(999,Hero.Oracle,true));
                 Check(store.Save() && store.Save(),"atomic replace");
                 var read=new SaveStore(folder);
                 Check(read.Data.Muted && read.Data.Volume==4 && read.Data.Gift==0 &&
                     Game.Restore(read.Data.Run).Character==Hero.Oracle,"disk reload");
                 var bytes=File.ReadAllBytes(file);
-                Check(bytes[4]==5,"save format");
+                Check(bytes[4]==6,"save format");
                 // Versions 1–3 had no trial counter between gift and snapshot length.
+                bytes[4]=5;
+                using(var sha=System.Security.Cryptography.SHA256.Create())
+                    sha.ComputeHash(bytes,0,bytes.Length-32).CopyTo(bytes,bytes.Length-32);
+                File.WriteAllBytes(file,bytes);
+                var oldGame=Game.Restore(new SaveStore(folder).Data.Run);
+                Check(oldGame.Rooms.Count==10 && oldGame.Rooms.All(x=>x.Shape==RoomShape.Standard),"v5 map");
                 bytes[4]=4;
                 using(var sha=System.Security.Cryptography.SHA256.Create())
                     sha.ComputeHash(bytes,0,bytes.Length-32).CopyTo(bytes,bytes.Length-32);
@@ -161,7 +167,7 @@ namespace DesktopRogue
                     read=new SaveStore(folder);
                     Check(read.Notice=="" && read.Data.HasRun && read.Save(),"migrate profile");
                     bytes=File.ReadAllBytes(file);
-                    Check(bytes[4]==5 && read.Data.Trials==0 && read.Data.Gift==0 &&
+                    Check(bytes[4]==6 && read.Data.Trials==0 && read.Data.Gift==0 &&
                         Game.Restore(read.Data.Run).Seed==999,"migrated version");
                 }
                 var other=new SaveStore(folder,1);
