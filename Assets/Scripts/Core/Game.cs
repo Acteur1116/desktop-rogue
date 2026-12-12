@@ -56,6 +56,8 @@ namespace DesktopRogue
         public bool Intro = true, Walking;
         public string Message = "";
         float fireTimer, portalDelay;
+        public float Recoil { get; private set; }
+        public V Facing { get; private set; }
         public int Damage => Stats.Damage + Bonus(Relic.Ruby) + ConditionalDamage();
         public float FireDelay => Math.Max(.085f, Stats.Delay * (float)Math.Pow(1-Catalog.Items[(int)Relic.Feather].Power/100.0,Count(Relic.Feather)) *
             (Haste > 0 ? .55f : 1)*(1+.25f*Count(Relic.Heavy)));
@@ -95,7 +97,8 @@ namespace DesktopRogue
             foreach(var spark in Sparks) particles.Return(spark);
             Sparks.Clear();
             Blast = Shake = MessageTime = 0;
-            fireTimer = RoomTime = 0;
+            fireTimer = RoomTime = Recoil = 0;
+            Facing=default;
             if (room.Kind == RoomKind.Start && Floor > 1)
                 Notify(Area.Name + "   ·   " + Area.Feature);
         }
@@ -154,6 +157,7 @@ namespace DesktopRogue
             MessageTime -= Step;
             Invincible -= Step;
             fireTimer -= Step;
+            Recoil=Math.Max(0,Recoil-Step*12f);
             portalDelay -= Step;
             Blast = Math.Max(0, Blast - Step);
             Shake = Math.Max(0, Shake - Step);
@@ -172,6 +176,8 @@ namespace DesktopRogue
                 if (fireTimer <= 0)
                 {
                     fireTimer = FireDelay;
+                    Recoil=1;
+                    Facing=Aim;
                     Events |= Cue.Shot;
                     OnVolley();
                 }

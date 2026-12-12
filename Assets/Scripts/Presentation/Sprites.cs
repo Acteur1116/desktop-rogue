@@ -156,14 +156,47 @@ namespace DesktopRogue
         {
             int x = (int)game.Player.X, y = (int)game.Player.Y;
             Oval(x,y+6,10,4,Ink,181);
-            int bob = (int)(1.6*Math.Sin(game.Time*(game.Walking ? 20 : 4)));
+            float stride=game.Walking?(float)Math.Sin(game.Time*17):0;
+            int bob=game.Walking?-(int)(Math.Abs(stride)*2):(int)(1.25*Math.Sin(game.Time*4));
+            int trim=game.Stats.Color;
+            x-=(int)Math.Round(game.Facing.X*game.Recoil*2);
+            y-=(int)Math.Round(game.Facing.Y*game.Recoil*2);
+            if(game.Walking)
+            {
+                for(int foot=-1;foot<=1;foot+=2)
+                {
+                    int dx=x+foot*4+(int)(stride*foot*3);
+                    int dy=y+6+(int)(foot*stride*2);
+                    Box(dx-2,dy,5,3,Ink);
+                    Box(dx-1,dy,3,1,trim);
+                }
+            }
             y += bob - 4;
             if (game.Invincible > 0 && !game.Intro && (int)(game.Time*14)%2==0)
                 Oval(x,y,13,13,Mint,92);
             int side = game.Aim.X < 0 ? 1 : -1;
-            Box(x+side*11-3,y+4,7,3,0xf26531);
-            Box(x+side*14-2,y+3+bob,4,2,Gold);
+            for(int i=0;i<10;i++)
+            {
+                int py=y+4+(int)(Math.Sin(game.Time*9-i*.52f)*(1+Math.Abs(stride)));
+                Box(x+side*(6+i),py,2,3,Ink);
+                Box(x+side*(6+i),py,2,2,i>7?Gold:trim);
+            }
+            if(game.Ready)
+                for(int i=0;i<4;i++)
+                {
+                    V star=new V(16,0).Turn(game.Time*2+i*1.5708f);
+                    Box(x+(int)star.X-1,y+(int)star.Y-1,3,3,Gold);
+                }
             Portrait(game.Character,x,y,1,game.Aim);
+            if(game.Recoil>0)
+            {
+                V muzzle=game.Player+game.Facing*13;
+                int mx=(int)muzzle.X,my=(int)muzzle.Y;
+                int length=1+(int)(5*game.Recoil);
+                Glow(mx,my,length+4,trim);
+                Box(mx-length,my,2*length+1,1,Gold);
+                Box(mx,my-length,1,2*length+1,0xffffff);
+            }
             if (game.Shield > 0 || game.Invincible > 1.16f)
                 Ring(x,y,15,0x8fb5ff);
         }
@@ -175,6 +208,24 @@ namespace DesktopRogue
             int r = enemy.Radius;
             Oval(x,y+r-2,r,4,Ink,177);
             y += (int)(2*Math.Sin(game.Time*5+x)) - 2;
+            if(!boss && enemy.Hp<enemy.MaxHp)
+            {
+                Box(x-8,y-16,16,3,Ink);
+                Box(x-7,y-15,Math.Max(1,14*enemy.Hp/enemy.MaxHp),1,Red);
+            }
+            if(boss && enemy.Ascended)
+                for(int k=0;k<8;k++)
+                {
+                    V ray=new V(24,0).Turn(game.Time*1.2f+k*.7854f);
+                    Box(x+(int)ray.X-2,y+(int)ray.Y-2,4,4,accent);
+                    Box(x+(int)ray.X-1,y+(int)ray.Y-1,2,2,Gold);
+                }
+            if(enemy.Dash>0)
+                for(int k=1;k<=3;k++)
+                {
+                    V trail=enemy.Pos-enemy.Velocity*(.04f*k);
+                    Oval((int)trail.X,(int)trail.Y,r,r,Red,100-k*22);
+                }
             if (enemy.Windup > 0)
             {
                 for (int i = 1; i <= 15; i++)

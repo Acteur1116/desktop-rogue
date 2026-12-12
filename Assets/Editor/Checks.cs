@@ -185,6 +185,17 @@ namespace DesktopRogue
             ContentChecks.Pairs();
             Maps();
             Render();
+            var animation=new Game(23);
+            var canvas=new PixelScene();
+            animation.Tick(new V(1,0),new V(1,0),false);
+            var snap=animation.Snapshot();
+            canvas.Draw(animation);
+            var pixels=canvas.Frame.ToArray();
+            canvas.Draw(animation);
+            Require(animation.Recoil>0 && pixels.SequenceEqual(canvas.Frame) && snap.SequenceEqual(animation.Snapshot()),"render side effects");
+            for(int k=0;k<8;k++) animation.Tick(Zero,Zero,false);
+            canvas.Draw(animation);
+            Require(animation.Recoil==0 && !pixels.SequenceEqual(canvas.Frame),"animation progression");
             foreach(Hero hero in Enum.GetValues(typeof(Hero)))
             {
                 var g=new Game(23,hero);

@@ -1,6 +1,6 @@
-# 《烬灯秘窟》 v0.5.0 · Unity 2022.3.62f3
+# 《烬灯秘窟》 v0.6.0 · Unity 2022.3.62f3
 
-[开发文档总览](docs/README.md) · [原作机制与路线](docs/isaac.md) · [原型玩法](docs/game-flow.md) · [代码结构](docs/architecture.md) · [验收清单](docs/testing.md)
+[版本记录](docs/releases.md) · [开发文档总览](docs/README.md) · [原作机制与路线](docs/isaac.md) · [原型玩法](docs/game-flow.md) · [代码结构](docs/architecture.md) · [验收清单](docs/testing.md)
 
 这个仓库有两部分。文档以《以撒的结合：重生》及其扩展为研究对象，说明角色、房间、战斗、道具组合与跨局解锁如何共同影响决策。可执行项目《烬灯秘窟》（Ember Hollow）用原创角色、画面和规则验证其中的房间探索与射击循环。文档由本项目独立编写，未使用原作内部设计稿、代码或资源。
 
