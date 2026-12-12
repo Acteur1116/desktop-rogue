@@ -63,11 +63,22 @@ namespace DesktopRogue
             Debug.Log(report);
         }
 
+        [MenuItem("Ember Hollow/Simulate All Hero Routes")]
+        public static void Matrix()
+        {
+            GameContent.Load();
+            Directory.CreateDirectory("Logs");
+            var results=Endurance.Matrix();
+            File.WriteAllText("Logs/hero-routes.csv",results);
+            Debug.Log("Full simulation: Logs/hero-routes.csv");
+        }
+
         [MenuItem("Ember Hollow/Build Windows x64")]
         public static void BuildWindows()
         {
             Validate();
             Simulate();
+            Matrix();
             Directory.CreateDirectory(Path.GetDirectoryName(Output));
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
@@ -78,6 +89,7 @@ namespace DesktopRogue
             });
             if (report.summary.result != BuildResult.Succeeded)
                 throw new InvalidOperationException("Windows build: " + report.summary.result);
+            File.Copy("docs/quickstart.txt","Builds/Windows/Quickstart.txt",true);
             Debug.Log("Built " + Output);
         }
     }

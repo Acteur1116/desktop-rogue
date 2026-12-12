@@ -146,7 +146,7 @@ namespace DesktopRogue
             if(!asset) { EditorGUILayout.HelpBox("请重新打开 Content Editor 创建配置。",MessageType.Warning); return; }
             using(new EditorGUILayout.HorizontalScope(EditorStyles.toolbar))
             {
-                GUILayout.Label("EMBER HOLLOW   /   v0.9",EditorStyles.boldLabel);
+                GUILayout.Label("EMBER HOLLOW   /   v1.0",EditorStyles.boldLabel);
                 GUILayout.FlexibleSpace();
                 if(GUILayout.Button("定位资源",EditorStyles.toolbarButton)) EditorGUIUtility.PingObject(asset);
                 if(GUILayout.Button("校验",EditorStyles.toolbarButton)) ValidateData();

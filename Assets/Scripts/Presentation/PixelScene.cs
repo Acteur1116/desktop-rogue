@@ -6,6 +6,20 @@ namespace DesktopRogue
     internal sealed partial class PixelScene
     {
         public bool Calm;
+        public void Help()
+        {
+            Box(0,0,Width,Height,Ink,250);
+            Box(25,43,430,1,Gold,160);
+            for(int i=0;i<7;i++)
+            {
+                int y=65+i*29;
+                Box(25,y-12,430,24,i%2==0?0x202b40:0x192336);
+                Box(25,y-12,3,24,i<3?Mint:Gold);
+                Sprite(Gem,44,y,i<3?Mint:Gold,0x75533c,0);
+            }
+            Box(25,259,430,1,Gold,160);
+        }
+
         public void Options(int row)
         {
             Box(0,0,Width,Height,Ink,248);
@@ -160,6 +174,18 @@ namespace DesktopRogue
             Hud(game);
             if (game.State != Phase.Playing) Box(0,0,480,300,Ink,224);
             if (game.State == Phase.Atlas) Atlas(game);
+            else if(game.State==Phase.Won || game.State==Phase.Lost || game.State==Phase.Paused)
+            {
+                int hue=game.State==Phase.Lost?Red:game.State==Phase.Won?Gold:Mint;
+                Glow(240,73,38,hue);
+                for(int i=0;i<16;i++)
+                {
+                    V point=new V(i%2==0?24:29,0).Turn(i*.3927f);
+                    Box(239+(int)point.X,72+(int)point.Y,3,3,hue,160);
+                }
+                Portrait(game.Character,240,73,1,game.Aim);
+                Box(82,197,316,1,hue,100);
+            }
         }
 
         static bool Visible(Room r)

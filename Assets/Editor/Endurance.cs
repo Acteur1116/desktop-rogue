@@ -53,7 +53,7 @@ namespace DesktopRogue
         }
 
         // Flood from a safe point just inside the desired exit, avoiding remaining rocks.
-        static V Navigate(Game g,V goal)
+        static V Navigate(Game g,V goal,bool precise=false)
         {
             if((goal-g.Player).Length<21) return Aim(goal-g.Player);
             var q=new Queue<V>();
@@ -62,12 +62,17 @@ namespace DesktopRogue
             while(q.Count>0)
             {
                 V p=q.Dequeue();
-                if((p-g.Player).Length<13) return Aim(p-g.Player);
+                if((p-g.Player).Length<13)
+                {
+                    var steer=Aim(p-g.Player);
+                    V step=g.Player+steer.Unit*(g.Speed*Game.Step*4);
+                    if(!precise || g.Here.Rocks.All(r=>(r-step).Squared>=17*17)) return steer;
+                }
                 foreach(V m in Room.Directions)
                 {
-                    V to=p+m*10;
+                    V to=p+m*(precise?7:10);
                     if(to.X<41 || to.X>439 || to.Y<77 || to.Y>259 || !seen.Add(((int)to.X,(int)to.Y))) continue;
-                    if(g.Here.Rocks.All(r=>(r-to).Length>19)) q.Enqueue(to);
+                    if(g.Here.Rocks.All(r=>(r-to).Squared>(precise?18*18:19*19))) q.Enqueue(to);
                 }
             }
             return Aim(goal-g.Player);
@@ -77,11 +82,11 @@ namespace DesktopRogue
         {
             var g=new Game(seed,hero);
             var previous=g.Here;
-            int entered=0,peak=0;
+            int entered=0,peak=0,walking=0;
             V move=default;
             for(int tick=0;tick<48000 && g.State==Phase.Playing;tick++)
             {
-                if(previous!=g.Here) { previous=g.Here; entered=tick; }
+                if(previous!=g.Here) { previous=g.Here; entered=tick; walking=0; }
                 if(tick-entered>3600) break;
                 if(!g.Here.Clear)
                 {
@@ -93,7 +98,26 @@ namespace DesktopRogue
                         move=Dodge(g,target);
                         if(target.Kind!=Monster.Keeper && tick-entered>240)
                         {
-                            if((tick-entered)%300<135 && (target.Pos-g.Player).Length>49)
+                            if(target.Kind==Monster.Totem && tick-entered>960)
+                            {
+                                V flank=target.Pos;
+                                float best=float.MaxValue;
+                                foreach(var direction in Moves)
+                                {
+                                    if(direction.Length==0) continue;
+                                    V point=target.Pos+direction.Unit*54;
+                                    if(point.X<43 || point.X>437 || point.Y<79 || point.Y>257) continue;
+                                    bool blocked=false;
+                                    foreach(V rock in g.Here.Rocks)
+                                        for(int n=1;n<=6;n++)
+                                            if((target.Pos+direction.Unit*(n*9)-rock).Length<20) blocked=true;
+                                    if(blocked) continue;
+                                    float cost=(point-g.Player).Length;
+                                    if(cost<best) { best=cost; flank=point; }
+                                }
+                                move=(flank-g.Player).Length>10?Navigate(g,flank,true):default;
+                            }
+                            else if((tick-entered)%300<135 && (target.Pos-g.Player).Length>49)
                                 move=Navigate(g,target.Pos);
                             else if(tick-entered>600 && tick%300>160)
                                 move=Navigate(g,Room.Center+Room.Directions[(tick/300)%4]*60);
@@ -113,6 +137,7 @@ namespace DesktopRogue
                 }
                 else
                 {
+                    walking++;
                     Room next=g.Rooms.First(r=>r.Kind==RoomKind.Boss);
                     while(next.Depth>g.Here.Depth+1)
                         next=next.Exits.First(r=>r!=null && r.Kind!=RoomKind.Secret && r.Depth==next.Depth-1);
@@ -120,7 +145,7 @@ namespace DesktopRogue
                     if(d<0) throw new InvalidOperationException("Off route");
                     V goal=Room.Doors[d]-Room.Directions[d]*12;
                     if((goal-g.Player).Length<10) move=Room.Directions[d];
-                    else if(tick%4==0 || tick==entered) move=Navigate(g,goal);
+                    else if(tick%4==0 || tick==entered) move=Navigate(g,goal,walking>180);
                     g.Tick(move,default,tick-entered>800 && tick%240==0 && g.Here.Rocks.Count>0);
                 }
                 peak=Math.Max(peak,g.Shots.Count);
@@ -128,10 +153,14 @@ namespace DesktopRogue
             return string.Join(",",seed,(int)hero,path,g.State,g.Floor,g.Kills,(int)g.Time,peak,g.Here.Kind);
         }
 
-        public static string Run()
+        public static string Run() => Report(18);
+
+        public static string Matrix() => Report(96);
+
+        static string Report(int count)
         {
             var result=new StringBuilder("seed,hero,path,result,floor,kills,seconds,peakShots,room\n");
-            for(int i=0;i<18;i++) result.AppendLine(Play(1600+i,(Hero)(i%6),i%16));
+            for(int i=0;i<count;i++) result.AppendLine(Play(1600+i,(Hero)(i%6),count==18?i%16:i/6));
             return result.ToString();
         }
     }

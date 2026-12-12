@@ -61,6 +61,16 @@ namespace DesktopRogue
                 return found;
             }
         }
+        public const int BagRows=15;
+        public int BagPages
+        {
+            get
+            {
+                int occupied=0;
+                foreach(int amount in Inventory) if(amount>0) occupied++;
+                return Math.Max(1,(occupied+BagRows-1)/BagRows);
+            }
+        }
         public int RelicCount
         {
             get
@@ -130,11 +140,25 @@ namespace DesktopRogue
             else if (State == Phase.Paused || State == Phase.Atlas) State = Phase.Playing;
         }
 
-        internal void Notify(string message)
+        internal void Notify(string message, float duration = 1.8f)
         {
             Message = message;
-            MessageTime = 1.8f;
+            MessageTime = duration;
         }
+
+        static string KeeperWhisper(Region area) => area switch
+        {
+            Region.Cellar => "“回去吧……外面已经没有灯了。”",
+            Region.Grotto => "“镜中的梦，不比醒来更美吗？”",
+            Region.Canal => "“钟声早就沉在昨天里了。”",
+            Region.Foundry => "“烧尽一切，才算真正醒着！”",
+            Region.Crypt => "“嘘……别吵醒躺在里面的人。”",
+            Region.Garden => "“摘下我，永远留在花园里。”",
+            Region.Rift => "“光太吵了……闭上眼吧。”",
+            Region.Spire => "“软弱者不配拥有黑夜！”",
+            Region.Abyss => "“你走太远了……熄灯睡吧。”",
+            _ => "第二阶段"
+        };
 
         void Activate()
         {
@@ -528,7 +552,7 @@ namespace DesktopRogue
                 e.Pattern=0;
                 e.Cooldown=1.05f;
                 Events|=Cue.Warning;
-                Notify(Area.Keeper+"  ·  第二阶段");
+                Notify(Area.Keeper+"  ·  "+KeeperWhisper(Location), 2.4f);
                 Burst(e.Pos,Area.Accent,18);
             }
             e.Pos += dir * (speed*Step);

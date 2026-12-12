@@ -185,10 +185,16 @@ namespace DesktopRogue
             ContentChecks.Pairs();
             Maps();
             Render();
+            var bag=new Game(1);
+            Require(bag.BagPages==1,"empty bag");
+            for(int i=0;i<bag.Inventory.Length;i++) bag.Inventory[i]=1;
+            Require(bag.BagPages==4,"full bag");
             var animation=new Game(23);
             var canvas=new PixelScene();
             animation.Tick(new V(1,0),new V(1,0),false);
             var snap=animation.Snapshot();
+            canvas.Draw(animation);
+            canvas.Help();
             canvas.Draw(animation);
             var pixels=canvas.Frame.ToArray();
             canvas.Draw(animation);

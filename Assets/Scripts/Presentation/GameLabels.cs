@@ -32,6 +32,26 @@ namespace DesktopRogue
 
         Preferences keys;
         static readonly string[] Actions={"向上","向下","向左","向右","向上射击","向下射击","向左射击","向右射击","震爆","法器","地图","音乐音量","震动","低闪烁","重置按键"};
+        void Help()
+        {
+            TextAt("提灯人手册",240,24,17,Gold,true);
+            void Row(int i,string label,string value)
+            {
+                int y=65+i*29;
+                TextAt(label,102,y,10,i<3?Mint:Gold,true);
+                TextAt(value,295,y,9,0xffefdc);
+            }
+            Row(0,"移动 / 射击",keys.Name(0)+" "+keys.Name(1)+" "+keys.Name(2)+" "+keys.Name(3)+
+                " 移动      "+keys.Name(4)+" "+keys.Name(5)+" "+keys.Name(6)+" "+keys.Name(7)+" 射击");
+            Row(1,"震爆 / 法器",keys.Name(8)+" 破岩清弹，紫裂纹旁开暗室     "+keys.Name(9)+" 满三格施放");
+            Row(2,"导航",keys.Name(10)+" 地图与背包      I 图鉴      K 改键与视听");
+            Row(3,"补给","金门祭坛免费二选一，绿门商店靠近扣款");
+            Row(4,"试炼","清战斗房拿钥匙，青门过两波后返回暗室探秘");
+            Row(5,"过层","击败红门守卫，踏入光环选路，完成第五章");
+            Row(6,"续局","安全房自动保存，选人页 F 选档，L 读档");
+            TextAt("F1 / Esc  返回       F11  全屏切换       v"+Application.version,240,279,9,Mint,true);
+        }
+
         void Options()
         {
             TextAt("操作与视听",240,25,17,Gold,true);
@@ -88,6 +108,15 @@ namespace DesktopRogue
             TextAt("W / S  选择       Enter  使用档案       F / Esc  返回",240,279,10,Mint,true);
         }
 
+        static readonly string[] HeroMottos = {
+            "“灯油还够再熬一夜。”",
+            "“只要脚步不停，梦就追不上我。”",
+            "“别眨眼，直视它。”",
+            "“即使在梦底，星辰也有刻度。”",
+            "“越是发冷，越不会睡着。”",
+            "“碎掉的光，也能缝回来。”"
+        };
+
         void Selection(Game game,Progress p,string confirm,int active)
         {
             TextAt("烬 灯 秘 窟",240,24,20,Gold,true);
@@ -95,7 +124,7 @@ namespace DesktopRogue
             TextAt("F  档案 0"+(active+1),65,34,9,Mint,true);
             TextAt("U  传承手记",415,17,9,Mint,true);
             TextAt("I  物品图鉴",415,34,9,Gold,true);
-            TextAt(p.HasRun ? "L  继续冒险    ·    "+p.ResumeLabel : "E M B E R    H O L L O W     /     选择出发者",
+            TextAt(p.HasRun ? "L  继续冒险    ·    "+p.ResumeLabel : "E M B E R    H O L L O W     /     无梦之眠 · 选择清醒执念",
                 240,52,p.HasRun?10:8,p.HasRun?Mint:0xc5dce3,true);
             for (int i=0; i<Catalog.Heroes.Length; i++)
             {
@@ -107,12 +136,15 @@ namespace DesktopRogue
             }
             var hero = game.Stats;
             var charm = Catalog.Charms[(int)hero.Active];
-            TextAt(keys.Name(9)+"   "+charm.Name+"   ·   "+charm.Effect,240,226,9,hero.Color,true);
+            int heroIdx = (int)game.Character;
+            if (heroIdx >= 0 && heroIdx < HeroMottos.Length)
+                TextAt(HeroMottos[heroIdx],240,220,8,0xd9d2e9);
+            TextAt(keys.Name(9)+"   "+charm.Name+"   ·   "+charm.Effect,240,233,9,hero.Color,true);
             TextAt("移速 "+hero.Speed+"     ·     发射间隔 "+hero.Delay.ToString("0.00")+" 秒     ·     震爆 "+game.Bombs,
-                240,241,8,0xffedae);
-            TextAt("B  开局遗物   ·   "+p.GiftName+"       K  操作与视听",240,258,9,Mint,true);
+                240,245,8,0xffedae);
+            TextAt("B  开局遗物   ·   "+p.GiftName+"       K  操作与视听",240,260,9,Mint,true);
             TextAt(confirm!="" ? "再次确认出发将覆盖续局    ·    Esc 取消" :
-                "A / D  切换      1 – 6  选择      Enter  新冒险",240,286,10,confirm!="" ? 0xff997a : 0xfff0d5,true);
+                "A / D  切换     1 – 6  选择     Enter  新冒险     F1  手册",240,286,10,confirm!="" ? 0xff997a : 0xfff0d5,true);
         }
 
         static readonly string[] RoomNames = { "起","战","祭","商","王","秘","试","库" };
@@ -130,17 +162,20 @@ namespace DesktopRogue
             TextAt(game.Stats.Name + "   /   遗物  "+game.RelicCount,350,30,12,game.Stats.Color,true);
             var a = Catalog.Charms[(int)game.Active];
             TextAt(keys.Name(9)+"  "+a.Name+"   "+game.Charge+"/3    "+a.Effect,350,52,9,a.Color,true);
-            int line=0;
+            int line=0,skip=keys.BagPage*Game.BagRows;
             for(int i=0;i<game.Inventory.Length;i++)
             {
                 if(game.Inventory[i]==0) continue;
+                if(skip>0) { skip--; continue; }
+                if(line==Game.BagRows) break;
                 var item=Catalog.Items[i];
                 TextAt(item.Name+"  ×"+game.Inventory[i]+"     "+item.Effect,350,71+line*10,8,item.Color,true);
                 line++;
             }
+            if(game.BagPages>1) TextAt("PgUp / PgDn     "+(keys.BagPage+1)+" / "+game.BagPages,350,226,8,Mint,true);
             if(line==0) TextAt("去金色祭坛选择第一件遗物",350,135,9,0xbbc6d7);
             TextAt("伤害 "+game.Damage+"   ·   移速 "+game.Speed+"   ·   护盾 "+game.Shield,350,246,8,0xffefd1);
-            TextAt("清房充能 +"+(1+game.Count(Relic.Battery)*(int)Catalog.Items[(int)Relic.Battery].Power)+"      ·      I  图鉴      ·      Tab / Esc  返回",240,276,9,Mint,true);
+            TextAt("清房充能 +"+(1+game.Count(Relic.Battery)*(int)Catalog.Items[(int)Relic.Battery].Power)+"      ·      I  图鉴      ·      "+keys.Name(10)+" / Esc  返回",240,276,9,Mint,true);
         }
 
         void Guide(Game game)
@@ -176,6 +211,7 @@ namespace DesktopRogue
             left = (Screen.width - PixelScene.Width*scale)/2;
             top = (Screen.height - PixelScene.Height*scale)/2;
             keys=prefs;
+            if(keys.Help) { Help(); return; }
             if(keys.Open) { Options(); return; }
             if(game.Book>=0) { Guide(game); return; }
             if (game.State == Phase.Select)
@@ -192,6 +228,15 @@ namespace DesktopRogue
                 bool paused = game.State == Phase.Paused;
                 TextAt(paused ? "已暂停" : game.State == Phase.Won ? "烬灯重燃" : "灯火熄灭",
                     240,112,25,Gold,true);
+                if (!paused)
+                {
+                    string epilogue = game.State == Phase.Won
+                        ? (game.Location == Region.Spire
+                            ? "虚假的永昼已碎，提灯镇将在真正的黎明醒来"
+                            : "长夜交还了灯芯，晨光正顺着九重梦茧升起")
+                        : "微光暂熄，意识被梦雾拉回了苔灯地窖";
+                    TextAt(epilogue,240,135,8,0xd9d2e9);
+                }
                 TextAt(string.Format("第 {0} 章     ·     击败 {1}     ·     金币 {2}     ·     遗物 {3}",
                     game.Floor,game.Kills,game.Coins,game.RelicCount),240,150,10,0xfff3dc);
                 TextAt(string.Format("伤害 {0}     ·     移速 {1}     ·     种子 {2:X8}",
@@ -200,7 +245,7 @@ namespace DesktopRogue
                 TextAt(confirm!="" ? "再按 "+confirm+" 将覆盖续局    ·    Esc 取消" :
                     (paused ? "Esc  继续       " : "") + "R  新地图       F2  同种子重开       C  选人",
                     240,211,10,confirm!="" ? 0xff997a : Mint,true);
-                TextAt("I  物品图鉴     M  音效 "+p.SoundLabel+"     − / +  音量      ·      通关 "+p.Wins+" 次",
+                TextAt("F1  手册     I  图鉴     M  音效 "+p.SoundLabel+"     − / +  音量      ·      通关 "+p.Wins+" 次",
                     240,239,9,0xc5dce3);
                 return;
             }
@@ -217,7 +262,8 @@ namespace DesktopRogue
             {
                 TextAt("烬 灯 秘 窟",240,102,24,0xffdfa3,true);
                 TextAt("E M B E R    H O L L O W",240,123,8,Mint,true);
-                TextAt("走向发光的门，探索秘窟",240,222,10,0xfff2da,true);
+                TextAt("无梦之眠   ·   吞噬星火的九重茧",240,136,8,0xd9d2e9);
+                TextAt("走向发光的门，探索秘窟    ·    F1 手册",240,222,10,0xfff2da,true);
             }
             Room room = game.Here;
             if (room.Kind == RoomKind.Boss && !room.Clear)

@@ -14,7 +14,8 @@ namespace DesktopRogue
             .Distinct().Where(k=>k!=KeyCode.M && k!=KeyCode.I && k!=KeyCode.R && k!=KeyCode.K).ToArray();
         public readonly KeyCode[] Keys=(KeyCode[])Defaults.Clone();
         public int Row=-1, Music=5;
-        public bool Waiting, Calm, Shake=true;
+        public bool Waiting, Calm, Shake=true, Help;
+        public int BagPage;
         public string Tip="";
         public bool Open => Row>=0;
         const string Prefix="Ember.Controls.";
@@ -300,8 +301,32 @@ namespace DesktopRogue
 
         void Update()
         {
+            if(Input.GetKeyDown(KeyCode.F11) && !Application.isEditor)
+            {
+                if(Screen.fullScreen) Screen.SetResolution(960,600,FullScreenMode.Windowed);
+                else Screen.SetResolution(Display.main.systemWidth,Display.main.systemHeight,FullScreenMode.FullScreenWindow);
+                return;
+            }
+            if(prefs.Help)
+            {
+                if(Input.GetKeyDown(KeyCode.F1) || Input.GetKeyDown(KeyCode.Escape))
+                {
+                    prefs.Help=false;
+                    Present();
+                }
+                return;
+            }
             if(cursor>=0) { ChooseSlot(); return; }
             if(prefs.Open) { prefs.Update(); Present(); return; }
+            if(Input.GetKeyDown(KeyCode.F1) && !journal && game.Book<0)
+            {
+                if(game.State==Phase.Playing) { game.Pause(); SaveSafe(); }
+                confirm="";
+                prefs.Help=true;
+                ClearInput();
+                Present();
+                return;
+            }
             if(Input.GetKeyDown(KeyCode.K) && !journal && game.Book<0 &&
                 (game.State==Phase.Select || game.State==Phase.Paused || game.State==Phase.Playing))
             {
@@ -363,8 +388,21 @@ namespace DesktopRogue
                 }
                 return;
             }
+            if(game.State==Phase.Atlas)
+            {
+                int turn=Input.GetKeyDown(KeyCode.PageDown)?1:Input.GetKeyDown(KeyCode.PageUp)?-1:0;
+                if(turn!=0)
+                {
+                    int pages=game.BagPages;
+                    prefs.BagPage=(prefs.BagPage+pages+turn)%pages;
+                    sounds.Play(Cue.Menu);
+                    Present();
+                    return;
+                }
+            }
             if (Input.GetKeyDown(prefs.Keys[10]) && (game.State == Phase.Playing || game.State == Phase.Atlas))
             {
+                prefs.BagPage=0;
                 game.State = game.State == Phase.Playing ? Phase.Atlas : Phase.Playing;
                 ClearInput();
                 Present();
@@ -419,6 +457,7 @@ namespace DesktopRogue
             view.Calm=prefs.Calm;
             view.Draw(game,journal,cursor);
             if(prefs.Open) view.Options(prefs.Row);
+            if(prefs.Help) view.Help();
             texture.SetPixelData(view.Frame,0);
             texture.Apply(false,false);
             float shake = !prefs.Shake?0:game.Shake * 19 * Mathf.Sin(game.Time*75) * shakeStrength;
