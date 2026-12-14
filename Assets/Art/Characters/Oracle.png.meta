@@ -1,0 +1,2314 @@
+fileFormatVersion: 2
+guid: d02586a730e91684b8a86a684536c9e5
+TextureImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 1
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 300
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 3
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: 4
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 3
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Oracle_Down_Idle_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 528
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9fa707e1ecd692680800000000000000
+      internalID: -8779365266540692743
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_Down_Idle_1
+      rect:
+        serializedVersion: 2
+        x: 132
+        y: 528
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 02ace18609acd24c0800000000000000
+      internalID: -4310566546752746976
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_Down_Idle_2
+      rect:
+        serializedVersion: 2
+        x: 264
+        y: 528
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 53f6ca6d642826ab0800000000000000
+      internalID: -5016303794176364747
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_Down_Idle_3
+      rect:
+        serializedVersion: 2
+        x: 396
+        y: 528
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2e095f8e2290f4300800000000000000
+      internalID: 238419350815871202
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_Down_Walk_0
+      rect:
+        serializedVersion: 2
+        x: 528
+        y: 528
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8a89f2335e1f80c20800000000000000
+      internalID: 3173051904191076520
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_Down_Walk_1
+      rect:
+        serializedVersion: 2
+        x: 660
+        y: 528
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2df324969e39817c0800000000000000
+      internalID: -4100364830018224174
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_Down_Walk_2
+      rect:
+        serializedVersion: 2
+        x: 792
+        y: 528
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 41defd48e085ab1d0800000000000000
+      internalID: -3334255754732376812
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_Down_Walk_3
+      rect:
+        serializedVersion: 2
+        x: 924
+        y: 528
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 596d059cfc60c8d70800000000000000
+      internalID: 9046613240985998997
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_Down_Cast_0
+      rect:
+        serializedVersion: 2
+        x: 1056
+        y: 528
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dcad85426c36f88f0800000000000000
+      internalID: -536100127969322291
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_Down_Cast_1
+      rect:
+        serializedVersion: 2
+        x: 1188
+        y: 528
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6a5883c5ad9217280800000000000000
+      internalID: -9047404158583798362
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_Down_Cast_2
+      rect:
+        serializedVersion: 2
+        x: 1320
+        y: 528
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 236a14295ef0aa9d0800000000000000
+      internalID: -2762377942762674638
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_Down_Cast_3
+      rect:
+        serializedVersion: 2
+        x: 1452
+        y: 528
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 624172f6fb11fd600800000000000000
+      internalID: 495133997935301670
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_Down_WalkCast_0
+      rect:
+        serializedVersion: 2
+        x: 1584
+        y: 528
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2cbcd8087658684f0800000000000000
+      internalID: -826826801991005246
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_Down_WalkCast_1
+      rect:
+        serializedVersion: 2
+        x: 1716
+        y: 528
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 332e3a55a7b8d7620800000000000000
+      internalID: 2773526303069168179
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_Down_WalkCast_2
+      rect:
+        serializedVersion: 2
+        x: 1848
+        y: 528
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9453c76c2ff409050800000000000000
+      internalID: 5805227823811278153
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_Down_WalkCast_3
+      rect:
+        serializedVersion: 2
+        x: 1980
+        y: 528
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 79bf8cb5eb177d6f0800000000000000
+      internalID: -659933757988865129
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_Down_Hurt_0
+      rect:
+        serializedVersion: 2
+        x: 2112
+        y: 528
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6aaff127b893261d0800000000000000
+      internalID: -3359059100987032922
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_Down_Hurt_1
+      rect:
+        serializedVersion: 2
+        x: 2244
+        y: 528
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 39da4ae57f7932a30800000000000000
+      internalID: 4189359167085260179
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_Down_Hurt_2
+      rect:
+        serializedVersion: 2
+        x: 2376
+        y: 528
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 27dcdcebf023d5b00800000000000000
+      internalID: 818865750458355058
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_Down_Hurt_3
+      rect:
+        serializedVersion: 2
+        x: 2508
+        y: 528
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 422093cb22a600740800000000000000
+      internalID: 5116205874112168484
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_DownRight_Idle_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 396
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cb2eb6275a73f4810800000000000000
+      internalID: 1751679963799216828
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_DownRight_Idle_1
+      rect:
+        serializedVersion: 2
+        x: 132
+        y: 396
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 96b5c8c85b110ceb0800000000000000
+      internalID: -4701738539530036375
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_DownRight_Idle_2
+      rect:
+        serializedVersion: 2
+        x: 264
+        y: 396
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0c77c321ca5c4deb0800000000000000
+      internalID: -4695911168609585216
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_DownRight_Idle_3
+      rect:
+        serializedVersion: 2
+        x: 396
+        y: 396
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3df4b7cd6c5bbcad0800000000000000
+      internalID: -2680849287461777453
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_DownRight_Walk_0
+      rect:
+        serializedVersion: 2
+        x: 528
+        y: 396
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ab8aa5333a5909040800000000000000
+      internalID: 4652382943247509690
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_DownRight_Walk_1
+      rect:
+        serializedVersion: 2
+        x: 660
+        y: 396
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 126e1780e8b375fa0800000000000000
+      internalID: -5812111312885258719
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_DownRight_Walk_2
+      rect:
+        serializedVersion: 2
+        x: 792
+        y: 396
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6ebac51320176ce60800000000000000
+      internalID: 7982191643792813030
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_DownRight_Walk_3
+      rect:
+        serializedVersion: 2
+        x: 924
+        y: 396
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cbbc4f3c140f10c00800000000000000
+      internalID: 865236768682986428
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_DownRight_Cast_0
+      rect:
+        serializedVersion: 2
+        x: 1056
+        y: 396
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 88f520863321839e0800000000000000
+      internalID: -1641542052178927736
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_DownRight_Cast_1
+      rect:
+        serializedVersion: 2
+        x: 1188
+        y: 396
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e95c29b161c63baf0800000000000000
+      internalID: -381842701188676194
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_DownRight_Cast_2
+      rect:
+        serializedVersion: 2
+        x: 1320
+        y: 396
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 68e873c3712214530800000000000000
+      internalID: 3837385840686239366
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_DownRight_Cast_3
+      rect:
+        serializedVersion: 2
+        x: 1452
+        y: 396
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a8c5f5a26d2741f30800000000000000
+      internalID: 4545384188083133578
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_DownRight_WalkCast_0
+      rect:
+        serializedVersion: 2
+        x: 1584
+        y: 396
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 322635e4a84e35ad0800000000000000
+      internalID: -2714574867703569885
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_DownRight_WalkCast_1
+      rect:
+        serializedVersion: 2
+        x: 1716
+        y: 396
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 77941f004394ded50800000000000000
+      internalID: 6768146302710663543
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_DownRight_WalkCast_2
+      rect:
+        serializedVersion: 2
+        x: 1848
+        y: 396
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5ca4fb9b243a0fb80800000000000000
+      internalID: -8363005001047520571
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_DownRight_WalkCast_3
+      rect:
+        serializedVersion: 2
+        x: 1980
+        y: 396
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cf5f357eecdb45770800000000000000
+      internalID: 8598706284899071484
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_DownRight_Hurt_0
+      rect:
+        serializedVersion: 2
+        x: 2112
+        y: 396
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eca36d22c6dfc0ef0800000000000000
+      internalID: -140458847472567602
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_DownRight_Hurt_1
+      rect:
+        serializedVersion: 2
+        x: 2244
+        y: 396
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cc077dfb63782e500800000000000000
+      internalID: 424049984142799052
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_DownRight_Hurt_2
+      rect:
+        serializedVersion: 2
+        x: 2376
+        y: 396
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 694c755382419b540800000000000000
+      internalID: 5024069022234690710
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_DownRight_Hurt_3
+      rect:
+        serializedVersion: 2
+        x: 2508
+        y: 396
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 877f284a82217be10800000000000000
+      internalID: 2213257707643926392
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_Right_Idle_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 264
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0c6b49a4b3615f7c0800000000000000
+      internalID: -4038297046957640000
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_Right_Idle_1
+      rect:
+        serializedVersion: 2
+        x: 132
+        y: 264
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5b0c3543963b528c0800000000000000
+      internalID: -4024613427554828107
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_Right_Idle_2
+      rect:
+        serializedVersion: 2
+        x: 264
+        y: 264
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 28defae64c6d0dd20800000000000000
+      internalID: 3301374666021531010
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_Right_Idle_3
+      rect:
+        serializedVersion: 2
+        x: 396
+        y: 264
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a9e4fdf7cd7ee13a0800000000000000
+      internalID: -6692657062001815910
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_Right_Walk_0
+      rect:
+        serializedVersion: 2
+        x: 528
+        y: 264
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 951dc09318488ab30800000000000000
+      internalID: 4298831534867927385
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_Right_Walk_1
+      rect:
+        serializedVersion: 2
+        x: 660
+        y: 264
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d814c1af12b0ded70800000000000000
+      internalID: 9073921064779399565
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_Right_Walk_2
+      rect:
+        serializedVersion: 2
+        x: 792
+        y: 264
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 016ea62393d36b3c0800000000000000
+      internalID: -4344217474683967984
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_Right_Walk_3
+      rect:
+        serializedVersion: 2
+        x: 924
+        y: 264
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 050673ad2cb1bc900800000000000000
+      internalID: 705688290312282192
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_Right_Cast_0
+      rect:
+        serializedVersion: 2
+        x: 1056
+        y: 264
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9d18fc51a00a36680800000000000000
+      internalID: -8762984484756815399
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_Right_Cast_1
+      rect:
+        serializedVersion: 2
+        x: 1188
+        y: 264
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6573c4065427356f0800000000000000
+      internalID: -697087875018377386
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_Right_Cast_2
+      rect:
+        serializedVersion: 2
+        x: 1320
+        y: 264
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 852ebc23c7c8cc780800000000000000
+      internalID: -8661393518284250536
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_Right_Cast_3
+      rect:
+        serializedVersion: 2
+        x: 1452
+        y: 264
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0ff8526e07afebad0800000000000000
+      internalID: -2684432965061734416
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_Right_WalkCast_0
+      rect:
+        serializedVersion: 2
+        x: 1584
+        y: 264
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c6c8191ca53945b50800000000000000
+      internalID: 6581046973499018348
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_Right_WalkCast_1
+      rect:
+        serializedVersion: 2
+        x: 1716
+        y: 264
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 839049aab7867daa0800000000000000
+      internalID: -6136321086916916936
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_Right_WalkCast_2
+      rect:
+        serializedVersion: 2
+        x: 1848
+        y: 264
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a4ccfc3024227b4e0800000000000000
+      internalID: -1966065045396796342
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_Right_WalkCast_3
+      rect:
+        serializedVersion: 2
+        x: 1980
+        y: 264
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0c8fcbf2e6f4d9fc0800000000000000
+      internalID: -3486543201848985408
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_Right_Hurt_0
+      rect:
+        serializedVersion: 2
+        x: 2112
+        y: 264
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 41169395a87a00b50800000000000000
+      internalID: 6557425270095700244
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_Right_Hurt_1
+      rect:
+        serializedVersion: 2
+        x: 2244
+        y: 264
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f7746200bda853360800000000000000
+      internalID: 7148772656725510015
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_Right_Hurt_2
+      rect:
+        serializedVersion: 2
+        x: 2376
+        y: 264
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 71a66fb14291a8f60800000000000000
+      internalID: 8037264127874722327
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_Right_Hurt_3
+      rect:
+        serializedVersion: 2
+        x: 2508
+        y: 264
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7a4594a7d1152a6e0800000000000000
+      internalID: -1827809311711472473
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_UpRight_Idle_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 132
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 83546dec81a057e20800000000000000
+      internalID: 3347592999685473592
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_UpRight_Idle_1
+      rect:
+        serializedVersion: 2
+        x: 132
+        y: 132
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cd290f62551f93810800000000000000
+      internalID: 1745691678610592476
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_UpRight_Idle_2
+      rect:
+        serializedVersion: 2
+        x: 264
+        y: 132
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 214c0be4dec67a450800000000000000
+      internalID: 6099963986779882514
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_UpRight_Idle_3
+      rect:
+        serializedVersion: 2
+        x: 396
+        y: 132
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 172fa50ada9c2d9e0800000000000000
+      internalID: -1597993170206264719
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_UpRight_Walk_0
+      rect:
+        serializedVersion: 2
+        x: 528
+        y: 132
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8622337b4ce5fe1d0800000000000000
+      internalID: -3319330201368583576
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_UpRight_Walk_1
+      rect:
+        serializedVersion: 2
+        x: 660
+        y: 132
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 40003e2756f051ca0800000000000000
+      internalID: -6046909996281430012
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_UpRight_Walk_2
+      rect:
+        serializedVersion: 2
+        x: 792
+        y: 132
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2d118204e5afcbaa0800000000000000
+      internalID: -6143760508929961518
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_UpRight_Walk_3
+      rect:
+        serializedVersion: 2
+        x: 924
+        y: 132
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 52fce7a9259e12610800000000000000
+      internalID: 1594812284054458149
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_UpRight_Cast_0
+      rect:
+        serializedVersion: 2
+        x: 1056
+        y: 132
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fb8dee9fd8b1c5ec0800000000000000
+      internalID: -3576953707441497921
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_UpRight_Cast_1
+      rect:
+        serializedVersion: 2
+        x: 1188
+        y: 132
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f524ccce7e087be60800000000000000
+      internalID: 7977986998508733023
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_UpRight_Cast_2
+      rect:
+        serializedVersion: 2
+        x: 1320
+        y: 132
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c2a61f3f4ffd80bc0800000000000000
+      internalID: -3816554441038796244
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_UpRight_Cast_3
+      rect:
+        serializedVersion: 2
+        x: 1452
+        y: 132
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2a93de0c130e578f0800000000000000
+      internalID: -543281675733485150
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_UpRight_WalkCast_0
+      rect:
+        serializedVersion: 2
+        x: 1584
+        y: 132
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 06ddcd8ca942c20a0800000000000000
+      internalID: -6905103881452331680
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_UpRight_WalkCast_1
+      rect:
+        serializedVersion: 2
+        x: 1716
+        y: 132
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6365b4005fad0a2c0800000000000000
+      internalID: -4422294088271047114
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_UpRight_WalkCast_2
+      rect:
+        serializedVersion: 2
+        x: 1848
+        y: 132
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 97ab23b16ce08f9f0800000000000000
+      internalID: -434581120018630023
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_UpRight_WalkCast_3
+      rect:
+        serializedVersion: 2
+        x: 1980
+        y: 132
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d2981640a12bb8a50800000000000000
+      internalID: 6524504309988690221
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_UpRight_Hurt_0
+      rect:
+        serializedVersion: 2
+        x: 2112
+        y: 132
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0531a70e92c689840800000000000000
+      internalID: 5231049894306386768
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_UpRight_Hurt_1
+      rect:
+        serializedVersion: 2
+        x: 2244
+        y: 132
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 039aa27f2d625de80800000000000000
+      internalID: -8154568862752659152
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_UpRight_Hurt_2
+      rect:
+        serializedVersion: 2
+        x: 2376
+        y: 132
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6cda75307f9d3d4b0800000000000000
+      internalID: -5416746271860347450
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_UpRight_Hurt_3
+      rect:
+        serializedVersion: 2
+        x: 2508
+        y: 132
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0e56777531d8f0050800000000000000
+      internalID: 5768984761896232416
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_Up_Idle_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e90137a79886acfa0800000000000000
+      internalID: -5779692232102440802
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_Up_Idle_1
+      rect:
+        serializedVersion: 2
+        x: 132
+        y: 0
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 02f8445944bfa5340800000000000000
+      internalID: 4853467820425776928
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_Up_Idle_2
+      rect:
+        serializedVersion: 2
+        x: 264
+        y: 0
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7fa1f416b42988810800000000000000
+      internalID: 1767823706195696375
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_Up_Idle_3
+      rect:
+        serializedVersion: 2
+        x: 396
+        y: 0
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e05b8d9546f9b1840800000000000000
+      internalID: 5195921848454919438
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_Up_Walk_0
+      rect:
+        serializedVersion: 2
+        x: 528
+        y: 0
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0ce9f3e7bfcece2b0800000000000000
+      internalID: -5553803675555619136
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_Up_Walk_1
+      rect:
+        serializedVersion: 2
+        x: 660
+        y: 0
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9d67dbc1384c34160800000000000000
+      internalID: 7008661512520562393
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_Up_Walk_2
+      rect:
+        serializedVersion: 2
+        x: 792
+        y: 0
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d0987b86d50082750800000000000000
+      internalID: 6280270081556973837
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_Up_Walk_3
+      rect:
+        serializedVersion: 2
+        x: 924
+        y: 0
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4d5d0d0b11a7b3a80800000000000000
+      internalID: -8486054856450058796
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_Up_Cast_0
+      rect:
+        serializedVersion: 2
+        x: 1056
+        y: 0
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c9364d8d94a31fd90800000000000000
+      internalID: -7065802251522776164
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_Up_Cast_1
+      rect:
+        serializedVersion: 2
+        x: 1188
+        y: 0
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 28486dc5895edf5c0800000000000000
+      internalID: -4179932436574600062
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_Up_Cast_2
+      rect:
+        serializedVersion: 2
+        x: 1320
+        y: 0
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7acc2542fbb3924e0800000000000000
+      internalID: -2006006466882646873
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_Up_Cast_3
+      rect:
+        serializedVersion: 2
+        x: 1452
+        y: 0
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5a0b2fb0e5a151c40800000000000000
+      internalID: 5482317112623149221
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_Up_WalkCast_0
+      rect:
+        serializedVersion: 2
+        x: 1584
+        y: 0
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 65f600bac129caea0800000000000000
+      internalID: -5860148363290185898
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_Up_WalkCast_1
+      rect:
+        serializedVersion: 2
+        x: 1716
+        y: 0
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 812f2e558896deaa0800000000000000
+      internalID: -6130127483503971816
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_Up_WalkCast_2
+      rect:
+        serializedVersion: 2
+        x: 1848
+        y: 0
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 667e8dae626bf1810800000000000000
+      internalID: 1738308259453396838
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_Up_WalkCast_3
+      rect:
+        serializedVersion: 2
+        x: 1980
+        y: 0
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6d458c9dad93950e0800000000000000
+      internalID: -2280728124167007018
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_Up_Hurt_0
+      rect:
+        serializedVersion: 2
+        x: 2112
+        y: 0
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b9361db38bc008a70800000000000000
+      internalID: 8827069255063266203
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_Up_Hurt_1
+      rect:
+        serializedVersion: 2
+        x: 2244
+        y: 0
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fe27571dc4244fe90800000000000000
+      internalID: -6992891423700454673
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_Up_Hurt_2
+      rect:
+        serializedVersion: 2
+        x: 2376
+        y: 0
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eab7763d872dabf00800000000000000
+      internalID: 1133449672621783982
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Oracle_Up_Hurt_3
+      rect:
+        serializedVersion: 2
+        x: 2508
+        y: 0
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 37ae3bd5e82998a60800000000000000
+      internalID: 7676828179984804467
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    outline: []
+    physicsShape: []
+    bones: []
+    spriteID:
+    internalID: 0
+    vertices: []
+    indices:
+    edges: []
+    weights: []
+    secondaryTextures: []
+    nameFileIdTable:
+      Oracle_DownRight_Cast_0: -1641542052178927736
+      Oracle_DownRight_Cast_1: -381842701188676194
+      Oracle_DownRight_Cast_2: 3837385840686239366
+      Oracle_DownRight_Cast_3: 4545384188083133578
+      Oracle_DownRight_Hurt_0: -140458847472567602
+      Oracle_DownRight_Hurt_1: 424049984142799052
+      Oracle_DownRight_Hurt_2: 5024069022234690710
+      Oracle_DownRight_Hurt_3: 2213257707643926392
+      Oracle_DownRight_Idle_0: 1751679963799216828
+      Oracle_DownRight_Idle_1: -4701738539530036375
+      Oracle_DownRight_Idle_2: -4695911168609585216
+      Oracle_DownRight_Idle_3: -2680849287461777453
+      Oracle_DownRight_WalkCast_0: -2714574867703569885
+      Oracle_DownRight_WalkCast_1: 6768146302710663543
+      Oracle_DownRight_WalkCast_2: -8363005001047520571
+      Oracle_DownRight_WalkCast_3: 8598706284899071484
+      Oracle_DownRight_Walk_0: 4652382943247509690
+      Oracle_DownRight_Walk_1: -5812111312885258719
+      Oracle_DownRight_Walk_2: 7982191643792813030
+      Oracle_DownRight_Walk_3: 865236768682986428
+      Oracle_Down_Cast_0: -536100127969322291
+      Oracle_Down_Cast_1: -9047404158583798362
+      Oracle_Down_Cast_2: -2762377942762674638
+      Oracle_Down_Cast_3: 495133997935301670
+      Oracle_Down_Hurt_0: -3359059100987032922
+      Oracle_Down_Hurt_1: 4189359167085260179
+      Oracle_Down_Hurt_2: 818865750458355058
+      Oracle_Down_Hurt_3: 5116205874112168484
+      Oracle_Down_Idle_0: -8779365266540692743
+      Oracle_Down_Idle_1: -4310566546752746976
+      Oracle_Down_Idle_2: -5016303794176364747
+      Oracle_Down_Idle_3: 238419350815871202
+      Oracle_Down_WalkCast_0: -826826801991005246
+      Oracle_Down_WalkCast_1: 2773526303069168179
+      Oracle_Down_WalkCast_2: 5805227823811278153
+      Oracle_Down_WalkCast_3: -659933757988865129
+      Oracle_Down_Walk_0: 3173051904191076520
+      Oracle_Down_Walk_1: -4100364830018224174
+      Oracle_Down_Walk_2: -3334255754732376812
+      Oracle_Down_Walk_3: 9046613240985998997
+      Oracle_Right_Cast_0: -8762984484756815399
+      Oracle_Right_Cast_1: -697087875018377386
+      Oracle_Right_Cast_2: -8661393518284250536
+      Oracle_Right_Cast_3: -2684432965061734416
+      Oracle_Right_Hurt_0: 6557425270095700244
+      Oracle_Right_Hurt_1: 7148772656725510015
+      Oracle_Right_Hurt_2: 8037264127874722327
+      Oracle_Right_Hurt_3: -1827809311711472473
+      Oracle_Right_Idle_0: -4038297046957640000
+      Oracle_Right_Idle_1: -4024613427554828107
+      Oracle_Right_Idle_2: 3301374666021531010
+      Oracle_Right_Idle_3: -6692657062001815910
+      Oracle_Right_WalkCast_0: 6581046973499018348
+      Oracle_Right_WalkCast_1: -6136321086916916936
+      Oracle_Right_WalkCast_2: -1966065045396796342
+      Oracle_Right_WalkCast_3: -3486543201848985408
+      Oracle_Right_Walk_0: 4298831534867927385
+      Oracle_Right_Walk_1: 9073921064779399565
+      Oracle_Right_Walk_2: -4344217474683967984
+      Oracle_Right_Walk_3: 705688290312282192
+      Oracle_UpRight_Cast_0: -3576953707441497921
+      Oracle_UpRight_Cast_1: 7977986998508733023
+      Oracle_UpRight_Cast_2: -3816554441038796244
+      Oracle_UpRight_Cast_3: -543281675733485150
+      Oracle_UpRight_Hurt_0: 5231049894306386768
+      Oracle_UpRight_Hurt_1: -8154568862752659152
+      Oracle_UpRight_Hurt_2: -5416746271860347450
+      Oracle_UpRight_Hurt_3: 5768984761896232416
+      Oracle_UpRight_Idle_0: 3347592999685473592
+      Oracle_UpRight_Idle_1: 1745691678610592476
+      Oracle_UpRight_Idle_2: 6099963986779882514
+      Oracle_UpRight_Idle_3: -1597993170206264719
+      Oracle_UpRight_WalkCast_0: -6905103881452331680
+      Oracle_UpRight_WalkCast_1: -4422294088271047114
+      Oracle_UpRight_WalkCast_2: -434581120018630023
+      Oracle_UpRight_WalkCast_3: 6524504309988690221
+      Oracle_UpRight_Walk_0: -3319330201368583576
+      Oracle_UpRight_Walk_1: -6046909996281430012
+      Oracle_UpRight_Walk_2: -6143760508929961518
+      Oracle_UpRight_Walk_3: 1594812284054458149
+      Oracle_Up_Cast_0: -7065802251522776164
+      Oracle_Up_Cast_1: -4179932436574600062
+      Oracle_Up_Cast_2: -2006006466882646873
+      Oracle_Up_Cast_3: 5482317112623149221
+      Oracle_Up_Hurt_0: 8827069255063266203
+      Oracle_Up_Hurt_1: -6992891423700454673
+      Oracle_Up_Hurt_2: 1133449672621783982
+      Oracle_Up_Hurt_3: 7676828179984804467
+      Oracle_Up_Idle_0: -5779692232102440802
+      Oracle_Up_Idle_1: 4853467820425776928
+      Oracle_Up_Idle_2: 1767823706195696375
+      Oracle_Up_Idle_3: 5195921848454919438
+      Oracle_Up_WalkCast_0: -5860148363290185898
+      Oracle_Up_WalkCast_1: -6130127483503971816
+      Oracle_Up_WalkCast_2: 1738308259453396838
+      Oracle_Up_WalkCast_3: -2280728124167007018
+      Oracle_Up_Walk_0: -5553803675555619136
+      Oracle_Up_Walk_1: 7008661512520562393
+      Oracle_Up_Walk_2: 6280270081556973837
+      Oracle_Up_Walk_3: -8486054856450058796
+  mipmapLimitGroupName:
+  pSDRemoveMatte: 0
+  userData:
+  assetBundleName:
+  assetBundleVariant:

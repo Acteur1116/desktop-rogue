@@ -196,15 +196,15 @@ namespace DesktopRogue
 
         static string KeeperWhisper(Region area) => area switch
         {
-            Region.Cellar => "“回去吧……外面已经没有灯了。”",
-            Region.Grotto => "“镜中的梦，不比醒来更美吗？”",
-            Region.Canal => "“钟声早就沉在昨天里了。”",
+            Region.Cellar => "“吱……地窖里的灯，都是我的。”",
+            Region.Grotto => "“再走一步，就要碰到我的丝了。”",
+            Region.Canal => "“看着这盏灯……再近一点。”",
             Region.Foundry => "“烧尽一切，才算真正醒着！”",
             Region.Crypt => "“嘘……别吵醒躺在里面的人。”",
-            Region.Garden => "“摘下我，永远留在花园里。”",
+            Region.Garden => "“花瓣合拢时，你就走不掉了。”",
             Region.Rift => "“光太吵了……闭上眼吧。”",
             Region.Spire => "“软弱者不配拥有黑夜！”",
-            Region.Abyss => "“你走太远了……熄灯睡吧。”",
+            Region.Abyss => "“最后一盏灯，归鸦群了。”",
             _ => "第二阶段"
         };
 
@@ -673,7 +673,9 @@ namespace DesktopRogue
                     Mark(Player+new V(48,0)); Mark(Player-new V(48,0));
                     break;
                 case Region.Grotto:
-                    foreach(var d in Room.Directions) Mark(Player+d.Turn(.785398f)*50);
+                    // Radial web anchors. The gaps are wide enough to cross obliquely.
+                    int spokes=keeper.Ascended?6:4;
+                    for(int i=0;i<spokes;i++) Mark(Player+new V(54,0).Turn(.785398f+i*6.2831853f/spokes));
                     break;
                 case Region.Canal:
                     for(int i=1;i<=4;i++) Mark(Player+new V(0,Player.Y<168?i*34:-i*34));
@@ -741,7 +743,8 @@ namespace DesktopRogue
                 Notify(Here.Kind==RoomKind.Eclipse?"蚀月织王  ·  重影降临":Area.Keeper+"  ·  "+KeeperWhisper(Location), 2.4f);
                 Burst(e.Pos,Area.Accent,18);
             }
-            e.Pos += dir * (speed*Step);
+            V advance=Here.Kind==RoomKind.Boss ? Stalk(e,dir) : dir;
+            e.Pos += advance * (speed*Step);
             if (e.Cooldown > 0) return;
             int pattern = e.Pattern++;
             e.Cooldown = (enraged ? 1.24f : 1.62f) - .08f*Floor;
@@ -762,6 +765,7 @@ namespace DesktopRogue
                 Signature(e,dir,pattern);
                 return;
             }
+            if(Here.Kind==RoomKind.Boss && BeastAttack(e,dir,pattern)) return;
             if (pattern%3 == 0)
             {
                 for (int i=0; i<7+Floor; i++)

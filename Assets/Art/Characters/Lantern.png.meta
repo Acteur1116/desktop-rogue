@@ -1,0 +1,2314 @@
+fileFormatVersion: 2
+guid: 45e302ecb0777a54381b9a77682f08ad
+TextureImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 1
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 300
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 3
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: 4
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 3
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Lantern_Down_Idle_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 528
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b47af2a6705d43190800000000000000
+      internalID: -7983522011598051509
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_Down_Idle_1
+      rect:
+        serializedVersion: 2
+        x: 132
+        y: 528
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9d38da4955c67e9a0800000000000000
+      internalID: -6203870846857149479
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_Down_Idle_2
+      rect:
+        serializedVersion: 2
+        x: 264
+        y: 528
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 16ced603a8a9c1470800000000000000
+      internalID: 8366732126056213601
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_Down_Idle_3
+      rect:
+        serializedVersion: 2
+        x: 396
+        y: 528
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5c05bef105f81b3b0800000000000000
+      internalID: -5498456095746993979
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_Down_Walk_0
+      rect:
+        serializedVersion: 2
+        x: 528
+        y: 528
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 32dc698843a63ec40800000000000000
+      internalID: 5540388740458269987
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_Down_Walk_1
+      rect:
+        serializedVersion: 2
+        x: 660
+        y: 528
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a73e0644b042bf470800000000000000
+      internalID: 8429370758364455802
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_Down_Walk_2
+      rect:
+        serializedVersion: 2
+        x: 792
+        y: 528
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a53bdd0c40dcfaa20800000000000000
+      internalID: 3075902490816656218
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_Down_Walk_3
+      rect:
+        serializedVersion: 2
+        x: 924
+        y: 528
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1d1e4bc1f1ff52cc0800000000000000
+      internalID: -3736299806743273007
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_Down_Cast_0
+      rect:
+        serializedVersion: 2
+        x: 1056
+        y: 528
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1f5e143557a9f76a0800000000000000
+      internalID: -6449266312672582159
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_Down_Cast_1
+      rect:
+        serializedVersion: 2
+        x: 1188
+        y: 528
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e011b0997a82e7640800000000000000
+      internalID: 5079542130012786958
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_Down_Cast_2
+      rect:
+        serializedVersion: 2
+        x: 1320
+        y: 528
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cf20e5fd89b99eee0800000000000000
+      internalID: -1231281942224305412
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_Down_Cast_3
+      rect:
+        serializedVersion: 2
+        x: 1452
+        y: 528
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 81eebcd87a50b3c10800000000000000
+      internalID: 2034225873884540440
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_Down_WalkCast_0
+      rect:
+        serializedVersion: 2
+        x: 1584
+        y: 528
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b24a73d1bd65e8550800000000000000
+      internalID: 6164960439004800043
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_Down_WalkCast_1
+      rect:
+        serializedVersion: 2
+        x: 1716
+        y: 528
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ee5b28caceab11f50800000000000000
+      internalID: 6850462033876530670
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_Down_WalkCast_2
+      rect:
+        serializedVersion: 2
+        x: 1848
+        y: 528
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6d573a984f2c520d0800000000000000
+      internalID: -3448135584145246762
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_Down_WalkCast_3
+      rect:
+        serializedVersion: 2
+        x: 1980
+        y: 528
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 01287f20ac6860d70800000000000000
+      internalID: 9009036306792546832
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_Down_Hurt_0
+      rect:
+        serializedVersion: 2
+        x: 2112
+        y: 528
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 897ee4a89dca4de60800000000000000
+      internalID: 7986198089563039640
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_Down_Hurt_1
+      rect:
+        serializedVersion: 2
+        x: 2244
+        y: 528
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eb7c0a099ece754b0800000000000000
+      internalID: -5451628336010704962
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_Down_Hurt_2
+      rect:
+        serializedVersion: 2
+        x: 2376
+        y: 528
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: de16ac3aedff007f0800000000000000
+      internalID: -648237014645579283
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_Down_Hurt_3
+      rect:
+        serializedVersion: 2
+        x: 2508
+        y: 528
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 151fa2eb96c8235b0800000000000000
+      internalID: -5390091418219122351
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_DownRight_Idle_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 396
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a1986b2d96a772690800000000000000
+      internalID: -7626992849003312870
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_DownRight_Idle_1
+      rect:
+        serializedVersion: 2
+        x: 132
+        y: 396
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 30fc8560a8e14eef0800000000000000
+      internalID: -79905315225022717
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_DownRight_Idle_2
+      rect:
+        serializedVersion: 2
+        x: 264
+        y: 396
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 53123635df21634a0800000000000000
+      internalID: -6614078123511963339
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_DownRight_Idle_3
+      rect:
+        serializedVersion: 2
+        x: 396
+        y: 396
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 85f6916bda1411b00800000000000000
+      internalID: 797490823361556312
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_DownRight_Walk_0
+      rect:
+        serializedVersion: 2
+        x: 528
+        y: 396
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f2bde0736f05df5a0800000000000000
+      internalID: -6485938869927748817
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_DownRight_Walk_1
+      rect:
+        serializedVersion: 2
+        x: 660
+        y: 396
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4deb50bf72abf2480800000000000000
+      internalID: -8921707655919714604
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_DownRight_Walk_2
+      rect:
+        serializedVersion: 2
+        x: 792
+        y: 396
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 83aac55aebd27f140800000000000000
+      internalID: 4753318228554197560
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_DownRight_Walk_3
+      rect:
+        serializedVersion: 2
+        x: 924
+        y: 396
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cf77931e73570e1a0800000000000000
+      internalID: -6782292155957676036
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_DownRight_Cast_0
+      rect:
+        serializedVersion: 2
+        x: 1056
+        y: 396
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d3e8395518f3d16a0800000000000000
+      internalID: -6476950864369840579
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_DownRight_Cast_1
+      rect:
+        serializedVersion: 2
+        x: 1188
+        y: 396
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8e78eb6c504362460800000000000000
+      internalID: 7216512652321654760
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_DownRight_Cast_2
+      rect:
+        serializedVersion: 2
+        x: 1320
+        y: 396
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a6e221c73e85c3300800000000000000
+      internalID: 233159014778809962
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_DownRight_Cast_3
+      rect:
+        serializedVersion: 2
+        x: 1452
+        y: 396
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d18639eb8c2c818c0800000000000000
+      internalID: -4028255699236329443
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_DownRight_WalkCast_0
+      rect:
+        serializedVersion: 2
+        x: 1584
+        y: 396
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 29361853023bd6310800000000000000
+      internalID: 1399972010100089746
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_DownRight_WalkCast_1
+      rect:
+        serializedVersion: 2
+        x: 1716
+        y: 396
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1bdeb014ed2a53bf0800000000000000
+      internalID: -345190720966234703
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_DownRight_WalkCast_2
+      rect:
+        serializedVersion: 2
+        x: 1848
+        y: 396
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d792edc3528797670800000000000000
+      internalID: 8536986669987801469
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_DownRight_WalkCast_3
+      rect:
+        serializedVersion: 2
+        x: 1980
+        y: 396
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5c5da35d336811190800000000000000
+      internalID: -7993460306427062843
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_DownRight_Hurt_0
+      rect:
+        serializedVersion: 2
+        x: 2112
+        y: 396
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e350a0084acd2be20800000000000000
+      internalID: 3364994470680069438
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_DownRight_Hurt_1
+      rect:
+        serializedVersion: 2
+        x: 2244
+        y: 396
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dde5732775582c5f0800000000000000
+      internalID: -737880778310459683
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_DownRight_Hurt_2
+      rect:
+        serializedVersion: 2
+        x: 2376
+        y: 396
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 86031ebdb736374b0800000000000000
+      internalID: -5443898140939702168
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_DownRight_Hurt_3
+      rect:
+        serializedVersion: 2
+        x: 2508
+        y: 396
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6f1d0acd930fb7330800000000000000
+      internalID: 3709822849375064566
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_Right_Idle_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 264
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 778c79c24b93585b0800000000000000
+      internalID: -5366819934937036681
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_Right_Idle_1
+      rect:
+        serializedVersion: 2
+        x: 132
+        y: 264
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0b46cd074e668b2b0800000000000000
+      internalID: -5568587807911549776
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_Right_Idle_2
+      rect:
+        serializedVersion: 2
+        x: 264
+        y: 264
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b47a87a3cb232b8d0800000000000000
+      internalID: -2832145431646394549
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_Right_Idle_3
+      rect:
+        serializedVersion: 2
+        x: 396
+        y: 264
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c16a11150a32c6ef0800000000000000
+      internalID: -113676719129254372
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_Right_Walk_0
+      rect:
+        serializedVersion: 2
+        x: 528
+        y: 264
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: affa93e57e6f117a0800000000000000
+      internalID: -6408069321192787974
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_Right_Walk_1
+      rect:
+        serializedVersion: 2
+        x: 660
+        y: 264
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e14e75856827dd730800000000000000
+      internalID: 4025499563272430622
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_Right_Walk_2
+      rect:
+        serializedVersion: 2
+        x: 792
+        y: 264
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8497f3610883c0310800000000000000
+      internalID: 1372534109221386568
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_Right_Walk_3
+      rect:
+        serializedVersion: 2
+        x: 924
+        y: 264
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 01cf82a53f5bd4b30800000000000000
+      internalID: 4273271678238784528
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_Right_Cast_0
+      rect:
+        serializedVersion: 2
+        x: 1056
+        y: 264
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bd9913eebf655c470800000000000000
+      internalID: 8414227118844647899
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_Right_Cast_1
+      rect:
+        serializedVersion: 2
+        x: 1188
+        y: 264
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7526e3f0552b7c760800000000000000
+      internalID: 7478141784669708887
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_Right_Cast_2
+      rect:
+        serializedVersion: 2
+        x: 1320
+        y: 264
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 74b5ddf8b6927ed70800000000000000
+      internalID: 9072265516313041735
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_Right_Cast_3
+      rect:
+        serializedVersion: 2
+        x: 1452
+        y: 264
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2b5e07c4e1ab41840800000000000000
+      internalID: 5193980909559276978
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_Right_WalkCast_0
+      rect:
+        serializedVersion: 2
+        x: 1584
+        y: 264
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7298339f509f57880800000000000000
+      internalID: -8613704908225148633
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_Right_WalkCast_1
+      rect:
+        serializedVersion: 2
+        x: 1716
+        y: 264
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9f44b50f10639efc0800000000000000
+      internalID: -3465179056329505543
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_Right_WalkCast_2
+      rect:
+        serializedVersion: 2
+        x: 1848
+        y: 264
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fe927f1f651743040800000000000000
+      internalID: 4626447335456975343
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_Right_WalkCast_3
+      rect:
+        serializedVersion: 2
+        x: 1980
+        y: 264
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 189a4005adb4c6a20800000000000000
+      internalID: 3056901648095160705
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_Right_Hurt_0
+      rect:
+        serializedVersion: 2
+        x: 2112
+        y: 264
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c7e2e0d5461dc8590800000000000000
+      internalID: -7670525836330652036
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_Right_Hurt_1
+      rect:
+        serializedVersion: 2
+        x: 2244
+        y: 264
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9657abf34cdfee650800000000000000
+      internalID: 6264223151043540329
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_Right_Hurt_2
+      rect:
+        serializedVersion: 2
+        x: 2376
+        y: 264
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 50e69ca6edb09dca0800000000000000
+      internalID: -5991744779337503227
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_Right_Hurt_3
+      rect:
+        serializedVersion: 2
+        x: 2508
+        y: 264
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a656cc3a5b28c4970800000000000000
+      internalID: 8740504693468063082
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_UpRight_Idle_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 132
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4a0b5a5de129c7410800000000000000
+      internalID: 1476215439001759908
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_UpRight_Idle_1
+      rect:
+        serializedVersion: 2
+        x: 132
+        y: 132
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ac0ad3fc323c72620800000000000000
+      internalID: 2749380656101171402
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_UpRight_Idle_2
+      rect:
+        serializedVersion: 2
+        x: 264
+        y: 132
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0282b2ab3b2dd8310800000000000000
+      internalID: 1409013927801202720
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_UpRight_Idle_3
+      rect:
+        serializedVersion: 2
+        x: 396
+        y: 132
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e10624a9249e96320800000000000000
+      internalID: 2551827136147251230
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_UpRight_Walk_0
+      rect:
+        serializedVersion: 2
+        x: 528
+        y: 132
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 72fa731fcb835c4a0800000000000000
+      internalID: -6573785696925405401
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_UpRight_Walk_1
+      rect:
+        serializedVersion: 2
+        x: 660
+        y: 132
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b9440d337fed8d590800000000000000
+      internalID: -7649118813781212005
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_UpRight_Walk_2
+      rect:
+        serializedVersion: 2
+        x: 792
+        y: 132
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0caa5828d74548750800000000000000
+      internalID: 6306258276262980288
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_UpRight_Walk_3
+      rect:
+        serializedVersion: 2
+        x: 924
+        y: 132
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c3ef62aa4b97c9cd0800000000000000
+      internalID: -2550029472142787012
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_UpRight_Cast_0
+      rect:
+        serializedVersion: 2
+        x: 1056
+        y: 132
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d7566c77a512f8a00800000000000000
+      internalID: 760863534489167229
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_UpRight_Cast_1
+      rect:
+        serializedVersion: 2
+        x: 1188
+        y: 132
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 778e94ec55e884dc0800000000000000
+      internalID: -3654514598426843017
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_UpRight_Cast_2
+      rect:
+        serializedVersion: 2
+        x: 1320
+        y: 132
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8f4dafb95ca5d5090800000000000000
+      internalID: -8044173554641873672
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_UpRight_Cast_3
+      rect:
+        serializedVersion: 2
+        x: 1452
+        y: 132
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4d419be4a993b2740800000000000000
+      internalID: 5128255935599940820
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_UpRight_WalkCast_0
+      rect:
+        serializedVersion: 2
+        x: 1584
+        y: 132
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9536637fae4367050800000000000000
+      internalID: 5797879754060620633
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_UpRight_WalkCast_1
+      rect:
+        serializedVersion: 2
+        x: 1716
+        y: 132
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6de1895f3812c4d20800000000000000
+      internalID: 3264020680581586646
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_UpRight_WalkCast_2
+      rect:
+        serializedVersion: 2
+        x: 1848
+        y: 132
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4d41a75ce99fcc250800000000000000
+      internalID: 5966418066672325844
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_UpRight_WalkCast_3
+      rect:
+        serializedVersion: 2
+        x: 1980
+        y: 132
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0feaa1186a90be3b0800000000000000
+      internalID: -5482277510658216208
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_UpRight_Hurt_0
+      rect:
+        serializedVersion: 2
+        x: 2112
+        y: 132
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 469caa60711441110800000000000000
+      internalID: 1230680165330897252
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_UpRight_Hurt_1
+      rect:
+        serializedVersion: 2
+        x: 2244
+        y: 132
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 99cbf28267dec1d40800000000000000
+      internalID: 5556577132004490393
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_UpRight_Hurt_2
+      rect:
+        serializedVersion: 2
+        x: 2376
+        y: 132
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c0e9015da8519fa10800000000000000
+      internalID: 1943608400211385868
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_UpRight_Hurt_3
+      rect:
+        serializedVersion: 2
+        x: 2508
+        y: 132
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d56ef84e5e4c2e2b0800000000000000
+      internalID: -5556662498560580003
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_Up_Idle_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 970ccf7643c262c80800000000000000
+      internalID: -8347936255690096519
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_Up_Idle_1
+      rect:
+        serializedVersion: 2
+        x: 132
+        y: 0
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: feb73854e905ea0d0800000000000000
+      internalID: -3409699227171587089
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_Up_Idle_2
+      rect:
+        serializedVersion: 2
+        x: 264
+        y: 0
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cdd697a89a3fb81b0800000000000000
+      internalID: -5653156997735289380
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_Up_Idle_3
+      rect:
+        serializedVersion: 2
+        x: 396
+        y: 0
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e6788112534717e70800000000000000
+      internalID: 9111191292684568430
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_Up_Walk_0
+      rect:
+        serializedVersion: 2
+        x: 528
+        y: 0
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2d6c23f9cbed73370800000000000000
+      internalID: 8302349339786921682
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_Up_Walk_1
+      rect:
+        serializedVersion: 2
+        x: 660
+        y: 0
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 26addd92d13f0dfb0800000000000000
+      internalID: -4624929510727493022
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_Up_Walk_2
+      rect:
+        serializedVersion: 2
+        x: 792
+        y: 0
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9583b890c33c25e90800000000000000
+      internalID: -7038348605001090983
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_Up_Walk_3
+      rect:
+        serializedVersion: 2
+        x: 924
+        y: 0
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 92475fbfddd9fe8e0800000000000000
+      internalID: -1661936160735923159
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_Up_Cast_0
+      rect:
+        serializedVersion: 2
+        x: 1056
+        y: 0
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f06a1fbb3fbb08cd0800000000000000
+      internalID: -2557837932841818609
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_Up_Cast_1
+      rect:
+        serializedVersion: 2
+        x: 1188
+        y: 0
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 481a2a94f53c1ee20800000000000000
+      internalID: 3378196009529287044
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_Up_Cast_2
+      rect:
+        serializedVersion: 2
+        x: 1320
+        y: 0
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ff3cb53b5ade1da20800000000000000
+      internalID: 3085508515660022783
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_Up_Cast_3
+      rect:
+        serializedVersion: 2
+        x: 1452
+        y: 0
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3801e7c5ed7c47680800000000000000
+      internalID: -8758155617480339325
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_Up_WalkCast_0
+      rect:
+        serializedVersion: 2
+        x: 1584
+        y: 0
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e4ebff50c88fe3a50800000000000000
+      internalID: 6502908192249331278
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_Up_WalkCast_1
+      rect:
+        serializedVersion: 2
+        x: 1716
+        y: 0
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 60f09808c56623da0800000000000000
+      internalID: -5966594008832995578
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_Up_WalkCast_2
+      rect:
+        serializedVersion: 2
+        x: 1848
+        y: 0
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f8d8f47e53320e0a0800000000000000
+      internalID: -6854439918436905585
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_Up_WalkCast_3
+      rect:
+        serializedVersion: 2
+        x: 1980
+        y: 0
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 42e31bfd7a55e1bc0800000000000000
+      internalID: -3810514055208026588
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_Up_Hurt_0
+      rect:
+        serializedVersion: 2
+        x: 2112
+        y: 0
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2fb4f517e8e861480800000000000000
+      internalID: -8928792468776858638
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_Up_Hurt_1
+      rect:
+        serializedVersion: 2
+        x: 2244
+        y: 0
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 429d2cd5cbeb07530800000000000000
+      internalID: 3850787397637953828
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_Up_Hurt_2
+      rect:
+        serializedVersion: 2
+        x: 2376
+        y: 0
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4b4b9b1516949a790800000000000000
+      internalID: -7518397420586552140
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Lantern_Up_Hurt_3
+      rect:
+        serializedVersion: 2
+        x: 2508
+        y: 0
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 09ac76accbadd6160800000000000000
+      internalID: 7020507898524977808
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    outline: []
+    physicsShape: []
+    bones: []
+    spriteID:
+    internalID: 0
+    vertices: []
+    indices:
+    edges: []
+    weights: []
+    secondaryTextures: []
+    nameFileIdTable:
+      Lantern_DownRight_Cast_0: -6476950864369840579
+      Lantern_DownRight_Cast_1: 7216512652321654760
+      Lantern_DownRight_Cast_2: 233159014778809962
+      Lantern_DownRight_Cast_3: -4028255699236329443
+      Lantern_DownRight_Hurt_0: 3364994470680069438
+      Lantern_DownRight_Hurt_1: -737880778310459683
+      Lantern_DownRight_Hurt_2: -5443898140939702168
+      Lantern_DownRight_Hurt_3: 3709822849375064566
+      Lantern_DownRight_Idle_0: -7626992849003312870
+      Lantern_DownRight_Idle_1: -79905315225022717
+      Lantern_DownRight_Idle_2: -6614078123511963339
+      Lantern_DownRight_Idle_3: 797490823361556312
+      Lantern_DownRight_WalkCast_0: 1399972010100089746
+      Lantern_DownRight_WalkCast_1: -345190720966234703
+      Lantern_DownRight_WalkCast_2: 8536986669987801469
+      Lantern_DownRight_WalkCast_3: -7993460306427062843
+      Lantern_DownRight_Walk_0: -6485938869927748817
+      Lantern_DownRight_Walk_1: -8921707655919714604
+      Lantern_DownRight_Walk_2: 4753318228554197560
+      Lantern_DownRight_Walk_3: -6782292155957676036
+      Lantern_Down_Cast_0: -6449266312672582159
+      Lantern_Down_Cast_1: 5079542130012786958
+      Lantern_Down_Cast_2: -1231281942224305412
+      Lantern_Down_Cast_3: 2034225873884540440
+      Lantern_Down_Hurt_0: 7986198089563039640
+      Lantern_Down_Hurt_1: -5451628336010704962
+      Lantern_Down_Hurt_2: -648237014645579283
+      Lantern_Down_Hurt_3: -5390091418219122351
+      Lantern_Down_Idle_0: -7983522011598051509
+      Lantern_Down_Idle_1: -6203870846857149479
+      Lantern_Down_Idle_2: 8366732126056213601
+      Lantern_Down_Idle_3: -5498456095746993979
+      Lantern_Down_WalkCast_0: 6164960439004800043
+      Lantern_Down_WalkCast_1: 6850462033876530670
+      Lantern_Down_WalkCast_2: -3448135584145246762
+      Lantern_Down_WalkCast_3: 9009036306792546832
+      Lantern_Down_Walk_0: 5540388740458269987
+      Lantern_Down_Walk_1: 8429370758364455802
+      Lantern_Down_Walk_2: 3075902490816656218
+      Lantern_Down_Walk_3: -3736299806743273007
+      Lantern_Right_Cast_0: 8414227118844647899
+      Lantern_Right_Cast_1: 7478141784669708887
+      Lantern_Right_Cast_2: 9072265516313041735
+      Lantern_Right_Cast_3: 5193980909559276978
+      Lantern_Right_Hurt_0: -7670525836330652036
+      Lantern_Right_Hurt_1: 6264223151043540329
+      Lantern_Right_Hurt_2: -5991744779337503227
+      Lantern_Right_Hurt_3: 8740504693468063082
+      Lantern_Right_Idle_0: -5366819934937036681
+      Lantern_Right_Idle_1: -5568587807911549776
+      Lantern_Right_Idle_2: -2832145431646394549
+      Lantern_Right_Idle_3: -113676719129254372
+      Lantern_Right_WalkCast_0: -8613704908225148633
+      Lantern_Right_WalkCast_1: -3465179056329505543
+      Lantern_Right_WalkCast_2: 4626447335456975343
+      Lantern_Right_WalkCast_3: 3056901648095160705
+      Lantern_Right_Walk_0: -6408069321192787974
+      Lantern_Right_Walk_1: 4025499563272430622
+      Lantern_Right_Walk_2: 1372534109221386568
+      Lantern_Right_Walk_3: 4273271678238784528
+      Lantern_UpRight_Cast_0: 760863534489167229
+      Lantern_UpRight_Cast_1: -3654514598426843017
+      Lantern_UpRight_Cast_2: -8044173554641873672
+      Lantern_UpRight_Cast_3: 5128255935599940820
+      Lantern_UpRight_Hurt_0: 1230680165330897252
+      Lantern_UpRight_Hurt_1: 5556577132004490393
+      Lantern_UpRight_Hurt_2: 1943608400211385868
+      Lantern_UpRight_Hurt_3: -5556662498560580003
+      Lantern_UpRight_Idle_0: 1476215439001759908
+      Lantern_UpRight_Idle_1: 2749380656101171402
+      Lantern_UpRight_Idle_2: 1409013927801202720
+      Lantern_UpRight_Idle_3: 2551827136147251230
+      Lantern_UpRight_WalkCast_0: 5797879754060620633
+      Lantern_UpRight_WalkCast_1: 3264020680581586646
+      Lantern_UpRight_WalkCast_2: 5966418066672325844
+      Lantern_UpRight_WalkCast_3: -5482277510658216208
+      Lantern_UpRight_Walk_0: -6573785696925405401
+      Lantern_UpRight_Walk_1: -7649118813781212005
+      Lantern_UpRight_Walk_2: 6306258276262980288
+      Lantern_UpRight_Walk_3: -2550029472142787012
+      Lantern_Up_Cast_0: -2557837932841818609
+      Lantern_Up_Cast_1: 3378196009529287044
+      Lantern_Up_Cast_2: 3085508515660022783
+      Lantern_Up_Cast_3: -8758155617480339325
+      Lantern_Up_Hurt_0: -8928792468776858638
+      Lantern_Up_Hurt_1: 3850787397637953828
+      Lantern_Up_Hurt_2: -7518397420586552140
+      Lantern_Up_Hurt_3: 7020507898524977808
+      Lantern_Up_Idle_0: -8347936255690096519
+      Lantern_Up_Idle_1: -3409699227171587089
+      Lantern_Up_Idle_2: -5653156997735289380
+      Lantern_Up_Idle_3: 9111191292684568430
+      Lantern_Up_WalkCast_0: 6502908192249331278
+      Lantern_Up_WalkCast_1: -5966594008832995578
+      Lantern_Up_WalkCast_2: -6854439918436905585
+      Lantern_Up_WalkCast_3: -3810514055208026588
+      Lantern_Up_Walk_0: 8302349339786921682
+      Lantern_Up_Walk_1: -4624929510727493022
+      Lantern_Up_Walk_2: -7038348605001090983
+      Lantern_Up_Walk_3: -1661936160735923159
+  mipmapLimitGroupName:
+  pSDRemoveMatte: 0
+  userData:
+  assetBundleName:
+  assetBundleVariant:

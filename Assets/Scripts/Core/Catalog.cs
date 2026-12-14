@@ -180,23 +180,23 @@ namespace DesktopRogue
 
         // Index 0 opens every run. The next four pairs are independent choices.
         public Chapter[] Regions = {
-            new Chapter(0,"苔灯地窖","苔冠守卫","苔藓石阵", Terrain.Moss,0,0x294146,0x45576a,0x367458,0x83c871,
+            new Chapter(0,"苔灯地窖","苔冠鼠王","苔藓石阵", Terrain.Moss,0,0x294146,0x45576a,0x367458,0x83c871,
                 Monster.Wisp,Monster.Eye,Monster.Beetle),
-            new Chapter(1,"紫晶洞窟","晶翼蛛后","晶簇掩体", Terrain.Crystal,1,0x39334c,0x584d72,0x795c98,0xea99eb,
+            new Chapter(1,"紫晶洞窟","紫晶蛛后","晶簇掩体", Terrain.Crystal,1,0x39334c,0x584d72,0x795c98,0xea99eb,
                 Monster.Moth,Monster.Spore,Monster.Beetle,Monster.Eye,Monster.Dancer),
-            new Chapter(2,"沉钟水道","潮汐之眼","浅水减速", Terrain.Water,2,0x1c4058,0x375674,0x287790,0x62e5ff,
+            new Chapter(2,"沉钟水道","沉钟灯笼鱼","浅水减速", Terrain.Water,2,0x1c4058,0x375674,0x287790,0x62e5ff,
                 Monster.Eye,Monster.Moth,Monster.Totem,Monster.Wisp),
-            new Chapter(3,"余烬熔井","赤炉巨甲","周期喷火", Terrain.Heat,3,0x4c3131,0x6b4648,0x9e4933,0xff9957,
+            new Chapter(3,"余烬熔井","炉心毒蝎","周期喷火", Terrain.Heat,3,0x4c3131,0x6b4648,0x9e4933,0xff9957,
                 Monster.Beetle,Monster.Totem,Monster.Wisp,Monster.Spore,Monster.Chime),
-            new Chapter(4,"无声陵殿","守墓星使","石棺屏障", Terrain.Seal,4,0x393447,0x524e61,0x774563,0xff82af,
+            new Chapter(4,"无声陵殿","守墓血蝠","石棺屏障", Terrain.Seal,4,0x393447,0x524e61,0x774563,0xff82af,
                 Monster.Shade,Monster.Eye,Monster.Totem,Monster.Moth),
-            new Chapter(5,"荆棘花园","裂蕊女王","周期尖刺", Terrain.Thorns,5,0x263f35,0x435557,0x477544,0xd1e969,
+            new Chapter(5,"荆棘花园","荆花螳螂","周期尖刺", Terrain.Thorns,5,0x263f35,0x435557,0x477544,0xd1e969,
                 Monster.Spore,Monster.Beetle,Monster.Moth,Monster.Shade,Monster.Dancer),
-            new Chapter(6,"浮影裂谷","噬光之瞳","暗流减速", Terrain.Void,6,0x29264b,0x4b4276,0x554090,0x9f8aff,
+            new Chapter(6,"浮影裂谷","裂谷蛇王","暗流减速", Terrain.Void,6,0x29264b,0x4b4276,0x554090,0x9f8aff,
                 Monster.Shade,Monster.Totem,Monster.Wisp,Monster.Eye),
-            new Chapter(7,"晨星圣塔","白昼裁决者","光柱轮转", Terrain.Light,7,0x414350,0x666777,0x907d44,0xffdc88,
+            new Chapter(7,"晨星圣塔","晨星灯蛾","光柱轮转", Terrain.Light,7,0x414350,0x666777,0x907d44,0xffdc88,
                 Monster.Totem,Monster.Eye,Monster.Moth,Monster.Beetle),
-            new Chapter(8,"永夜深渊","长夜之王","深渊潮汐", Terrain.Shadow,8,0x342038,0x534058,0x813450,0xff607f,
+            new Chapter(8,"永夜深渊","永夜鸦王","深渊潮汐", Terrain.Shadow,8,0x342038,0x534058,0x813450,0xff607f,
                 Monster.Shade,Monster.Beetle,Monster.Spore,Monster.Totem,Monster.Chime)
         };
 

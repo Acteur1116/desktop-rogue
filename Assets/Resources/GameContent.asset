@@ -598,7 +598,7 @@ MonoBehaviour:
     Regions:
     - Id: 0
       Name: "\u82D4\u706F\u5730\u7A96"
-      Keeper: "\u82D4\u51A0\u5B88\u536B"
+      Keeper: "苔冠鼠王"
       Feature: "\u82D4\u85D3\u77F3\u9635"
       Tile: 2703686
       Stone: 4544362
@@ -609,7 +609,7 @@ MonoBehaviour:
       Enemies: 000000000100000002000000
     - Id: 1
       Name: "\u7D2B\u6676\u6D1E\u7A9F"
-      Keeper: "\u6676\u7FFC\u86DB\u540E"
+      Keeper: "紫晶蛛后"
       Feature: "\u6676\u7C07\u63A9\u4F53"
       Tile: 3748684
       Stone: 5786994
@@ -620,7 +620,7 @@ MonoBehaviour:
       Enemies: 0300000004000000020000000100000008000000
     - Id: 2
       Name: "\u6C89\u949F\u6C34\u9053"
-      Keeper: "\u6F6E\u6C50\u4E4B\u773C"
+      Keeper: "沉钟灯笼鱼"
       Feature: "\u6D45\u6C34\u51CF\u901F"
       Tile: 1851480
       Stone: 3626612
@@ -631,7 +631,7 @@ MonoBehaviour:
       Enemies: 01000000030000000500000000000000
     - Id: 3
       Name: "\u4F59\u70EC\u7194\u4E95"
-      Keeper: "\u8D64\u7089\u5DE8\u7532"
+      Keeper: "炉心毒蝎"
       Feature: "\u5468\u671F\u55B7\u706B"
       Tile: 4993329
       Stone: 7030344
@@ -642,7 +642,7 @@ MonoBehaviour:
       Enemies: 0200000005000000000000000400000009000000
     - Id: 4
       Name: "\u65E0\u58F0\u9675\u6BBF"
-      Keeper: "\u5B88\u5893\u661F\u4F7F"
+      Keeper: "守墓血蝠"
       Feature: "\u77F3\u68FA\u5C4F\u969C"
       Tile: 3748935
       Stone: 5394017
@@ -653,7 +653,7 @@ MonoBehaviour:
       Enemies: 06000000010000000500000003000000
     - Id: 5
       Name: "\u8346\u68D8\u82B1\u56ED"
-      Keeper: "\u88C2\u854A\u5973\u738B"
+      Keeper: "荆花螳螂"
       Feature: "\u5468\u671F\u5C16\u523A"
       Tile: 2506549
       Stone: 4412759
@@ -664,7 +664,7 @@ MonoBehaviour:
       Enemies: 0400000002000000030000000600000008000000
     - Id: 6
       Name: "\u6D6E\u5F71\u88C2\u8C37"
-      Keeper: "\u566C\u5149\u4E4B\u77B3"
+      Keeper: "裂谷蛇王"
       Feature: "\u6697\u6D41\u51CF\u901F"
       Tile: 2696779
       Stone: 4932214
@@ -675,7 +675,7 @@ MonoBehaviour:
       Enemies: 06000000050000000000000001000000
     - Id: 7
       Name: "\u6668\u661F\u5723\u5854"
-      Keeper: "\u767D\u663C\u88C1\u51B3\u8005"
+      Keeper: "晨星灯蛾"
       Feature: "\u5149\u67F1\u8F6E\u8F6C"
       Tile: 4277072
       Stone: 6711159
@@ -686,7 +686,7 @@ MonoBehaviour:
       Enemies: 05000000010000000300000002000000
     - Id: 8
       Name: "\u6C38\u591C\u6DF1\u6E0A"
-      Keeper: "\u957F\u591C\u4E4B\u738B"
+      Keeper: "永夜鸦王"
       Feature: "\u6DF1\u6E0A\u6F6E\u6C50"
       Tile: 3416120
       Stone: 5455960

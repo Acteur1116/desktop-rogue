@@ -25,10 +25,11 @@ namespace DesktopRogue
             scale.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scale.referenceResolution=new Vector2(1280,800);
             scale.matchWidthOrHeight=.5f;
-            Copper=Frame(0xffcd75,0x593749);
-            Slate=Frame(0x927492,0x30253f);
-            Lantern=Lamp();
-            Star=Lamp(true);
+            var art=ArtLibrary.Current;
+            Copper=Make(art.copper,23);
+            Slate=Make(art.slate,23);
+            Lantern=Make(art.lantern);
+            Star=Make(art.star);
         }
 
         public static RectTransform Rect(Transform parent,string name,float x,float y,float w,float h)
@@ -74,44 +75,15 @@ namespace DesktopRogue
 
         Sprite Make(Texture2D texture,int border=0)
         {
-            texture.filterMode=FilterMode.Bilinear;
-            texture.wrapMode=TextureWrapMode.Clamp;
-            texture.Apply(false,true);
             var result=Sprite.Create(texture,new Rect(0,0,texture.width,texture.height),Vector2.one*.5f,
                 100,0,SpriteMeshType.FullRect,Vector4.one*border);
             owned.Add(result);
-            owned.Add(texture);
             return result;
-        }
-
-        Sprite Frame(int edge,int inside)
-        {
-            var tex=new Texture2D(56,56,TextureFormat.RGBA32,false);
-            for(int x=0;x<56;x++)
-            for(int y=0;y<56;y++)
-            {
-                float u=Mathf.Max(0,19-Mathf.Min(x,55-x)),v=Mathf.Max(0,19-Mathf.Min(y,55-y));
-                float d=19-Mathf.Sqrt(u*u+v*v);
-                int c=d<2?Ink:d<4?edge:d<6?Ink:d<8?inside+0x15121b:inside;
-                tex.SetPixel(x,y,RGB(c,Mathf.Clamp01(d+.5f)));
-            }
-            return Make(tex,23);
-        }
-
-        Sprite Lamp(bool star=false)
-        {
-            var tex=new Texture2D(120,156,TextureFormat.RGBA32,false);
-            tex.SetPixelData(PixelScene.Emblem(star),0);
-            return Make(tex);
         }
 
         public void Sky()
         {
-            var view=new PixelScene(PixelScene.PrintScale);
-            view.NightSky();
-            var tex=new Texture2D(view.RasterWidth,view.RasterHeight,TextureFormat.RGBA32,false);
-            tex.SetPixelData(view.Frame,0);
-            var sky=ImageAt(Root,"Moonrise",0,0,1280,800,0xffffff,Make(tex));
+            var sky=ImageAt(Root,"Moonrise",0,0,1280,800,0xffffff,Make(ArtLibrary.Current.moonrise));
             var fit=sky.gameObject.AddComponent<AspectRatioFitter>();
             fit.aspectRatio=1.6f;
             fit.aspectMode=AspectRatioFitter.AspectMode.EnvelopeParent;

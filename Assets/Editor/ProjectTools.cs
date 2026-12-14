@@ -76,6 +76,7 @@ namespace DesktopRogue
                 throw new InvalidOperationException("Missing title glyphs in EmberLanternSC");
             GameContent.Load();
             AssetDatabase.SaveAssetIfDirty(AssetDatabase.LoadAssetAtPath<GameContent>(ContentEditor.Path));
+            ArtChecks.Run();
             Checks.Run();
             Debug.Log("PASS: Title and Main scenes, 9000 maps, 16 routes, combat, items, transitions, saves, unlocks, audio, content, 1225 relic pairs, 15 charms, status effects, trials, keeper phases, pools, 3 slots, v1-v10 migration, vault, input, music, endurance, v0.1 saves and pixel rendering.");
         }

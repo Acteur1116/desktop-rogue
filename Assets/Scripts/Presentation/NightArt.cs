@@ -23,18 +23,7 @@ namespace DesktopRogue
         {
             int jewel=kind==0?0xf17054:kind==1?0x84d6ff:0xc984ff;
             Glow(x,y,19,jewel);
-            var a=At(x,y);
-            a.Round(-11,-9,22,16,4,0x944328,1.7f);
-            a.Round(-11,-10,22,9,4,0xe6894d,1.5f);
-            for(int s=-1;s<=1;s+=2)
-            {
-                a.Round(s*7-1.6f,-9,3.2f,15,1.6f,Gold,.85f);
-                a.D(7*s,3,.7f,.7f,Line);
-            }
-            a.M(-10,-2).L(10,-2).S(Line,1.6f);
-            a.D(0,-1,4.6f,4.6f,Gold,1);
-            a.D(0,-1,3.2f,3.2f,jewel,.85f);
-            a.D(-1,-2,1,1,Paper);
+            Stamp(Art.chests[kind],x,y,28,28);
         }
 
         void NightDecor(Game g)
@@ -73,7 +62,7 @@ namespace DesktopRogue
                     Block(x+s*40-3,137,6,44,0x7a443b);
                     int py=146+(int)(2*Math.Sin(g.Time*3+s));
                     Glow(x+s*32,py,18,0xff6948);
-                    Lantern(At(x+s*32,py,1.45f),0,0);
+                    Stamp(Art.lamp,x+s*32,py,20,20);
                 }
                 var a=At(x,130);
                 for(int j=-4;j<=4;j++)

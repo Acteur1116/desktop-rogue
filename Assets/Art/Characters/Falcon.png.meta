@@ -1,0 +1,2314 @@
+fileFormatVersion: 2
+guid: d5e0783c1c1282c48ba704c156e538c2
+TextureImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 1
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 300
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 3
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: 4
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 3
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Falcon_Down_Idle_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 528
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 169e063607d926670800000000000000
+      internalID: 8530553750222334305
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_Down_Idle_1
+      rect:
+        serializedVersion: 2
+        x: 132
+        y: 528
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 37e2f023962645480800000000000000
+      internalID: -8911389558708425101
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_Down_Idle_2
+      rect:
+        serializedVersion: 2
+        x: 264
+        y: 528
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5f9bd1a64f6516370800000000000000
+      internalID: 8314021994854988277
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_Down_Idle_3
+      rect:
+        serializedVersion: 2
+        x: 396
+        y: 528
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 27018fb23c395a360800000000000000
+      internalID: 7180307647377707122
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_Down_Walk_0
+      rect:
+        serializedVersion: 2
+        x: 528
+        y: 528
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c83d744aa9db227d0800000000000000
+      internalID: -2944582734468099188
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_Down_Walk_1
+      rect:
+        serializedVersion: 2
+        x: 660
+        y: 528
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6e1a0be8b2d0a50a0800000000000000
+      internalID: -6892181799008427546
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_Down_Walk_2
+      rect:
+        serializedVersion: 2
+        x: 792
+        y: 528
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: be46932c21bf743c0800000000000000
+      internalID: -4375252454980623125
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_Down_Walk_3
+      rect:
+        serializedVersion: 2
+        x: 924
+        y: 528
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 12ead1922ed2d44e0800000000000000
+      internalID: -1995888610479591903
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_Down_Cast_0
+      rect:
+        serializedVersion: 2
+        x: 1056
+        y: 528
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 215bd854610bb77b0800000000000000
+      internalID: -5225389332930644718
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_Down_Cast_1
+      rect:
+        serializedVersion: 2
+        x: 1188
+        y: 528
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6635c4975a7cdc220800000000000000
+      internalID: 2507880081033810790
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_Down_Cast_2
+      rect:
+        serializedVersion: 2
+        x: 1320
+        y: 528
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fc9047a1556ff0550800000000000000
+      internalID: 6129388463250999759
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_Down_Cast_3
+      rect:
+        serializedVersion: 2
+        x: 1452
+        y: 528
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 207c3e3a9b85e36d0800000000000000
+      internalID: -3008869946695104766
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_Down_WalkCast_0
+      rect:
+        serializedVersion: 2
+        x: 1584
+        y: 528
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e081d30f9830de950800000000000000
+      internalID: 6479839329831950350
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_Down_WalkCast_1
+      rect:
+        serializedVersion: 2
+        x: 1716
+        y: 528
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5923cf38a78bf4330800000000000000
+      internalID: 3697376655434330773
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_Down_WalkCast_2
+      rect:
+        serializedVersion: 2
+        x: 1848
+        y: 528
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5b8ff4b8813ed51c0800000000000000
+      internalID: -4513201556999374667
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_Down_WalkCast_3
+      rect:
+        serializedVersion: 2
+        x: 1980
+        y: 528
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 38da8a7a607eba3d0800000000000000
+      internalID: -3194205494920565373
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_Down_Hurt_0
+      rect:
+        serializedVersion: 2
+        x: 2112
+        y: 528
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 28f9eca4cdd195ad0800000000000000
+      internalID: -2713104468528947326
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_Down_Hurt_1
+      rect:
+        serializedVersion: 2
+        x: 2244
+        y: 528
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 59c23c02417b91bc0800000000000000
+      internalID: -3811814312515523435
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_Down_Hurt_2
+      rect:
+        serializedVersion: 2
+        x: 2376
+        y: 528
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6329210b38f1a1af0800000000000000
+      internalID: -424992564377906634
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_Down_Hurt_3
+      rect:
+        serializedVersion: 2
+        x: 2508
+        y: 528
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6319c4d770c4cb2e0800000000000000
+      internalID: -2108726930465582794
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_DownRight_Idle_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 396
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 68de24b3d6d3b4990800000000000000
+      internalID: -7400754023298306682
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_DownRight_Idle_1
+      rect:
+        serializedVersion: 2
+        x: 132
+        y: 396
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6cff8890b5c936f20800000000000000
+      internalID: 3414744857292898246
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_DownRight_Idle_2
+      rect:
+        serializedVersion: 2
+        x: 264
+        y: 396
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0017f6276e8929bb0800000000000000
+      internalID: -4930710526487465728
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_DownRight_Idle_3
+      rect:
+        serializedVersion: 2
+        x: 396
+        y: 396
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2e89120a01510e140800000000000000
+      internalID: 4746817168398719202
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_DownRight_Walk_0
+      rect:
+        serializedVersion: 2
+        x: 528
+        y: 396
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ddb0913651ebaf730800000000000000
+      internalID: 4033745415329876957
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_DownRight_Walk_1
+      rect:
+        serializedVersion: 2
+        x: 660
+        y: 396
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: deafa453c9223c3a0800000000000000
+      internalID: -6646430570764371219
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_DownRight_Walk_2
+      rect:
+        serializedVersion: 2
+        x: 792
+        y: 396
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0d1cecb9cd98cc8b0800000000000000
+      internalID: -5130574294882008624
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_DownRight_Walk_3
+      rect:
+        serializedVersion: 2
+        x: 924
+        y: 396
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b08dc45037b8c33a0800000000000000
+      internalID: -6684314420798236661
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_DownRight_Cast_0
+      rect:
+        serializedVersion: 2
+        x: 1056
+        y: 396
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7f2997a0f9a229f20800000000000000
+      internalID: 3427849128946275063
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_DownRight_Cast_1
+      rect:
+        serializedVersion: 2
+        x: 1188
+        y: 396
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c49f3f106fdcb8200800000000000000
+      internalID: 183466666317052236
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_DownRight_Cast_2
+      rect:
+        serializedVersion: 2
+        x: 1320
+        y: 396
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: df23425f30df5c840800000000000000
+      internalID: 5243875534582330109
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_DownRight_Cast_3
+      rect:
+        serializedVersion: 2
+        x: 1452
+        y: 396
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4cfe71f17141d28c0800000000000000
+      internalID: -4022536802633519164
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_DownRight_WalkCast_0
+      rect:
+        serializedVersion: 2
+        x: 1584
+        y: 396
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c70ad81152cf15600800000000000000
+      internalID: 455422273479614588
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_DownRight_WalkCast_1
+      rect:
+        serializedVersion: 2
+        x: 1716
+        y: 396
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9cac48327cd7149a0800000000000000
+      internalID: -6250576513565668663
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_DownRight_WalkCast_2
+      rect:
+        serializedVersion: 2
+        x: 1848
+        y: 396
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ea105a3172dae64f0800000000000000
+      internalID: -833538497672052306
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_DownRight_WalkCast_3
+      rect:
+        serializedVersion: 2
+        x: 1980
+        y: 396
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 95fe2749136cca550800000000000000
+      internalID: 6173527105464364889
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_DownRight_Hurt_0
+      rect:
+        serializedVersion: 2
+        x: 2112
+        y: 396
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1940a2c19cb5bff70800000000000000
+      internalID: 9222065581290292369
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_DownRight_Hurt_1
+      rect:
+        serializedVersion: 2
+        x: 2244
+        y: 396
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 993dc6456aead33f0800000000000000
+      internalID: -919386719509490791
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_DownRight_Hurt_2
+      rect:
+        serializedVersion: 2
+        x: 2376
+        y: 396
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c22f25c79ff0ca6a0800000000000000
+      internalID: -6436752203212197332
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_DownRight_Hurt_3
+      rect:
+        serializedVersion: 2
+        x: 2508
+        y: 396
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ccd8587e98e3c1cd0800000000000000
+      internalID: -2586123324001776180
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_Right_Idle_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 264
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8f11cc5e22ab49280800000000000000
+      internalID: -9037393893178732040
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_Right_Idle_1
+      rect:
+        serializedVersion: 2
+        x: 132
+        y: 264
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1a4ab734b24c8f5f0800000000000000
+      internalID: -722612050098150239
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_Right_Idle_2
+      rect:
+        serializedVersion: 2
+        x: 264
+        y: 264
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4f73ee77329c4aa30800000000000000
+      internalID: 4225723504553506804
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_Right_Idle_3
+      rect:
+        serializedVersion: 2
+        x: 396
+        y: 264
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7e3f871ded70ce170800000000000000
+      internalID: 8208944874368070631
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_Right_Walk_0
+      rect:
+        serializedVersion: 2
+        x: 528
+        y: 264
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fb36779fb5b244ca0800000000000000
+      internalID: -6033649926742252609
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_Right_Walk_1
+      rect:
+        serializedVersion: 2
+        x: 660
+        y: 264
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7056c4563beaf17f0800000000000000
+      internalID: -639600536541436665
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_Right_Walk_2
+      rect:
+        serializedVersion: 2
+        x: 792
+        y: 264
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 94245143353dd2490800000000000000
+      internalID: -7769321427834682807
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_Right_Walk_3
+      rect:
+        serializedVersion: 2
+        x: 924
+        y: 264
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b706e8501cf685290800000000000000
+      internalID: -7901442671408947077
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_Right_Cast_0
+      rect:
+        serializedVersion: 2
+        x: 1056
+        y: 264
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d961c1a858587dc00800000000000000
+      internalID: 925355057042167453
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_Right_Cast_1
+      rect:
+        serializedVersion: 2
+        x: 1188
+        y: 264
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 34b005db7d86bc600800000000000000
+      internalID: 489600260303227715
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_Right_Cast_2
+      rect:
+        serializedVersion: 2
+        x: 1320
+        y: 264
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 25931a56b4182c1e0800000000000000
+      internalID: -2179037108866303662
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_Right_Cast_3
+      rect:
+        serializedVersion: 2
+        x: 1452
+        y: 264
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bd3eade0f8b6695d0800000000000000
+      internalID: -3056137034950581285
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_Right_WalkCast_0
+      rect:
+        serializedVersion: 2
+        x: 1584
+        y: 264
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 880c14d6743f162a0800000000000000
+      internalID: -6745843278723039096
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_Right_WalkCast_1
+      rect:
+        serializedVersion: 2
+        x: 1716
+        y: 264
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f0b0fdf3a3519cfe0800000000000000
+      internalID: -1168379288402064625
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_Right_WalkCast_2
+      rect:
+        serializedVersion: 2
+        x: 1848
+        y: 264
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1c64e8e0a1061e610800000000000000
+      internalID: 1648704603623933633
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_Right_WalkCast_3
+      rect:
+        serializedVersion: 2
+        x: 1980
+        y: 264
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0d9bedc180755cd50800000000000000
+      internalID: 6756902508295010768
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_Right_Hurt_0
+      rect:
+        serializedVersion: 2
+        x: 2112
+        y: 264
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e856c7a66e85df0f0800000000000000
+      internalID: -1081610588846791282
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_Right_Hurt_1
+      rect:
+        serializedVersion: 2
+        x: 2244
+        y: 264
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6c2b5a34bd57494e0800000000000000
+      internalID: -1975824751915584826
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_Right_Hurt_2
+      rect:
+        serializedVersion: 2
+        x: 2376
+        y: 264
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 77a34d6c35cd9c1d0800000000000000
+      internalID: -3329888197087577481
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_Right_Hurt_3
+      rect:
+        serializedVersion: 2
+        x: 2508
+        y: 264
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2d9989fb32773ee60800000000000000
+      internalID: 7990361159307401682
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_UpRight_Idle_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 132
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 79329ffe0c06310f0800000000000000
+      internalID: -1147467098273274985
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_UpRight_Idle_1
+      rect:
+        serializedVersion: 2
+        x: 132
+        y: 132
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 38df7fe77cb337670800000000000000
+      internalID: 8535231446811934083
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_UpRight_Idle_2
+      rect:
+        serializedVersion: 2
+        x: 264
+        y: 132
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a147fef0ba59c2290800000000000000
+      internalID: -7913785883257506790
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_UpRight_Idle_3
+      rect:
+        serializedVersion: 2
+        x: 396
+        y: 132
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8f6f626fe5e347ed0800000000000000
+      internalID: -2417238522413517064
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_UpRight_Walk_0
+      rect:
+        serializedVersion: 2
+        x: 528
+        y: 132
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d8e914f2f2fdd7cf0800000000000000
+      internalID: -252800610313593203
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_UpRight_Walk_1
+      rect:
+        serializedVersion: 2
+        x: 660
+        y: 132
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bed36d9d3d89b79c0800000000000000
+      internalID: -3928378214290407957
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_UpRight_Walk_2
+      rect:
+        serializedVersion: 2
+        x: 792
+        y: 132
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 700e7ea08aab55a30800000000000000
+      internalID: 4203471058120466439
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_UpRight_Walk_3
+      rect:
+        serializedVersion: 2
+        x: 924
+        y: 132
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8dbc4ff459ce05da0800000000000000
+      internalID: -5958002180975440936
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_UpRight_Cast_0
+      rect:
+        serializedVersion: 2
+        x: 1056
+        y: 132
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4ca5089e937dad720800000000000000
+      internalID: 2871844356132723396
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_UpRight_Cast_1
+      rect:
+        serializedVersion: 2
+        x: 1188
+        y: 132
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 46e426bc357660850800000000000000
+      internalID: 6342870734790086244
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_UpRight_Cast_2
+      rect:
+        serializedVersion: 2
+        x: 1320
+        y: 132
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0668b8830f1a35090800000000000000
+      internalID: -8046910056068053408
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_UpRight_Cast_3
+      rect:
+        serializedVersion: 2
+        x: 1452
+        y: 132
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b7cd50192abc0b770800000000000000
+      internalID: 8624617185492720763
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_UpRight_WalkCast_0
+      rect:
+        serializedVersion: 2
+        x: 1584
+        y: 132
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e6a75edc02540ebc0800000000000000
+      internalID: -3755926082031355282
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_UpRight_WalkCast_1
+      rect:
+        serializedVersion: 2
+        x: 1716
+        y: 132
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8c86aaac94f9b4e60800000000000000
+      internalID: 7947621106706966728
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_UpRight_WalkCast_2
+      rect:
+        serializedVersion: 2
+        x: 1848
+        y: 132
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 044c47e17cc079e10800000000000000
+      internalID: 2204244591970141248
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_UpRight_WalkCast_3
+      rect:
+        serializedVersion: 2
+        x: 1980
+        y: 132
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 61acee02621e12650800000000000000
+      internalID: 6206489315370781206
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_UpRight_Hurt_0
+      rect:
+        serializedVersion: 2
+        x: 2112
+        y: 132
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 99638945468b0b170800000000000000
+      internalID: 8192250463242434201
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_UpRight_Hurt_1
+      rect:
+        serializedVersion: 2
+        x: 2244
+        y: 132
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 03988acd72ee8f9c0800000000000000
+      internalID: -3893100022888625872
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_UpRight_Hurt_2
+      rect:
+        serializedVersion: 2
+        x: 2376
+        y: 132
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a2f5c23fa71324680800000000000000
+      internalID: -8772394720028762326
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_UpRight_Hurt_3
+      rect:
+        serializedVersion: 2
+        x: 2508
+        y: 132
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4349e3fbc29c91770800000000000000
+      internalID: 8582111758955484212
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_Up_Idle_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: af522c0505d33d370800000000000000
+      internalID: 8346081949609240058
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_Up_Idle_1
+      rect:
+        serializedVersion: 2
+        x: 132
+        y: 0
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8e19bd981564774f0800000000000000
+      internalID: -831118290207403544
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_Up_Idle_2
+      rect:
+        serializedVersion: 2
+        x: 264
+        y: 0
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3af6d969048273d70800000000000000
+      internalID: 9022724636329996195
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_Up_Idle_3
+      rect:
+        serializedVersion: 2
+        x: 396
+        y: 0
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8395bd7f2ffd1f7c0800000000000000
+      internalID: -4039201156141197000
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_Up_Walk_0
+      rect:
+        serializedVersion: 2
+        x: 528
+        y: 0
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 88afc9a65a6fc9920800000000000000
+      internalID: 2998542642240617096
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_Up_Walk_1
+      rect:
+        serializedVersion: 2
+        x: 660
+        y: 0
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ba712fbcc9c029930800000000000000
+      internalID: 4148392074337720235
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_Up_Walk_2
+      rect:
+        serializedVersion: 2
+        x: 792
+        y: 0
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7d5ce0697f4201630800000000000000
+      internalID: 3895654323468551639
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_Up_Walk_3
+      rect:
+        serializedVersion: 2
+        x: 924
+        y: 0
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3927d67e86a87f210800000000000000
+      internalID: 1366713195094176403
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_Up_Cast_0
+      rect:
+        serializedVersion: 2
+        x: 1056
+        y: 0
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f9bd0e0c8391df080800000000000000
+      internalID: -9152131136202155105
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_Up_Cast_1
+      rect:
+        serializedVersion: 2
+        x: 1188
+        y: 0
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 19b08690c15a5a7a0800000000000000
+      internalID: -6366500958382847087
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_Up_Cast_2
+      rect:
+        serializedVersion: 2
+        x: 1320
+        y: 0
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9658e72b0c1bf1270800000000000000
+      internalID: 8223486885788288361
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_Up_Cast_3
+      rect:
+        serializedVersion: 2
+        x: 1452
+        y: 0
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fd8d4e8872e228a60800000000000000
+      internalID: 7674747462328047839
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_Up_WalkCast_0
+      rect:
+        serializedVersion: 2
+        x: 1584
+        y: 0
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 041d68ceb3cb6f430800000000000000
+      internalID: 3816444699800424768
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_Up_WalkCast_1
+      rect:
+        serializedVersion: 2
+        x: 1716
+        y: 0
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 393a48b4ba4604730800000000000000
+      internalID: 3981292757464687507
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_Up_WalkCast_2
+      rect:
+        serializedVersion: 2
+        x: 1848
+        y: 0
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7b5a27a1beba55530800000000000000
+      internalID: 3843166883279971767
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_Up_WalkCast_3
+      rect:
+        serializedVersion: 2
+        x: 1980
+        y: 0
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 87b62879a18bbcde0800000000000000
+      internalID: -1311752442097800328
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_Up_Hurt_0
+      rect:
+        serializedVersion: 2
+        x: 2112
+        y: 0
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c382273d5f392fe10800000000000000
+      internalID: 2230007449525561404
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_Up_Hurt_1
+      rect:
+        serializedVersion: 2
+        x: 2244
+        y: 0
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fbcec9bbd357b6ba0800000000000000
+      internalID: -6094648762714755905
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_Up_Hurt_2
+      rect:
+        serializedVersion: 2
+        x: 2376
+        y: 0
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c19c9ceae76d27300800000000000000
+      internalID: 248496769045481756
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Falcon_Up_Hurt_3
+      rect:
+        serializedVersion: 2
+        x: 2508
+        y: 0
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bf1638c4ada0bd720800000000000000
+      internalID: 2871901120081650171
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    outline: []
+    physicsShape: []
+    bones: []
+    spriteID:
+    internalID: 0
+    vertices: []
+    indices:
+    edges: []
+    weights: []
+    secondaryTextures: []
+    nameFileIdTable:
+      Falcon_DownRight_Cast_0: 3427849128946275063
+      Falcon_DownRight_Cast_1: 183466666317052236
+      Falcon_DownRight_Cast_2: 5243875534582330109
+      Falcon_DownRight_Cast_3: -4022536802633519164
+      Falcon_DownRight_Hurt_0: 9222065581290292369
+      Falcon_DownRight_Hurt_1: -919386719509490791
+      Falcon_DownRight_Hurt_2: -6436752203212197332
+      Falcon_DownRight_Hurt_3: -2586123324001776180
+      Falcon_DownRight_Idle_0: -7400754023298306682
+      Falcon_DownRight_Idle_1: 3414744857292898246
+      Falcon_DownRight_Idle_2: -4930710526487465728
+      Falcon_DownRight_Idle_3: 4746817168398719202
+      Falcon_DownRight_WalkCast_0: 455422273479614588
+      Falcon_DownRight_WalkCast_1: -6250576513565668663
+      Falcon_DownRight_WalkCast_2: -833538497672052306
+      Falcon_DownRight_WalkCast_3: 6173527105464364889
+      Falcon_DownRight_Walk_0: 4033745415329876957
+      Falcon_DownRight_Walk_1: -6646430570764371219
+      Falcon_DownRight_Walk_2: -5130574294882008624
+      Falcon_DownRight_Walk_3: -6684314420798236661
+      Falcon_Down_Cast_0: -5225389332930644718
+      Falcon_Down_Cast_1: 2507880081033810790
+      Falcon_Down_Cast_2: 6129388463250999759
+      Falcon_Down_Cast_3: -3008869946695104766
+      Falcon_Down_Hurt_0: -2713104468528947326
+      Falcon_Down_Hurt_1: -3811814312515523435
+      Falcon_Down_Hurt_2: -424992564377906634
+      Falcon_Down_Hurt_3: -2108726930465582794
+      Falcon_Down_Idle_0: 8530553750222334305
+      Falcon_Down_Idle_1: -8911389558708425101
+      Falcon_Down_Idle_2: 8314021994854988277
+      Falcon_Down_Idle_3: 7180307647377707122
+      Falcon_Down_WalkCast_0: 6479839329831950350
+      Falcon_Down_WalkCast_1: 3697376655434330773
+      Falcon_Down_WalkCast_2: -4513201556999374667
+      Falcon_Down_WalkCast_3: -3194205494920565373
+      Falcon_Down_Walk_0: -2944582734468099188
+      Falcon_Down_Walk_1: -6892181799008427546
+      Falcon_Down_Walk_2: -4375252454980623125
+      Falcon_Down_Walk_3: -1995888610479591903
+      Falcon_Right_Cast_0: 925355057042167453
+      Falcon_Right_Cast_1: 489600260303227715
+      Falcon_Right_Cast_2: -2179037108866303662
+      Falcon_Right_Cast_3: -3056137034950581285
+      Falcon_Right_Hurt_0: -1081610588846791282
+      Falcon_Right_Hurt_1: -1975824751915584826
+      Falcon_Right_Hurt_2: -3329888197087577481
+      Falcon_Right_Hurt_3: 7990361159307401682
+      Falcon_Right_Idle_0: -9037393893178732040
+      Falcon_Right_Idle_1: -722612050098150239
+      Falcon_Right_Idle_2: 4225723504553506804
+      Falcon_Right_Idle_3: 8208944874368070631
+      Falcon_Right_WalkCast_0: -6745843278723039096
+      Falcon_Right_WalkCast_1: -1168379288402064625
+      Falcon_Right_WalkCast_2: 1648704603623933633
+      Falcon_Right_WalkCast_3: 6756902508295010768
+      Falcon_Right_Walk_0: -6033649926742252609
+      Falcon_Right_Walk_1: -639600536541436665
+      Falcon_Right_Walk_2: -7769321427834682807
+      Falcon_Right_Walk_3: -7901442671408947077
+      Falcon_UpRight_Cast_0: 2871844356132723396
+      Falcon_UpRight_Cast_1: 6342870734790086244
+      Falcon_UpRight_Cast_2: -8046910056068053408
+      Falcon_UpRight_Cast_3: 8624617185492720763
+      Falcon_UpRight_Hurt_0: 8192250463242434201
+      Falcon_UpRight_Hurt_1: -3893100022888625872
+      Falcon_UpRight_Hurt_2: -8772394720028762326
+      Falcon_UpRight_Hurt_3: 8582111758955484212
+      Falcon_UpRight_Idle_0: -1147467098273274985
+      Falcon_UpRight_Idle_1: 8535231446811934083
+      Falcon_UpRight_Idle_2: -7913785883257506790
+      Falcon_UpRight_Idle_3: -2417238522413517064
+      Falcon_UpRight_WalkCast_0: -3755926082031355282
+      Falcon_UpRight_WalkCast_1: 7947621106706966728
+      Falcon_UpRight_WalkCast_2: 2204244591970141248
+      Falcon_UpRight_WalkCast_3: 6206489315370781206
+      Falcon_UpRight_Walk_0: -252800610313593203
+      Falcon_UpRight_Walk_1: -3928378214290407957
+      Falcon_UpRight_Walk_2: 4203471058120466439
+      Falcon_UpRight_Walk_3: -5958002180975440936
+      Falcon_Up_Cast_0: -9152131136202155105
+      Falcon_Up_Cast_1: -6366500958382847087
+      Falcon_Up_Cast_2: 8223486885788288361
+      Falcon_Up_Cast_3: 7674747462328047839
+      Falcon_Up_Hurt_0: 2230007449525561404
+      Falcon_Up_Hurt_1: -6094648762714755905
+      Falcon_Up_Hurt_2: 248496769045481756
+      Falcon_Up_Hurt_3: 2871901120081650171
+      Falcon_Up_Idle_0: 8346081949609240058
+      Falcon_Up_Idle_1: -831118290207403544
+      Falcon_Up_Idle_2: 9022724636329996195
+      Falcon_Up_Idle_3: -4039201156141197000
+      Falcon_Up_WalkCast_0: 3816444699800424768
+      Falcon_Up_WalkCast_1: 3981292757464687507
+      Falcon_Up_WalkCast_2: 3843166883279971767
+      Falcon_Up_WalkCast_3: -1311752442097800328
+      Falcon_Up_Walk_0: 2998542642240617096
+      Falcon_Up_Walk_1: 4148392074337720235
+      Falcon_Up_Walk_2: 3895654323468551639
+      Falcon_Up_Walk_3: 1366713195094176403
+  mipmapLimitGroupName:
+  pSDRemoveMatte: 0
+  userData:
+  assetBundleName:
+  assetBundleVariant:

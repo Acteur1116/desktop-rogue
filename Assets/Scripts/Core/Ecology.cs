@@ -4,7 +4,7 @@ namespace DesktopRogue
 {
     internal sealed partial class Game
     {
-        public static readonly string[] Sentinels={"苔角使","潮音螺","炭心偶","荆棘蝶","暮星使"};
+        public static readonly string[] Sentinels={"矿灯鼹鼠","潮壳蟹","炭角甲虫","荆刺蜂","暮星枭"};
         public static readonly string[] Visitors={"飞蛾迁徙","甲虫伏击","钟鸣集会"};
         public bool PlateDown { get; private set; }
         int lastDischarge;

@@ -1,0 +1,2314 @@
+fileFormatVersion: 2
+guid: 4a5839bef64efae4daf9bef52c212860
+TextureImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 1
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 300
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 3
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: 4
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 3
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Bulwark_Down_Idle_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 528
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5bc7e367c19f4fae0800000000000000
+      internalID: -1516313273878807371
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_Down_Idle_1
+      rect:
+        serializedVersion: 2
+        x: 132
+        y: 528
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b8e6b6a670c038010800000000000000
+      internalID: 1189807952545672843
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_Down_Idle_2
+      rect:
+        serializedVersion: 2
+        x: 264
+        y: 528
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 517af46d009f6c060800000000000000
+      internalID: 6973534855020652309
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_Down_Idle_3
+      rect:
+        serializedVersion: 2
+        x: 396
+        y: 528
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9dd94a38f5e021bd0800000000000000
+      internalID: -2661048626429256231
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_Down_Walk_0
+      rect:
+        serializedVersion: 2
+        x: 528
+        y: 528
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b68d3c6c432ef81c0800000000000000
+      internalID: -4499128786418935701
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_Down_Walk_1
+      rect:
+        serializedVersion: 2
+        x: 660
+        y: 528
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9ead5e88b09c5c600800000000000000
+      internalID: 488017186018155241
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_Down_Walk_2
+      rect:
+        serializedVersion: 2
+        x: 792
+        y: 528
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4d01477d78c557d10800000000000000
+      internalID: 2122704537880105172
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_Down_Walk_3
+      rect:
+        serializedVersion: 2
+        x: 924
+        y: 528
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aa344e71863fe80c0800000000000000
+      internalID: -4571448943331490902
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_Down_Cast_0
+      rect:
+        serializedVersion: 2
+        x: 1056
+        y: 528
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 18027fffe2b842b70800000000000000
+      internalID: 8873370199805862017
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_Down_Cast_1
+      rect:
+        serializedVersion: 2
+        x: 1188
+        y: 528
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b1e313428754e91c0800000000000000
+      internalID: -4495078995763577317
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_Down_Cast_2
+      rect:
+        serializedVersion: 2
+        x: 1320
+        y: 528
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 07b59da43f7c39110800000000000000
+      internalID: 1266575767967980400
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_Down_Cast_3
+      rect:
+        serializedVersion: 2
+        x: 1452
+        y: 528
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8d2283f687a0c0660800000000000000
+      internalID: 7353263803967480536
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_Down_WalkCast_0
+      rect:
+        serializedVersion: 2
+        x: 1584
+        y: 528
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 45d94747be0cd9600800000000000000
+      internalID: 476749253074787668
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_Down_WalkCast_1
+      rect:
+        serializedVersion: 2
+        x: 1716
+        y: 528
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 33bc9ddad6c2fb2e0800000000000000
+      internalID: -2107917251006313677
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_Down_WalkCast_2
+      rect:
+        serializedVersion: 2
+        x: 1848
+        y: 528
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: deaba929300f72c50800000000000000
+      internalID: 6640540073716267757
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_Down_WalkCast_3
+      rect:
+        serializedVersion: 2
+        x: 1980
+        y: 528
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 05a8bdcd9f8015560800000000000000
+      internalID: 7300626340189538896
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_Down_Hurt_0
+      rect:
+        serializedVersion: 2
+        x: 2112
+        y: 528
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 43a9d3d74f29f1cd0800000000000000
+      internalID: -2585186082316510668
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_Down_Hurt_1
+      rect:
+        serializedVersion: 2
+        x: 2244
+        y: 528
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 71343e58b3fe736c0800000000000000
+      internalID: -4163596291552361705
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_Down_Hurt_2
+      rect:
+        serializedVersion: 2
+        x: 2376
+        y: 528
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b28338c87e41ec840800000000000000
+      internalID: 5246153600660617259
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_Down_Hurt_3
+      rect:
+        serializedVersion: 2
+        x: 2508
+        y: 528
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2967ded93fa8aef20800000000000000
+      internalID: 3452724843264177810
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_DownRight_Idle_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 396
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7ca0627248be37f90800000000000000
+      internalID: -6956958046532269369
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_DownRight_Idle_1
+      rect:
+        serializedVersion: 2
+        x: 132
+        y: 396
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 06bc66ee7f1db0ff0800000000000000
+      internalID: -68730506507269280
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_DownRight_Idle_2
+      rect:
+        serializedVersion: 2
+        x: 264
+        y: 396
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3f16296ad42928ee0800000000000000
+      internalID: -1260284083505569293
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_DownRight_Idle_3
+      rect:
+        serializedVersion: 2
+        x: 396
+        y: 396
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 474379d0ea9be1ab0800000000000000
+      internalID: -5035383176150174604
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_DownRight_Walk_0
+      rect:
+        serializedVersion: 2
+        x: 528
+        y: 396
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ef108191801c0fe30800000000000000
+      internalID: 4535337065286992382
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_DownRight_Walk_1
+      rect:
+        serializedVersion: 2
+        x: 660
+        y: 396
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cc21dc0c26831e640800000000000000
+      internalID: 5107425449207468748
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_DownRight_Walk_2
+      rect:
+        serializedVersion: 2
+        x: 792
+        y: 396
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4660daa2753b12db0800000000000000
+      internalID: -4818372939350210972
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_DownRight_Walk_3
+      rect:
+        serializedVersion: 2
+        x: 924
+        y: 396
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 42606b54f554d5400800000000000000
+      internalID: 314483824479569444
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_DownRight_Cast_0
+      rect:
+        serializedVersion: 2
+        x: 1056
+        y: 396
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6ba6bc02e3d5ae390800000000000000
+      internalID: -7788310084164293962
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_DownRight_Cast_1
+      rect:
+        serializedVersion: 2
+        x: 1188
+        y: 396
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2d451c27d9a5f7ac0800000000000000
+      internalID: -3855263123724217134
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_DownRight_Cast_2
+      rect:
+        serializedVersion: 2
+        x: 1320
+        y: 396
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 187b6ec49de964fd0800000000000000
+      internalID: -2358022698746595455
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_DownRight_Cast_3
+      rect:
+        serializedVersion: 2
+        x: 1452
+        y: 396
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 08ed97412d74e6e40800000000000000
+      internalID: 5651533550008786560
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_DownRight_WalkCast_0
+      rect:
+        serializedVersion: 2
+        x: 1584
+        y: 396
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 24d85ffa5579635c0800000000000000
+      internalID: -4236032005215253182
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_DownRight_WalkCast_1
+      rect:
+        serializedVersion: 2
+        x: 1716
+        y: 396
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 13e2fae3e1d60b410800000000000000
+      internalID: 1490811453327748657
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_DownRight_WalkCast_2
+      rect:
+        serializedVersion: 2
+        x: 1848
+        y: 396
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 821e458c36bd91c50800000000000000
+      internalID: 6636576747516387624
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_DownRight_WalkCast_3
+      rect:
+        serializedVersion: 2
+        x: 1980
+        y: 396
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0c7c841251b83b1c0800000000000000
+      internalID: -4489091480689260608
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_DownRight_Hurt_0
+      rect:
+        serializedVersion: 2
+        x: 2112
+        y: 396
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: accca9c51016630e0800000000000000
+      internalID: -2290536701994808118
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_DownRight_Hurt_1
+      rect:
+        serializedVersion: 2
+        x: 2244
+        y: 396
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0097821f98efc00d0800000000000000
+      internalID: -3455106945690076928
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_DownRight_Hurt_2
+      rect:
+        serializedVersion: 2
+        x: 2376
+        y: 396
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d67bd1f4df8e195f0800000000000000
+      internalID: -751563488142444691
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_DownRight_Hurt_3
+      rect:
+        serializedVersion: 2
+        x: 2508
+        y: 396
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f6808eedf9e4b59d0800000000000000
+      internalID: -2784545496052004753
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_Right_Idle_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 264
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2b121071b30435c80800000000000000
+      internalID: -8335247862799457870
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_Right_Idle_1
+      rect:
+        serializedVersion: 2
+        x: 132
+        y: 264
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 036b5a492585bfee0800000000000000
+      internalID: -1226289361823877584
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_Right_Idle_2
+      rect:
+        serializedVersion: 2
+        x: 264
+        y: 264
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1f5e1d5ec5f176bb0800000000000000
+      internalID: -4942947582162639375
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_Right_Idle_3
+      rect:
+        serializedVersion: 2
+        x: 396
+        y: 264
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6bac545456bf173c0800000000000000
+      internalID: -4363430151572829514
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_Right_Walk_0
+      rect:
+        serializedVersion: 2
+        x: 528
+        y: 264
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 65249790da8d77220800000000000000
+      internalID: 2483691957218001494
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_Right_Walk_1
+      rect:
+        serializedVersion: 2
+        x: 660
+        y: 264
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d3a0ad36b20a3a080800000000000000
+      internalID: -9177315507431667139
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_Right_Walk_2
+      rect:
+        serializedVersion: 2
+        x: 792
+        y: 264
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5d813c48c1fc2f3b0800000000000000
+      internalID: -5480090075163060011
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_Right_Walk_3
+      rect:
+        serializedVersion: 2
+        x: 924
+        y: 264
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 903e6a5d274af2310800000000000000
+      internalID: 1382504423743742729
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_Right_Cast_0
+      rect:
+        serializedVersion: 2
+        x: 1056
+        y: 264
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b303705a0b99cd6c0800000000000000
+      internalID: -4117246975361470405
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_Right_Cast_1
+      rect:
+        serializedVersion: 2
+        x: 1188
+        y: 264
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ba56b5c4700208ef0800000000000000
+      internalID: -108051175338973781
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_Right_Cast_2
+      rect:
+        serializedVersion: 2
+        x: 1320
+        y: 264
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 13b5be02712e0c660800000000000000
+      internalID: 7404166376361515825
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_Right_Cast_3
+      rect:
+        serializedVersion: 2
+        x: 1452
+        y: 264
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0890c84ca6f14ecc0800000000000000
+      internalID: -3682784051857716864
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_Right_WalkCast_0
+      rect:
+        serializedVersion: 2
+        x: 1584
+        y: 264
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3c741d519001e51e0800000000000000
+      internalID: -2207309136158177341
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_Right_WalkCast_1
+      rect:
+        serializedVersion: 2
+        x: 1716
+        y: 264
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4ebd33cf27b9f6840800000000000000
+      internalID: 5219561411305528292
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_Right_WalkCast_2
+      rect:
+        serializedVersion: 2
+        x: 1848
+        y: 264
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 451b051556f74e130800000000000000
+      internalID: 3595138475681165652
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_Right_WalkCast_3
+      rect:
+        serializedVersion: 2
+        x: 1980
+        y: 264
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 38df3b4424f8d13c0800000000000000
+      internalID: -4387192947205735037
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_Right_Hurt_0
+      rect:
+        serializedVersion: 2
+        x: 2112
+        y: 264
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 211e75c96727ffac0800000000000000
+      internalID: -3819208105232178926
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_Right_Hurt_1
+      rect:
+        serializedVersion: 2
+        x: 2244
+        y: 264
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3d9a745eead8a4690800000000000000
+      internalID: -7617120037433267757
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_Right_Hurt_2
+      rect:
+        serializedVersion: 2
+        x: 2376
+        y: 264
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b887d396b067b37b0800000000000000
+      internalID: -5243467549760456565
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_Right_Hurt_3
+      rect:
+        serializedVersion: 2
+        x: 2508
+        y: 264
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 22ab8c5c864c974a0800000000000000
+      internalID: -6595024225033471454
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_UpRight_Idle_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 132
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f509a169b7540adc0800000000000000
+      internalID: -3629824902559002529
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_UpRight_Idle_1
+      rect:
+        serializedVersion: 2
+        x: 132
+        y: 132
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6dd2f6430289070f0800000000000000
+      internalID: -1121229043129176618
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_UpRight_Idle_2
+      rect:
+        serializedVersion: 2
+        x: 264
+        y: 132
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8c5b6029b6626b280800000000000000
+      internalID: -9027986159564311096
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_UpRight_Idle_3
+      rect:
+        serializedVersion: 2
+        x: 396
+        y: 132
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 118e6c48c9af2a230800000000000000
+      internalID: 3648754198272993297
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_UpRight_Walk_0
+      rect:
+        serializedVersion: 2
+        x: 528
+        y: 132
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 83868059910ad7f40800000000000000
+      internalID: 5727910332820121656
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_UpRight_Walk_1
+      rect:
+        serializedVersion: 2
+        x: 660
+        y: 132
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7bc8d145e920c8110800000000000000
+      internalID: 1264388474423577783
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_UpRight_Walk_2
+      rect:
+        serializedVersion: 2
+        x: 792
+        y: 132
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 98f88dd73db6a0180800000000000000
+      internalID: -9148381136956125303
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_UpRight_Walk_3
+      rect:
+        serializedVersion: 2
+        x: 924
+        y: 132
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 16b43af9081f048f0800000000000000
+      internalID: -558180819057554591
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_UpRight_Cast_0
+      rect:
+        serializedVersion: 2
+        x: 1056
+        y: 132
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7f93d96f7d7b6f2c0800000000000000
+      internalID: -4398125847897359881
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_UpRight_Cast_1
+      rect:
+        serializedVersion: 2
+        x: 1188
+        y: 132
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3186190217dd5ed80800000000000000
+      internalID: -8221922066747529197
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_UpRight_Cast_2
+      rect:
+        serializedVersion: 2
+        x: 1320
+        y: 132
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 47dae26a9eae424f0800000000000000
+      internalID: -854299740057195148
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_UpRight_Cast_3
+      rect:
+        serializedVersion: 2
+        x: 1452
+        y: 132
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 90badadc65dfe4f70800000000000000
+      internalID: 9173548040260004617
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_UpRight_WalkCast_0
+      rect:
+        serializedVersion: 2
+        x: 1584
+        y: 132
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 019b339a1c5323170800000000000000
+      internalID: 8156640981005089040
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_UpRight_WalkCast_1
+      rect:
+        serializedVersion: 2
+        x: 1716
+        y: 132
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b7fb97344598bd370800000000000000
+      internalID: 8348417329263656827
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_UpRight_WalkCast_2
+      rect:
+        serializedVersion: 2
+        x: 1848
+        y: 132
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 375077d5f816598d0800000000000000
+      internalID: -2840256721610930829
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_UpRight_WalkCast_3
+      rect:
+        serializedVersion: 2
+        x: 1980
+        y: 132
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b7cbfa832aa491c00800000000000000
+      internalID: 871810063469100155
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_UpRight_Hurt_0
+      rect:
+        serializedVersion: 2
+        x: 2112
+        y: 132
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: efec043ea2b9ef110800000000000000
+      internalID: 1296644351232888574
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_UpRight_Hurt_1
+      rect:
+        serializedVersion: 2
+        x: 2244
+        y: 132
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2dfcc054fa7412e30800000000000000
+      internalID: 4476938322686300114
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_UpRight_Hurt_2
+      rect:
+        serializedVersion: 2
+        x: 2376
+        y: 132
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d788f9e29971bf5b0800000000000000
+      internalID: -5333643387010578307
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_UpRight_Hurt_3
+      rect:
+        serializedVersion: 2
+        x: 2508
+        y: 132
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 179061d0608a6f8e0800000000000000
+      internalID: -1659954668696630927
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_Up_Idle_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4e90c3426e5d48050800000000000000
+      internalID: 5801997404387150308
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_Up_Idle_1
+      rect:
+        serializedVersion: 2
+        x: 132
+        y: 0
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 507b53658c8c2da80800000000000000
+      internalID: -8443465588600883451
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_Up_Idle_2
+      rect:
+        serializedVersion: 2
+        x: 264
+        y: 0
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aadcd071e34a96b20800000000000000
+      internalID: 3128212002767228330
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_Up_Idle_3
+      rect:
+        serializedVersion: 2
+        x: 396
+        y: 0
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8fe9ae42cb0d1d6b0800000000000000
+      internalID: -5273204182182355208
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_Up_Walk_0
+      rect:
+        serializedVersion: 2
+        x: 528
+        y: 0
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4167f7254712218a0800000000000000
+      internalID: -6335964942272858604
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_Up_Walk_1
+      rect:
+        serializedVersion: 2
+        x: 660
+        y: 0
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b883b4dbe47396d40800000000000000
+      internalID: 5578050424797870219
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_Up_Walk_2
+      rect:
+        serializedVersion: 2
+        x: 792
+        y: 0
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2ccbd90c224971ee0800000000000000
+      internalID: -1290399891236995902
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_Up_Walk_3
+      rect:
+        serializedVersion: 2
+        x: 924
+        y: 0
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e07daeb651d9dbd40800000000000000
+      internalID: 5601806226849191694
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_Up_Cast_0
+      rect:
+        serializedVersion: 2
+        x: 1056
+        y: 0
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 82b5004797c7cb8c0800000000000000
+      internalID: -3982171109423293656
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_Up_Cast_1
+      rect:
+        serializedVersion: 2
+        x: 1188
+        y: 0
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3ad148f776816dcc0800000000000000
+      internalID: -3686732412156109405
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_Up_Cast_2
+      rect:
+        serializedVersion: 2
+        x: 1320
+        y: 0
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 25a25fa7cc6f84820800000000000000
+      internalID: 2902841317936933458
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_Up_Cast_3
+      rect:
+        serializedVersion: 2
+        x: 1452
+        y: 0
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2db5f732e86984e90800000000000000
+      internalID: -7041212480168698926
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_Up_WalkCast_0
+      rect:
+        serializedVersion: 2
+        x: 1584
+        y: 0
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dc93a23703fa34d80800000000000000
+      internalID: -8267571868296660531
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_Up_WalkCast_1
+      rect:
+        serializedVersion: 2
+        x: 1716
+        y: 0
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d15db3344137587b0800000000000000
+      internalID: -5222641662001687267
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_Up_WalkCast_2
+      rect:
+        serializedVersion: 2
+        x: 1848
+        y: 0
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2c770825a9851ba00800000000000000
+      internalID: 770494431089424322
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_Up_WalkCast_3
+      rect:
+        serializedVersion: 2
+        x: 1980
+        y: 0
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 75df818cf2bd02f70800000000000000
+      internalID: 9160562640338615639
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_Up_Hurt_0
+      rect:
+        serializedVersion: 2
+        x: 2112
+        y: 0
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 105a5219d51d31040800000000000000
+      internalID: 4617264242782217473
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_Up_Hurt_1
+      rect:
+        serializedVersion: 2
+        x: 2244
+        y: 0
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 099d71b3aea451f90800000000000000
+      internalID: -6983593277293864560
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_Up_Hurt_2
+      rect:
+        serializedVersion: 2
+        x: 2376
+        y: 0
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 28bd4fc894613a960800000000000000
+      internalID: 7611952300339551106
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bulwark_Up_Hurt_3
+      rect:
+        serializedVersion: 2
+        x: 2508
+        y: 0
+        width: 132
+        height: 132
+      alignment: 9
+      pivot: {x: 0.5, y: 0.38636363}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c64f25041821ac4c0800000000000000
+      internalID: -4266577350640864148
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    outline: []
+    physicsShape: []
+    bones: []
+    spriteID:
+    internalID: 0
+    vertices: []
+    indices:
+    edges: []
+    weights: []
+    secondaryTextures: []
+    nameFileIdTable:
+      Bulwark_DownRight_Cast_0: -7788310084164293962
+      Bulwark_DownRight_Cast_1: -3855263123724217134
+      Bulwark_DownRight_Cast_2: -2358022698746595455
+      Bulwark_DownRight_Cast_3: 5651533550008786560
+      Bulwark_DownRight_Hurt_0: -2290536701994808118
+      Bulwark_DownRight_Hurt_1: -3455106945690076928
+      Bulwark_DownRight_Hurt_2: -751563488142444691
+      Bulwark_DownRight_Hurt_3: -2784545496052004753
+      Bulwark_DownRight_Idle_0: -6956958046532269369
+      Bulwark_DownRight_Idle_1: -68730506507269280
+      Bulwark_DownRight_Idle_2: -1260284083505569293
+      Bulwark_DownRight_Idle_3: -5035383176150174604
+      Bulwark_DownRight_WalkCast_0: -4236032005215253182
+      Bulwark_DownRight_WalkCast_1: 1490811453327748657
+      Bulwark_DownRight_WalkCast_2: 6636576747516387624
+      Bulwark_DownRight_WalkCast_3: -4489091480689260608
+      Bulwark_DownRight_Walk_0: 4535337065286992382
+      Bulwark_DownRight_Walk_1: 5107425449207468748
+      Bulwark_DownRight_Walk_2: -4818372939350210972
+      Bulwark_DownRight_Walk_3: 314483824479569444
+      Bulwark_Down_Cast_0: 8873370199805862017
+      Bulwark_Down_Cast_1: -4495078995763577317
+      Bulwark_Down_Cast_2: 1266575767967980400
+      Bulwark_Down_Cast_3: 7353263803967480536
+      Bulwark_Down_Hurt_0: -2585186082316510668
+      Bulwark_Down_Hurt_1: -4163596291552361705
+      Bulwark_Down_Hurt_2: 5246153600660617259
+      Bulwark_Down_Hurt_3: 3452724843264177810
+      Bulwark_Down_Idle_0: -1516313273878807371
+      Bulwark_Down_Idle_1: 1189807952545672843
+      Bulwark_Down_Idle_2: 6973534855020652309
+      Bulwark_Down_Idle_3: -2661048626429256231
+      Bulwark_Down_WalkCast_0: 476749253074787668
+      Bulwark_Down_WalkCast_1: -2107917251006313677
+      Bulwark_Down_WalkCast_2: 6640540073716267757
+      Bulwark_Down_WalkCast_3: 7300626340189538896
+      Bulwark_Down_Walk_0: -4499128786418935701
+      Bulwark_Down_Walk_1: 488017186018155241
+      Bulwark_Down_Walk_2: 2122704537880105172
+      Bulwark_Down_Walk_3: -4571448943331490902
+      Bulwark_Right_Cast_0: -4117246975361470405
+      Bulwark_Right_Cast_1: -108051175338973781
+      Bulwark_Right_Cast_2: 7404166376361515825
+      Bulwark_Right_Cast_3: -3682784051857716864
+      Bulwark_Right_Hurt_0: -3819208105232178926
+      Bulwark_Right_Hurt_1: -7617120037433267757
+      Bulwark_Right_Hurt_2: -5243467549760456565
+      Bulwark_Right_Hurt_3: -6595024225033471454
+      Bulwark_Right_Idle_0: -8335247862799457870
+      Bulwark_Right_Idle_1: -1226289361823877584
+      Bulwark_Right_Idle_2: -4942947582162639375
+      Bulwark_Right_Idle_3: -4363430151572829514
+      Bulwark_Right_WalkCast_0: -2207309136158177341
+      Bulwark_Right_WalkCast_1: 5219561411305528292
+      Bulwark_Right_WalkCast_2: 3595138475681165652
+      Bulwark_Right_WalkCast_3: -4387192947205735037
+      Bulwark_Right_Walk_0: 2483691957218001494
+      Bulwark_Right_Walk_1: -9177315507431667139
+      Bulwark_Right_Walk_2: -5480090075163060011
+      Bulwark_Right_Walk_3: 1382504423743742729
+      Bulwark_UpRight_Cast_0: -4398125847897359881
+      Bulwark_UpRight_Cast_1: -8221922066747529197
+      Bulwark_UpRight_Cast_2: -854299740057195148
+      Bulwark_UpRight_Cast_3: 9173548040260004617
+      Bulwark_UpRight_Hurt_0: 1296644351232888574
+      Bulwark_UpRight_Hurt_1: 4476938322686300114
+      Bulwark_UpRight_Hurt_2: -5333643387010578307
+      Bulwark_UpRight_Hurt_3: -1659954668696630927
+      Bulwark_UpRight_Idle_0: -3629824902559002529
+      Bulwark_UpRight_Idle_1: -1121229043129176618
+      Bulwark_UpRight_Idle_2: -9027986159564311096
+      Bulwark_UpRight_Idle_3: 3648754198272993297
+      Bulwark_UpRight_WalkCast_0: 8156640981005089040
+      Bulwark_UpRight_WalkCast_1: 8348417329263656827
+      Bulwark_UpRight_WalkCast_2: -2840256721610930829
+      Bulwark_UpRight_WalkCast_3: 871810063469100155
+      Bulwark_UpRight_Walk_0: 5727910332820121656
+      Bulwark_UpRight_Walk_1: 1264388474423577783
+      Bulwark_UpRight_Walk_2: -9148381136956125303
+      Bulwark_UpRight_Walk_3: -558180819057554591
+      Bulwark_Up_Cast_0: -3982171109423293656
+      Bulwark_Up_Cast_1: -3686732412156109405
+      Bulwark_Up_Cast_2: 2902841317936933458
+      Bulwark_Up_Cast_3: -7041212480168698926
+      Bulwark_Up_Hurt_0: 4617264242782217473
+      Bulwark_Up_Hurt_1: -6983593277293864560
+      Bulwark_Up_Hurt_2: 7611952300339551106
+      Bulwark_Up_Hurt_3: -4266577350640864148
+      Bulwark_Up_Idle_0: 5801997404387150308
+      Bulwark_Up_Idle_1: -8443465588600883451
+      Bulwark_Up_Idle_2: 3128212002767228330
+      Bulwark_Up_Idle_3: -5273204182182355208
+      Bulwark_Up_WalkCast_0: -8267571868296660531
+      Bulwark_Up_WalkCast_1: -5222641662001687267
+      Bulwark_Up_WalkCast_2: 770494431089424322
+      Bulwark_Up_WalkCast_3: 9160562640338615639
+      Bulwark_Up_Walk_0: -6335964942272858604
+      Bulwark_Up_Walk_1: 5578050424797870219
+      Bulwark_Up_Walk_2: -1290399891236995902
+      Bulwark_Up_Walk_3: 5601806226849191694
+  mipmapLimitGroupName:
+  pSDRemoveMatte: 0
+  userData:
+  assetBundleName:
+  assetBundleVariant:

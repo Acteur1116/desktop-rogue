@@ -46,6 +46,5 @@ namespace DesktopRogue
             Inlay(px,py,3,Ink,255);
         }
 
-        static readonly int[] PatrolColors={0x78de88,0x67cfee,0xff8352,0xea7fbc,0xc595ff};
     }
 }

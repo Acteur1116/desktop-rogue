@@ -110,6 +110,8 @@ namespace DesktopRogue
             Furniture(game.Here,game.Time);
             if(game.Here.Kind==RoomKind.Shop) ShopRug();
             NightDecor(game);
+            if(game.Here.Kind==RoomKind.Boss && game.Location==Region.Grotto)
+                for(int i=1;i<game.Seals.Count;i++) Thread(game.Seals[0],game.Seals[i],0xdfb2ff);
             foreach(var p in game.Seals)
             {
                 int x=(int)p.X,y=(int)p.Y;
@@ -118,7 +120,7 @@ namespace DesktopRogue
                 Ring(x,y,Game.SealRadius,hue);
                 int radius=1+(int)(13*game.SealDelay/Game.SealWarning);
                 Ring(x,y,radius,hue);
-                Inlay(x,y,3,0xffffff,194);
+                BeastMark(game,x,y,hue);
             }
             int lamp=game.Here.HalfW*2/3;
             for(int x=240-lamp;x<=240+lamp;x+=2*lamp)
@@ -127,7 +129,7 @@ namespace DesktopRogue
                     var point=new V(x,y);
                     if(game.Here.Notch(point) || !game.Here.ClearOfDoors(point,34)) continue;
                     Glow(x,y,23+(int)(2*Math.Sin(x+y+game.Time*6)),Gold);
-                    Lantern(At(x,y,1.72f),0,0);
+                    Stamp(Art.lamp,x,y,24,24);
                 }
             for (int i = 0; i < 26; i++)
             {
@@ -198,13 +200,7 @@ namespace DesktopRogue
                 for(int k=2;k<=4;k++)
                     shot.D(-s.Speed.X*.014f*k,-s.Speed.Y*.014f*k,4.7f-k*.57f,4.7f-k*.57f,color,0,Line,165-30*k);
                 Glow(x,y,9,color);
-                shot.D(0,0,4.6f,4.6f,color,1.2f);
-                if(s.Hostile)
-                {
-                    shot.D(.5f,.6f,2.4f,2.4f,0xffb16e);
-                    shot.D(-1.4f,-1.8f,1.2f,1.2f,Paper);
-                }
-                else shot.Star(0,0,4,Paper);
+                Stamp(s.Hostile?Art.hostile:Art.friendly,s.Pos.X,s.Pos.Y,14,14,tint:s.Hostile?-1:color);
             }
             if (game.Blast > 0)
             {

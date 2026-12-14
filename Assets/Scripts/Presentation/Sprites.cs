@@ -31,9 +31,9 @@ namespace DesktopRogue
                 for(int i=0;i<4;i++)
                 {
                     V star=new V(16,0).Turn(game.Time*2+i*1.5708f);
-                    At(x+star.X,y+star.Y).Star(0,0,2,Gold);
+                    Stamp(Art.spark,x+star.X,y+star.Y,6,6);
                 }
-            int frame=(int)(game.Time*(game.Walking?Cadence[(int)game.Character]:4));
+            int frame=(int)(game.Time*(game.Walking?Art.timings.walk[(int)game.Character]:Art.timings.idle));
             HeroFrame(game,x,y,frame);
             Wear(game,x,y,side);
             if(game.Recoil>0)
@@ -56,7 +56,7 @@ namespace DesktopRogue
             int r = enemy.Radius;
             Oval(x+2,y+r,r+3,5,Ink,97);
             Oval(x,y+r-2,r,4,Ink,177);
-            int frame=enemy.Frozen>0?0:(int)(game.Time*8)%4;
+            int frame=enemy.Frozen>0?0:(int)(game.Time*(boss?Art.timings.bosses:Art.timings.enemies))%4;
             y+=boss?(int)(2*Math.Sin(game.Time*5+x))-2:StepOffset[frame]/2-2;
             if(!boss && enemy.Hp<enemy.MaxHp)
             {
@@ -73,13 +73,25 @@ namespace DesktopRogue
                 }
             if (enemy.Windup > 0)
             {
+                if(boss && game.Here.Kind==RoomKind.Boss &&
+                    (game.Location==Region.Grotto || game.Location==Region.Cellar))
+                {
+                    V end=game.Here.Clamp(enemy.Pos+enemy.Velocity*.52f,enemy.Radius);
+                    if(game.Location==Region.Grotto)
+                    {
+                        V side=enemy.Velocity.Unit.Turn(1.570796f)*3;
+                        Thread(enemy.Pos+side,end+side,Milk);
+                        Thread(enemy.Pos-side,end-side,Milk);
+                    }
+                    Ring((int)end.X,(int)end.Y,enemy.Radius,Red);
+                }
                 for (int i = 1; i <= 15; i++)
                 {
                     var p = enemy.Pos + enemy.Velocity * (.035f*i);
                     if (game.Here.Inside(p,1))
                         Box((int)p.X,(int)p.Y,3,2,Red);
                 }
-                x += (int)(2*Math.Sin(game.Time*55));
+                if(!Calm) x += (int)(2*Math.Sin(game.Time*55));
             }
             bool hit = !Calm && (enemy.Flash > 0 || (enemy.Windup > 0 && (int)(game.Time*12)%2 == 0));
             if(Calm && enemy.Windup>0) Ring(x,y,r+2,Red);
@@ -93,13 +105,8 @@ namespace DesktopRogue
             Guardian(game,x,y,frame,hit,enemy.Ascended);
         }
 
-        void HeartAt(int x,int y,int hue)
-        {
-            var b=At(x,y);
-            b.M(0,4.3f).C(-10,-2,-3,-7,0,-3).C(3,-7,10,-2,0,4.3f).F(hue,1);
-            b.D(-2,-2,1,.8f,Milk);
-            b.M(0,3).Q(3,1,4,-1).Q(4,1,0,3).F(Line,0);
-        }
+        void HeartAt(int x,int y,int hue) => Stamp(hue==Red?Art.heart:Art.emptyHeart,x,y,14,14);
+
         void GemAt(int x,int y,int hue)
         {
             var b=At(x,y);
@@ -107,23 +114,8 @@ namespace DesktopRogue
             b.M(0,-4).L(-3,0).L(0,1).F(Paper,0);
             b.M(0,4).L(3,0).L(0,1).F(Mix(hue,Line,90),0);
         }
-        void Coin(int x,int y)
-        {
-            var b=At(x,y);
-            b.D(0,0,5,5,0xd17631,1);
-            b.D(0,-.75f,4,3.9f,Gold);
-            b.Star(0,-.35f,3,0xb95b22);
-            b.D(-2,-3,1.2f,.72f,Paper);
-        }
-        void Bomb(int x,int y)
-        {
-            var b=At(x,y);
-            b.M(0,-4).Q(-1,-8,3,-7).S(Line,1.5f);
-            b.Star(3,-7,2.2f,Gold);
-            b.D(0,0,5,5,0x4c476a,1);
-            b.D(-1,-1,3,3,0x8d89b0);
-            b.D(-2,-2,1,1,Milk);
-        }
+        void Coin(int x,int y) => Stamp(Art.coin,x,y,14,14);
+        void Bomb(int x,int y) => Stamp(Art.bomb,x,y,20,20);
 
         static readonly V[] OrbitPoints=BuildOrbit();
         static V[] BuildOrbit()
@@ -145,26 +137,7 @@ namespace DesktopRogue
                     for(int j=0;j<4;j++)
                         Box(x-7+4*j,y+2+j%3,3,2,jar?0x5899a8:0x905940);
                 }
-                else if(jar)
-                {
-                    var a=At(x,y);
-                    a.M(-4,-7).C(-13,2,-5,9,-3,8).L(4,8).C(9,6,10,-1,4,-7).F(0x358fa0,1.55f);
-                    a.D(-1,-1,5.6f,5.3f,0x57c7b9);
-                    a.Round(-6,-10,12,4,2,0x89e4c6,1.35f);
-                    a.M(-7,1).Q(0,4,7,1).S(Gold,1.5f);
-                    a.D(-3,-2,1.3f,1.8f,Milk);
-                }
-                else
-                {
-                    Block(x-9,y-9,18,18,0xa85c41);
-                    var a=At(x,y);
-                    for(int s=-1;s<=1;s+=2)
-                    {
-                        a.M(-6,-6*s).L(6,6*s).S(0x572940,4);
-                        a.M(-6,-6*s).L(6,6*s).S(0xffb86c,2);
-                    }
-                    Inlay(x,y,2,Gold,230);
-                }
+                else Stamp(jar?Art.jar:Art.crate,x,y,24,24);
             }
             if(room.Kind==RoomKind.Observatory)
             {
