@@ -16,6 +16,7 @@ namespace DesktopRogue
             var view=new PixelScene();
             var game=new Game(1604) { Intro=false, Time=2.5f };
             Poses(view);
+            Showcase();
             Creatures(view);
             var facades=new uint[840*264];
             Wall(view,game,facades);
@@ -137,6 +138,35 @@ namespace DesktopRogue
                 i++;
             }
             Save("Creatures",w,h,pixels);
+        }
+
+        static void Showcase()
+        {
+            var view=new PixelScene();
+            var g=new Game(32){Intro=false};
+            g.Book=0;
+            view.Draw(g);
+            const int cell=72,w=cell*13,h=cell*5;
+            var pixels=new uint[w*h];
+            for(int i=0;i<65;i++)
+            {
+                int id=i<50?i:i-50;
+                for(int y=0;y<18;y++)
+                for(int x=0;x<18;x++)
+                    view.Frame[(150+y)*480+230+x]=x==0 || y==0?0xff201412:
+                        i>=50?0xff37304b:(i/13+i)%2==0?0xff39291f:0xff31241b;
+                view.Icon(id,i>=50,239,141);
+                for(int y=0;y<cell;y++)
+                for(int x=0;x<cell;x++)
+                    pixels[((4-i/13)*cell+y)*w+i%13*cell+x]=view.Frame[(150+y/4)*480+230+x/4];
+            }
+            Save("Items",w,h,pixels);
+            g.Book=-1;
+            foreach(var item in new[]{Relic.Crown,Relic.Halo,Relic.Mail,Relic.Ruby,Relic.Quill})
+                g.Inventory[(int)item]=1;
+            g.Here=g.Rooms.First(r=>r.Kind==RoomKind.Shrine);
+            g.Invincible=0;
+            Capture(view,g,"Gear");
         }
 
         static void Poses(PixelScene view)

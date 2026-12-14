@@ -15,20 +15,39 @@ namespace DesktopRogue
     internal static class Synth
     {
         public const int Rate=44100;
+        // Chapter one keeps its original motif. Later chapters extend the phrase
+        // with a quieter response, a new tonal centre and a different tempo.
+        public static int Track(Game game) =>
+            game==null || game.State==Phase.Select ? 0 :
+            game.Here.Kind==RoomKind.Boss && !game.Here.Clear ? 2 :
+            game.Floor==1 ? 1 : game.Floor+1;
+
         // 16 eighth notes. The bass and bell voices both reach zero at the seam.
         public static float[] Score(int theme)
         {
             int[] line=theme==0 ? new[]{0,7,12,14,15,14,7,3,5,12,15,19,17,15,10,7} :
                 theme==1 ? new[]{0,7,3,10,0,7,14,10,-2,5,10,12,-5,2,7,5} :
                 new[]{0,0,7,1,0,12,10,7,3,3,10,5,1,8,7,1};
-            int hop=Rate*(theme==0?36:theme==1?30:21)/100;
+            if(theme>=3)
+            {
+                line=theme switch {
+                    3=>new[]{0,3,7,12,10,7,3,2,-5,2,7,10,9,5,2,7},
+                    4=>new[]{0,0,7,0,1,8,1,7,-2,5,10,5,3,1,0,-5},
+                    5=>new[]{0,4,7,11,14,11,7,4,-3,4,9,12,11,9,4,2},
+                    _=>new[]{0,7,12,19,17,12,10,7,-2,5,10,17,15,10,7,3}
+                };
+                Array.Resize(ref line,32);
+                for(int i=0;i<16;i++) line[16+i]=line[i]+(i%4==3?5:-5);
+            }
+            int hop=Rate*(theme switch {0=>36,1=>30,2=>21,3=>34,4=>25,5=>32,_=>28})/100;
+            int root=theme switch {3=>196,4=>165,5=>247,6=>262,_=>220};
             var pcm=new float[line.Length*hop];
             var wave=new double[4096];
             for(int i=0;i<wave.Length;i++) wave[i]=Math.Sin(i*Math.PI/2048);
             for(int n=0;n<line.Length;n++)
             {
-                double bell=220*Math.Pow(2,line[n]/12.0)*4096/Rate;
-                double bass=110*Math.Pow(2,line[n/4*4]/12.0)*4096/Rate;
+                double bell=root*Math.Pow(2,line[n]/12.0)*4096/Rate;
+                double bass=root*.5*Math.Pow(2,line[n/4*4]/12.0)*4096/Rate;
                 for(int j=0;j<hop;j++)
                 {
                     double t=(double)j/(hop-1);
@@ -37,7 +56,7 @@ namespace DesktopRogue
                     double pad=Math.Min(1,low*15)*Math.Min(1,(1-low)*9);
                     double lead=wave[(int)(j*bell)&4095]+.24*wave[(int)(j*bell*2)&4095];
                     double pulse=wave[(int)((n%4*hop+j)*bass)&4095];
-                    pcm[n*hop+j]=(float)(.21*env*lead+.15*pad*pulse);
+                    pcm[n*hop+j]=(float)((n>=16?.15:.21)*env*lead+.15*pad*pulse);
                 }
             }
             return pcm;
@@ -103,7 +122,7 @@ namespace DesktopRogue
     internal sealed class SoundBank : IDisposable
     {
         readonly AudioSource source, music;
-        readonly AudioClip[] themes=new AudioClip[3];
+        readonly AudioClip[] themes=new AudioClip[Catalog.LastFloor+2];
         int current=-1;
         readonly AudioClip[] clips=new AudioClip[19];
         readonly float[] ready=new float[19];
@@ -128,8 +147,7 @@ namespace DesktopRogue
 
         public void Mix(Game game,int level,bool muted,float dt)
         {
-            int target=game==null || game.State==Phase.Select?0:
-                game.Here.Kind==RoomKind.Boss && !game.Here.Clear?2:1;
+            int target=Synth.Track(game);
             music.mute=muted || level==0;
             float gain=level*(game?.State==Phase.Paused || game?.State==Phase.Atlas?.013f:.042f);
             music.volume=Mathf.MoveTowards(music.volume,current==target?gain:0,dt*.85f);

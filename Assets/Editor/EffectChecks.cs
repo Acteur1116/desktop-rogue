@@ -83,6 +83,7 @@ namespace DesktopRogue
             Check(common>4000 && common<4500,"quality distribution");
             var g=new Game(45);
             var view=new PixelScene();
+            var masks=new HashSet<ulong>();
             var listed=new HashSet<ItemInfo>();
             for(int page=0;page<Game.BookPages;page++)
             {
@@ -90,8 +91,11 @@ namespace DesktopRogue
                 view.Draw(g);
                 for(int j=0;j<Game.Rows;j++)
                 {
-                    var entry=Game.Entry(page,j,out _);
-                    if(entry!=null) Check(listed.Add(entry),"duplicate entry");
+                    var entry=Game.Entry(page,j,out bool active);
+                    if(entry==null) continue;
+                    Check(listed.Add(entry),"duplicate entry");
+                    ulong mask=PixelScene.IconMask(entry.Id,active);
+                    Check(mask!=0 && masks.Add(mask),"missing or duplicate art");
                 }
             }
             Check(listed.Count==65,"guide coverage");

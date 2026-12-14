@@ -380,6 +380,7 @@ namespace DesktopRogue
                 }
             int frame=(int)(game.Time*(game.Walking?Cadence[(int)game.Character]:4));
             HeroFrame(game,x,y,frame,side);
+            Wear(game,x,y,side);
             if(game.Recoil>0)
             {
                 V muzzle=game.Player+game.Facing*13;
@@ -991,13 +992,13 @@ namespace DesktopRogue
                     Block(x-11,y-3,22,6,stone);
                     int hue = Catalog.Items[drop.Id].Color;
                     LampLight(x,y-10,21,hue);
-                    Sprite(Gem,x,y-13+bob,hue,0x6b4766,0,2);
+                    Icon(drop.Id,false,x,y-14+bob,2);
                     break;
                 case Loot.Charm:
                     int c = Catalog.Charms[drop.Id].Color;
                     Glow(x,y,18,c);
                     Ring(x,y+bob,10,c);
-                    Sprite(Gem,x,y+bob,c,0x694b61,0);
+                    Icon(drop.Id,true,x,y+bob);
                     break;
                 case Loot.Gate:
                     Glow(x,y,24,Gold);
