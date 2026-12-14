@@ -21,9 +21,9 @@ namespace DesktopRogue
         }
     }
 
-    internal enum RoomKind { Start = 0, Battle = 1, Shrine = 2, Shop = 3, Boss = 4, Secret = 5, Trial = 6, Vault = 7, Spring = 8, Forge = 9, Observatory = 10 }
+    internal enum RoomKind { Start = 0, Battle = 1, Shrine = 2, Shop = 3, Boss = 4, Secret = 5, Trial = 6, Vault = 7, Spring = 8, Forge = 9, Observatory = 10, Bazaar = 11, Eclipse = 12 }
     internal enum Monster { Wisp = 0, Eye = 1, Beetle = 2, Moth = 3, Spore = 4, Totem = 5, Shade = 6, Keeper = 7, Dancer = 8, Chime = 9 }
-    internal enum Loot { Coin = 0, Heart = 1, Bomb = 2, Relic = 3, Portal = 4, Charm = 5, Gate = 6, Water = 7, Ward = 8 }
+    internal enum Loot { Coin = 0, Heart = 1, Bomb = 2, Relic = 3, Portal = 4, Charm = 5, Gate = 6, Water = 7, Ward = 8, Chest = 9, Offer = 10 }
 
     internal sealed class Enemy
     {
@@ -33,7 +33,8 @@ namespace DesktopRogue
         public float Cooldown, Flash, Windup, Dash, Chill, FlareReady;
         public int Hp, MaxHp, Pattern;
         public bool Ascended;
-        public float AwakenedAt;
+        public float AwakenedAt, PulseTimer;
+        public int Mutation;
         public int Radius { get { return Kind == Monster.Keeper ? 17 : 8; } }
         public Enemy() { }
         public Enemy(Monster kind, V pos, int floor, float delay)
@@ -52,6 +53,8 @@ namespace DesktopRogue
             Pattern=0;
             Ascended=false;
             AwakenedAt=0;
+            Mutation=0;
+            PulseTimer=1.75f;
             var info=Catalog.Monsters[(int)kind];
             MaxHp=Hp=info.Hp+floor*info.Growth;
             return this;
@@ -79,7 +82,9 @@ namespace DesktopRogue
         public int X, Y, Seed, Depth, Wave;
         public RoomKind Kind;
         public bool Visited, Sealed;
-        public int Layout;
+        public int Layout, Elite;
+        public bool Refreshed;
+        public bool Guardian => Kind==RoomKind.Boss || Kind==RoomKind.Eclipse;
         public readonly List<V> Patches = new List<V>();
         public const int PatchRadius = 22;
         public static bool Slows(Terrain t) => t == Terrain.Water || t == Terrain.Void;
@@ -158,18 +163,20 @@ namespace DesktopRogue
     {
         public const int Radius=4;
         static int BaseCount(int floor) => 13+3*floor;
-        public static int Count(int floor) => BaseCount(floor)+3;
+        public static int Count(int floor) => BaseCount(floor)+5;
 
         // Keep the original sequence of random calls for saves made before 1.2.
         // New floors start from three arms. Extra cross-links never gate critical rooms.
-        public static List<Room> Generate(Random rng, int floor, int branch = 0, Reuse<Enemy> pool = null, bool classic=false,bool singleCell=false,bool annexes=true,bool stars=true)
+        public static List<Room> Generate(Random rng, int floor, int branch = 0, Reuse<Enemy> pool = null, bool classic=false,bool singleCell=false,bool annexes=true,bool stars=true,bool night=true)
         {
             List<Room> rooms;
+            night=night && stars && annexes && !singleCell && !classic;
             // Retry before renting enemies if a dense graph has no legal footprint assignment.
             do { rooms=Graph(rng,floor,branch,classic); }
             while(!classic && !singleCell && (!FitRooms(rooms) ||
                 annexes && (!Annex(rooms,RoomKind.Spring) || !Annex(rooms,RoomKind.Forge) ||
-                    stars && !Annex(rooms,RoomKind.Observatory))));
+                    stars && !Annex(rooms,RoomKind.Observatory) ||
+                    night && (!Annex(rooms,RoomKind.Bazaar) || !Annex(rooms,RoomKind.Eclipse)))));
             var area=Catalog.Regions[(int)Catalog.Route(floor,branch)];
             foreach(var room in rooms)
             {
@@ -179,6 +186,17 @@ namespace DesktopRogue
                 if(annexes && !classic && !singleCell && room.Kind==RoomKind.Battle)
                     Furnish(room);
             }
+            if(night)
+            {
+                int k=0;
+                foreach(var room in rooms.Where(r=>r.Kind==RoomKind.Battle && r.Depth>1)
+                    .OrderByDescending(r=>r.Depth).ThenBy(r=>r.Seed).Take(3))
+                {
+                    room.Elite=1+(k+rooms[0].Seed%3)%3;
+                    k++;
+                    room.Enemies[room.Seed%room.Enemies.Count].Mutation=room.Elite;
+                }
+            }
             return rooms;
         }
 
@@ -186,7 +204,8 @@ namespace DesktopRogue
         {
             var rng=new Random(rooms[0].Seed^(int)kind*7919);
             bool star=kind==RoomKind.Observatory;
-            var candidates=rooms.Where(r=>r.Kind==(star?RoomKind.Forge:RoomKind.Battle)).OrderBy(r=>rng.Next()).ToArray();
+            var source=star?RoomKind.Forge:kind==RoomKind.Eclipse?RoomKind.Bazaar:RoomKind.Battle;
+            var candidates=rooms.Where(r=>r.Kind==source).OrderBy(r=>rng.Next()).ToArray();
             foreach(var parent in candidates)
             {
                 int first=rng.Next(4);
@@ -199,7 +218,13 @@ namespace DesktopRogue
                     var child=new Room { X=x,Y=y,Kind=kind,Depth=parent.Depth+1,Seed=rng.Next() };
                     parent.Exits[d]=child;
                     child.Exits[(d+2)%4]=parent;
-                    if(star) child.Sealed=true;
+                    if(star || kind==RoomKind.Eclipse) child.Sealed=true;
+                    else if(kind==RoomKind.Bazaar)
+                    {
+                        int pair=child.Seed%3*2;
+                        child.Drops.Add(new Drop(Loot.Offer,new V(164,168),0,pair));
+                        child.Drops.Add(new Drop(Loot.Offer,new V(316,168),0,pair+1));
+                    }
                     else child.Drops.Add(kind==RoomKind.Spring?new Drop(Loot.Water,Room.Center):
                         new Drop(Loot.Ward,Room.Center,3));
                     // Trial stays last for checkpoints that omit the unvisited trial.
@@ -458,6 +483,11 @@ namespace DesktopRogue
                         room.Rocks.Add(new V(190,168));
                         room.Rocks.Add(new V(290,168));
                     }
+                    break;
+                case RoomKind.Eclipse:
+                    var hidden=(pool?.Rent()??new Enemy()).Reset(Monster.Keeper,Room.Center,floor,1.45f);
+                    hidden.MaxHp=hidden.Hp=52+floor*16;
+                    room.Enemies.Add(hidden);
                     break;
                 case RoomKind.Boss:
                     room.Enemies.Add((pool?.Rent() ?? new Enemy()).Reset(Monster.Keeper, Room.Center, floor, 1.2f));

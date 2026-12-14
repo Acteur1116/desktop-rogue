@@ -527,7 +527,17 @@ namespace DesktopRogue
             bool hit = !Calm && (enemy.Flash > 0 || (enemy.Windup > 0 && (int)(game.Time*12)%2 == 0));
             if(Calm && enemy.Windup>0) Ring(x,y,r+2,Red);
             if (enemy.Chill>0) Box(x-6,y+r+1,12,2,0x79e9ff);
-            if(!boss) { Creature(enemy,x,y,frame,hit); return; }
+            if(!boss)
+            {
+                if(enemy.Mutation!=0) EliteMark(enemy,x,y);
+                Creature(enemy,x,y,frame,hit);
+                return;
+            }
+            if(game.Here.Kind==RoomKind.Eclipse)
+            {
+                EclipseSprite(x,y,frame,hit,enemy.Ascended);
+                return;
+            }
             Guardian(game.Location,x,y,frame,hit,game.Time);
         }
 
@@ -967,6 +977,13 @@ namespace DesktopRogue
             int bob = (int)(2*Math.Sin(time*4));
             switch (drop.Kind)
             {
+                case Loot.Chest:
+                    Coffer(x,y,drop.Id);
+                    break;
+                case Loot.Offer:
+                    Glow(x,y,17,drop.Id==5?Red:Gold);
+                    Icon(drop.Id switch {0=>37,1=>42,2=>41,3=>43,4=>38,_=>23},false,x,y+bob,2);
+                    break;
                 case Loot.Water:
                     Glow(x,y-18,26,0x5beaff);
                     Inlay(x,y-20+bob,6,Ink,255);

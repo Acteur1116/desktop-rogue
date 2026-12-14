@@ -19,7 +19,7 @@ namespace DesktopRogue
         // with a quieter response, a new tonal centre and a different tempo.
         public static int Track(Game game) =>
             game==null || game.State==Phase.Select ? 0 :
-            game.Here.Kind==RoomKind.Boss && !game.Here.Clear ? 2 :
+            game.Here.Guardian && !game.Here.Clear ? 2 :
             game.Floor==1 ? 1 : game.Floor+1;
 
         // 16 eighth notes. The bass and bell voices both reach zero at the seam.

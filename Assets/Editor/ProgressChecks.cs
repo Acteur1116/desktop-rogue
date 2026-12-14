@@ -138,9 +138,26 @@ namespace DesktopRogue
                 store.Data.Muted=true;
                 store.Data.Clears=3;
                 store.Data.Cycle(1);
+                byte[] PriorFormat()
+                {
+                    var data=File.ReadAllBytes(file);
+                    return data.Take(41).Concat(data.Skip(45)).ToArray();
+                }
+                store.Data.Capture(new Game(999,Hero.Oracle,false,false,true,true,false));
+                Check(store.Save(),"write v9 fixture");
+                var stars=PriorFormat();
+                stars[4]=9;
+                using(var sha=System.Security.Cryptography.SHA256.Create())
+                    sha.ComputeHash(stars,0,stars.Length-32).CopyTo(stars,stars.Length-32);
+                File.WriteAllBytes(file,stars);
+                var v9=new SaveStore(folder);
+                Check(v9.Notice=="" && v9.Data.HasRun && v9.Save(),"v9 migration");
+                var priorStars=Game.Restore(new SaveStore(folder).Data.Run);
+                Check(!priorStars.Night && priorStars.Rooms.Count==19 &&
+                    priorStars.Rooms.Any(r=>r.Kind==RoomKind.Observatory),"v9 layout");
                 store.Data.Capture(new Game(999,Hero.Oracle,false,false,true,false));
                 Check(store.Save(),"write v8 fixture");
-                var annex=File.ReadAllBytes(file);
+                var annex=PriorFormat();
                 annex[4]=8;
                 using(var sha=System.Security.Cryptography.SHA256.Create())
                     sha.ComputeHash(annex,0,annex.Length-32).CopyTo(annex,annex.Length-32);
@@ -152,7 +169,7 @@ namespace DesktopRogue
                     previous.Rooms.Any(r=>r.Kind==RoomKind.Forge),"v8 map after resave");
                 store.Data.Capture(new Game(999,Hero.Oracle,false,false,false));
                 Check(store.Save(),"write v7 fixture");
-                var multi=File.ReadAllBytes(file);
+                var multi=PriorFormat();
                 multi[4]=7;
                 using(var sha=System.Security.Cryptography.SHA256.Create())
                     sha.ComputeHash(multi,0,multi.Length-32).CopyTo(multi,multi.Length-32);
@@ -164,7 +181,7 @@ namespace DesktopRogue
                     oldMulti.Rooms.All(r=>r.Containers.Count==0),"v7 map after resave");
                 store.Data.Capture(new Game(999,Hero.Oracle,false,true));
                 Check(store.Save(),"write v6 fixture");
-                var expanded=File.ReadAllBytes(file);
+                var expanded=PriorFormat();
                 expanded[4]=6;
                 using(var sha=System.Security.Cryptography.SHA256.Create())
                     sha.ComputeHash(expanded,0,expanded.Length-32).CopyTo(expanded,expanded.Length-32);
@@ -179,8 +196,8 @@ namespace DesktopRogue
                 var read=new SaveStore(folder);
                 Check(read.Data.Muted && read.Data.Volume==4 && read.Data.Gift==0 &&
                     Game.Restore(read.Data.Run).Character==Hero.Oracle,"disk reload");
-                var bytes=File.ReadAllBytes(file);
-                Check(bytes[4]==9,"save format");
+                var bytes=PriorFormat();
+                Check(bytes[4]==10,"save format");
                 // Versions 1–3 had no trial counter between gift and snapshot length.
                 bytes[4]=5;
                 using(var sha=System.Security.Cryptography.SHA256.Create())
@@ -204,7 +221,7 @@ namespace DesktopRogue
                     read=new SaveStore(folder);
                     Check(read.Notice=="" && read.Data.HasRun && read.Save(),"migrate profile");
                     bytes=File.ReadAllBytes(file);
-                    Check(bytes[4]==9 && read.Data.Trials==0 && read.Data.Gift==0 &&
+                    Check(bytes[4]==10 && read.Data.Trials==0 && read.Data.Gift==0 &&
                         Game.Restore(read.Data.Run).Seed==999,"migrated version");
                 }
                 var other=new SaveStore(folder,1);
@@ -253,6 +270,13 @@ namespace DesktopRogue
                 File.WriteAllBytes(file,new byte[]{1});
                 File.WriteAllBytes(file+".bak",new byte[]{1});
                 Check(new SaveStore(folder).ReadOnly,"both files damaged");
+                var badges=new SaveStore(folder,1);
+                badges.Data.Badges=7;
+                badges.Data.Gift=7;
+                Check(badges.Save(),"write badges");
+                var equipped=new SaveStore(folder,1).Data;
+                Check(equipped.Unlocked(5) && equipped.Unlocked(6) && equipped.Unlocked(7) &&
+                    equipped.Begin(3,Hero.Lantern).Count(Relic.Shock)==1,"persist gifts");
             }
             finally
             {

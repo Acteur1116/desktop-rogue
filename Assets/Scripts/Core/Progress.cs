@@ -7,8 +7,10 @@ namespace DesktopRogue
 {
     internal sealed class Progress
     {
-        public static readonly Relic[] Gifts={Relic.Bell,Relic.Magnet,Relic.Halo,Relic.Moons,Relic.Focus};
-        public static readonly string[] Goals={"累计清空 3 间战斗室","首次进入暗室","首次击败守卫","首次通关第五章","首次完成两波试炼"};
+        public static readonly Relic[] Gifts={Relic.Bell,Relic.Magnet,Relic.Halo,Relic.Moons,Relic.Focus,Relic.Frost,Relic.Ember,Relic.Shock};
+        public static readonly string[] Goals={"累计清空 3 间战斗室","首次进入暗室","首次击败守卫","首次通关第五章","首次完成两波试炼",
+            "击败精英并清房","完成夜市交易","击败蚀月织王"};
+        public int Badges;
         public int Trials, Clears, Secrets, Keepers, Wins, Losses;
         public int Volume=7, Gift=-1;
         public bool Muted;
@@ -27,6 +29,7 @@ namespace DesktopRogue
                 case 2: return Keepers>0;
                 case 3: return Wins>0;
                 case 4: return Trials>0;
+                case 5: case 6: case 7: return (Badges & (1<<(i-5)))!=0;
                 default: return false;
             }
         }
@@ -83,6 +86,14 @@ namespace DesktopRogue
                 }
                 else if(game.Here.Kind==RoomKind.Battle && ++Clears==3) reward=0;
             }
+            int badge=game.Here.Kind==RoomKind.Eclipse && (e&Cue.Clear)!=0?7:
+                game.Here.Kind==RoomKind.Bazaar && (e&Cue.Supply)!=0?6:
+                game.Here.Elite!=0 && (e&Cue.Clear)!=0?5:-1;
+            if(badge>=0 && !Unlocked(badge))
+            {
+                Badges|=1<<(badge-5);
+                if(reward<0) reward=badge;
+            }
             if ((e & Cue.Door)!=0 && game.Here.Kind==RoomKind.Secret && Secrets==0)
             {
                 Secrets=1;
@@ -105,7 +116,7 @@ namespace DesktopRogue
     // an earlier run with later unlock totals. Unknown versions are left untouched.
     internal sealed class SaveStore
     {
-        const int Version=9, Magic=0x45484c57, MaxSize=65536;
+        const int Version=10, Magic=0x45484c57, MaxSize=65536;
         readonly string path;
         bool recoveredWriting;
         public Progress Data { get; private set; } = new Progress();
@@ -157,6 +168,7 @@ namespace DesktopRogue
             w.Write(p.Clears); w.Write(p.Secrets); w.Write(p.Keepers); w.Write(p.Wins); w.Write(p.Losses);
             w.Write(p.Volume); w.Write(p.Muted); w.Write(p.Gift);
             w.Write(p.Trials);
+            w.Write(p.Badges);
             w.Write(p.Run?.Length ?? 0);
             if(p.HasRun) w.Write(p.Run);
             w.Flush();
@@ -184,9 +196,10 @@ namespace DesktopRogue
                 Muted=r.ReadBoolean(), Gift=r.ReadInt32()
             };
             if(version>=4) p.Trials=r.ReadInt32();
+            if(version>=10) p.Badges=r.ReadInt32();
             int count=r.ReadInt32();
             if (count!=length-r.BaseStream.Position || count<0 || p.Volume<0 || p.Volume>10 ||
-                p.Trials<0 || p.Clears<0 || p.Wins<0 || p.Keepers<0 || p.Losses<0 || p.Secrets<0 ||
+                p.Badges<0 || p.Badges>7 || p.Trials<0 || p.Clears<0 || p.Wins<0 || p.Keepers<0 || p.Losses<0 || p.Secrets<0 ||
                 (p.Gift!=-1 && !p.Unlocked(p.Gift))) throw new InvalidDataException("Invalid profile.");
             if(count>0)
             {

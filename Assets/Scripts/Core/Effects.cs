@@ -30,7 +30,10 @@ namespace DesktopRogue
         public bool EmberMist => Count(Relic.Venom)>0 && Count(Relic.Ember)>0;
         public bool IceMirror => Count(Relic.Frost)>0 && Count(Relic.Shard)>0;
         public bool TwinArc => Count(Relic.Shock)>0 && Count(Relic.Copper)>0;
-        public string Resonance => (EmberMist?"毒焰  ":"")+(IceMirror?"冰镜  ":"")+(TwinArc?"双弧":"");
+        public bool Helix => IceMirror && Count(Relic.Moons)>0;
+        public bool NovaArc => TwinArc && Count(Relic.Lens)>0;
+        public bool WildBloom => EmberMist && Count(Relic.Cinder)>0;
+        public string Resonance => (WildBloom?"花火  ":EmberMist?"毒焰  ":"")+(Helix?"螺旋  ":IceMirror?"冰镜  ":"")+(NovaArc?"星雷":TwinArc?"双弧":"");
         public readonly List<(V point,int color,float start)> Ripples=new List<(V,int,float)>(24);
 
         void Ripple(V p,int color)
@@ -125,7 +128,7 @@ namespace DesktopRogue
             int damage=Damage+(Ready?Bonus(Relic.Focus):0);
             idle=0;
             // A focused third volley against a keeper. Weaver already has a three-shot burst.
-            bool burst=!singleCell && Here.Kind==RoomKind.Boss && volleys%3==0 && Character!=Hero.Weaver;
+            bool burst=!singleCell && Here.Guardian && volleys%3==0 && Character!=Hero.Weaver;
             int focus=annexes && (Character==Hero.Oracle || Character==Hero.Bulwark)?4:2;
             Shoot(Player,Aim,false,damage:damage+(burst?focus:0));
             if(burst) Ripple(Player,0xffdd82);
@@ -136,7 +139,19 @@ namespace DesktopRogue
             int back=Bonus(Relic.Back);
             for(int i=0;i<back;i++)
                 Shoot(Player,Aim.Turn(3.14159f+(i-(back-1)*.5f)*.23f),false,damage:damage);
-            if(volleys%4==0 && Count(Relic.Lens)>0) Laser(Aim,Bonus(Relic.Lens));
+            if(Helix && volleys%2==0)
+                for(int sign=-1;sign<=1;sign+=2)
+                {
+                    Shoot(Player,Aim.Turn(sign*.42f),false,205,Math.Max(1,damage/2),true);
+                    var twin=Shots[Shots.Count-1];
+                    twin.Icy=true;
+                    twin.Curve=sign;
+                }
+            if(volleys%4==0 && Count(Relic.Lens)>0)
+            {
+                Laser(Aim,Bonus(Relic.Lens));
+                if(NovaArc) Chain(Player,null,Bonus(Relic.Shock),4,180);
+            }
         }
 
         // Only direct shots trigger secondary attacks. A fragment cannot split or chain.
@@ -159,6 +174,8 @@ namespace DesktopRogue
             {
                 e.FlareReady=Time+.75f;
                 Ripple(e.Pos,0xff9643);
+                if(WildBloom)
+                    for(int k=0;k<6;k++) Shoot(e.Pos,new V(1,0).Turn(k*1.0472f),false,166,2,true);
                 foreach(var other in Here.Enemies)
                     if((other.Pos-e.Pos).Squared<=48*48) Hit(other,3);
             }

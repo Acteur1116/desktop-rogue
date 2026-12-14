@@ -22,10 +22,10 @@ namespace DesktopRogue
             Wall(view,game,facades);
             var keepers=new uint[720*576];
             Keeper(view,game,keepers);
-            foreach(var kind in new[]{RoomKind.Spring,RoomKind.Forge,RoomKind.Observatory})
+            foreach(var kind in new[]{RoomKind.Spring,RoomKind.Forge,RoomKind.Observatory,RoomKind.Bazaar,RoomKind.Eclipse})
             {
                 game.Here=game.Rooms.Single(r=>r.Kind==kind);
-                game.Player=new V(178,210);
+                game.Player=kind==RoomKind.Bazaar?new V(240,210):new V(178,210);
                 Capture(view,game,kind.ToString());
             }
             game.Player=Room.Center;

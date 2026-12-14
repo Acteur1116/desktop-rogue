@@ -45,7 +45,7 @@ namespace DesktopRogue
                 " 移动      "+keys.Name(4)+" "+keys.Name(5)+" "+keys.Name(6)+" "+keys.Name(7)+" 射击");
             Row(1,"震爆 / 法器",keys.Name(8)+" 破岩清弹，紫裂纹旁开暗室     "+keys.Name(9)+" 满三格施放");
             Row(2,"导航",keys.Name(10)+" 地图与背包      I 图鉴      K 改键与视听");
-            Row(3,"补给","新局每清三间战斗房回一点生命，金门祭坛免费二选一");
+            Row(3,"补给","清房可回血，金门祭坛二选一，夜市中也可选择奖励");
             Row(4,"试炼","清战斗房拿钥匙，青门过两波后返回暗室探秘");
             Row(5,"过层","击败红门守卫，踏入光环选路，完成第五章");
             Row(6,"续局","安全房自动保存，选人页 F 选档，L 读档");
@@ -69,22 +69,22 @@ namespace DesktopRogue
 
         void Journal(Progress p)
         {
-            TextAt("传 承 手 记",240,29,20,Gold,true);
+            TextAt("成 就 与 传 承",240,29,20,Gold,true);
             TextAt("清房 "+p.Clears+"    ·    试炼 "+p.Trials+"    ·    守卫 "+p.Keepers+"    ·    通关 "+p.Wins+"    ·    失利 "+p.Losses,
                 240,55,9,0xc5dce3);
             for(int i=0;i<Progress.Gifts.Length;i++)
             {
-                int y=84+i*32;
+                int y=81+i*22;
                 var item=Catalog.Items[(int)Progress.Gifts[i]];
                 bool unlocked=p.Unlocked(i);
-                TextAt(item.Name,87,y,12,unlocked ? item.Color : 0x8792ab,true);
+                TextAt(item.Name,87,y,10,unlocked ? item.Color : 0x8792ab,true);
                 TextAt(Progress.Goals[i]+(i==0 && !unlocked ? "  "+p.Clears+"/3" : ""),
-                    223,y-6,9,0xfff0d5,true);
-                TextAt(item.Effect,223,y+7,8,0xb9cadd);
+                    223,y-5,8,0xfff0d5,true);
+                TextAt(item.Effect,223,y+5,7,0xb9cadd);
                 TextAt(!unlocked ? "未解锁" : p.Gift==i ? "已装备" : "可装备",
                     388,y,10,!unlocked ? 0x8792ab : p.Gift==i ? Mint : Gold,true);
             }
-            TextAt("开局携带  ·  "+p.GiftName+"      仅新局生效",240,246,10,Mint,true);
+            TextAt("开局携带  ·  "+p.GiftName+"      仅新局生效",240,259,9,Mint,true);
             TextAt("A / D  切换遗物       U / Esc  返回",240,286,10,0xfff0d5,true);
         }
 
@@ -147,7 +147,7 @@ namespace DesktopRogue
                 "A / D  切换     1 – 6  选择     Enter  新冒险     F1  手册     Esc  标题",240,286,10,confirm!="" ? 0xff997a : 0xfff0d5,true);
         }
 
-        static readonly string[] RoomNames = { "起","战","祭","商","王","秘","试","库","泉","锻","星" };
+        static readonly string[] RoomNames = { "起","战","祭","商","王","秘","试","库","泉","锻","星","市","蚀" };
 
         void Atlas(Game game)
         {
@@ -292,14 +292,18 @@ namespace DesktopRogue
                 TextAt("走向发光的门，探索秘窟    ·    F1 手册",240,222,10,0xfff2da,true);
             }
             Room room = game.Here;
-            if (room.Kind == RoomKind.Boss && !room.Clear)
-                TextAt(game.Area.Keeper+(room.Enemies[0].Ascended?"  II":"  I"),108,291,9,0xffcabc,true);
+            if (room.Guardian && !room.Clear)
+                TextAt((room.Kind==RoomKind.Eclipse?"蚀月织王":game.Area.Keeper)+(room.Enemies[0].Ascended?"  II":"  I"),108,291,9,0xffcabc,true);
             else
                 TextAt(keys.Name(8)+" 震爆      "+keys.Name(9)+" 法器      "+keys.Name(10)+" 地图      K 设置      Esc 暂停",240,291,8,0xbecedd,true);
             if (game.MessageTime > 0)
                 TextAt(game.Message,240,95,11,Gold,true);
             else if (room.Kind == RoomKind.Shrine && room.Drops.Count > 0)
                 TextAt("祭坛    ·    靠近选择一件遗物",240,95,10,Gold,true);
+            else if(room.Kind==RoomKind.Bazaar)
+                TextAt(room.Drops.Any(d=>d.Kind==Loot.Offer)?"夜市  ·  靠近一侧选定交易":"夜市  ·  交易已定",240,98,10,Gold,true);
+            else if(room.Kind==RoomKind.Eclipse && room.Clear)
+                TextAt("月蚀已散  ·  回夜市继续探索",240,98,10,Mint,true);
             else if(room.Kind==RoomKind.Observatory)
                 TextAt(room.Clear?(room.Drops.Count>1?"观星台  ·  遗物二选一":"观星台  ·  星阵已平息"):
                     "观星台  ·  星阵  "+room.Wave+" / 2",240,95,10,0x91eaff,true);
@@ -317,6 +321,10 @@ namespace DesktopRogue
                 TextAt("踏入光环，选择下一章",240,103,11,Gold,true);
             else if (room.Kind == RoomKind.Battle && !room.Clear && room.Patches.Count > 0)
                 TextAt(game.Area.Feature,240,52,8,game.Area.Accent,true);
+            if(room.Kind==RoomKind.Bazaar)
+                TextAt(game.EclipseReady?"月门已开  ·  挑战蚀月织王":"完成试炼和观星台，开启月门",240,231,9,0xefafff,true);
+            if(game.Night && room.Kind==RoomKind.Shop && !room.Refreshed)
+                TextAt("换货  2 金",158,224,8,Gold,true);
             if(room.Kind==RoomKind.Spring || room.Kind==RoomKind.Forge)
             {
                 var star=game.Rooms.Find(r=>r.Kind==RoomKind.Observatory);
@@ -324,7 +332,9 @@ namespace DesktopRogue
             }
             foreach (var d in room.Drops)
             {
-                if(d.Kind==Loot.Gate)
+                if(d.Kind==Loot.Offer)
+                    TextAt(Game.Offers[d.Id],d.Pos.X,d.Pos.Y+23,9,d.Id==5?0xff9991:Gold,true);
+                else if(d.Kind==Loot.Gate)
                     TextAt(d.Id==0?"金色回廊":d.Id==1?"返回暗室":"前往守卫",d.Pos.X,d.Pos.Y+17,9,Gold,true);
                 else if (d.Kind == Loot.Portal)
                 {

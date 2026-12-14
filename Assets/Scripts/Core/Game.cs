@@ -12,7 +12,8 @@ namespace DesktopRogue
         public int Damage;
         public float Life;
         public bool Hostile, Secondary, Icy;
-        public int Pierces, Bounces;
+        public int Pierces, Bounces, Curve;
+        public float Age;
         public List<Enemy> HitTargets;
     }
 
@@ -95,14 +96,16 @@ namespace DesktopRogue
         public int Speed => Stats.Speed + Bonus(Relic.Bell) + (Here!=null && !Here.Clear?Bonus(Relic.Sprint):0);
 
         readonly bool classic,singleCell,annexes,stars;
+        public readonly bool Night;
         public Game(int seed, Hero character = Hero.Lantern) : this(seed,character,false) { }
 
-        internal Game(int seed, Hero character,bool classic,bool singleCell=false,bool annexes=true,bool stars=true)
+        internal Game(int seed, Hero character,bool classic,bool singleCell=false,bool annexes=true,bool stars=true,bool night=true)
         {
             this.classic=classic;
             this.singleCell=singleCell || classic;
             this.annexes=annexes && !this.singleCell;
             this.stars=stars && this.annexes;
+            Night=night && this.stars;
             Character = character;
             Hp = MaxHp = Stats.Hp;
             Active = Stats.Active;
@@ -117,7 +120,7 @@ namespace DesktopRogue
             ReleaseFloor();
             Location = Catalog.Route(++Floor,branch);
             if (branch == 1) Branches |= 1 << (Floor-2);
-            Rooms = Dungeon.Generate(rng,Floor,branch,enemies,classic,singleCell,annexes,stars);
+            Rooms = Dungeon.Generate(rng,Floor,branch,enemies,classic,singleCell,annexes,stars,Night);
             Shield = Bonus(Relic.Halo);
             Hp=Math.Min(MaxHp,Hp+Bonus(Relic.Alms));
             Enter(Rooms[0], Room.Center);
@@ -139,7 +142,7 @@ namespace DesktopRogue
             Here = room;
             if(room.Kind==RoomKind.Secret) RevealGate();
             ResetCombat();
-            Events |= room.Kind == RoomKind.Boss && !room.Clear ? Cue.Boss : Cue.Door;
+            Events |= room.Guardian && !room.Clear ? Cue.Boss : Cue.Door;
             Here.Visited = true;
             Player = pos;
             Invincible = Math.Max(Invincible, .75f);
@@ -212,7 +215,7 @@ namespace DesktopRogue
                     if(!ExtraCharm((int)power)) return;
                     break;
             }
-            if(!singleCell && Here.Kind==RoomKind.Boss && !Here.Clear &&
+            if(!singleCell && Here.Guardian && !Here.Clear &&
                (Character==Hero.Oracle || Character==Hero.Frost))
                 Shield=Math.Min(99,Shield+1);
             Events |= Cue.Charm;
@@ -375,6 +378,8 @@ namespace DesktopRogue
             shot.Pos=pos;
             shot.Secondary=secondary;
             shot.Icy=false;
+            shot.Age=0;
+            shot.Curve=0;
             shot.Speed=dir*speed;
             shot.Hostile=hostile;
             shot.Pierces=pierces;
@@ -402,6 +407,12 @@ namespace DesktopRogue
                         best = diff.Length;
                     }
                     if (best < 130) s.Speed = (s.Speed.Unit + toward*Math.Min(.7f,(Character==Hero.Oracle?.085f:0)+Power(Relic.Snare)/100)).Unit * s.Speed.Length;
+                }
+                if(s.Curve!=0)
+                {
+                    float prev=s.Age;
+                    s.Age+=Step;
+                    s.Speed=s.Speed.Turn(s.Curve*.42f*(float)(Math.Cos(s.Age*16)-Math.Cos(prev*16)));
                 }
                 s.Pos += s.Speed * Step;
                 s.Life -= Step;
@@ -485,6 +496,7 @@ namespace DesktopRogue
             V dir = diff.Unit;
             e.Flash -= Step;
             if(e.Frozen>0) { e.Frozen-=Step; return; }
+            if(e.Mutation!=0) Mutate(e,dir,ref speed);
             e.Cooldown -= Step;
             if (e.Dash > 0)
             {
@@ -607,6 +619,12 @@ namespace DesktopRogue
                 for(int i=0;i<count;i++) Mark(center+new V(radius,0).Turn(i*6.2831853f/count+angle));
             }
             Mark(Here.Clamp(Player,SealRadius));
+            if(Here.Kind==RoomKind.Eclipse)
+            {
+                Circle(Player,keeper.Ascended?8:5,63,keeper.Pattern*.41f);
+                if(keeper.Ascended) Mark(Here.Clamp(Room.Center*2-Player,SealRadius));
+                return;
+            }
             switch(Location)
             {
                 case Region.Cellar:
@@ -673,7 +691,7 @@ namespace DesktopRogue
                 e.Pattern=0;
                 e.Cooldown=1.05f;
                 Events|=Cue.Warning;
-                Notify(Area.Keeper+"  ·  "+KeeperWhisper(Location), 2.4f);
+                Notify(Here.Kind==RoomKind.Eclipse?"蚀月织王  ·  重影降临":Area.Keeper+"  ·  "+KeeperWhisper(Location), 2.4f);
                 Burst(e.Pos,Area.Accent,18);
             }
             e.Pos += dir * (speed*Step);
@@ -681,6 +699,11 @@ namespace DesktopRogue
             int pattern = e.Pattern++;
             e.Cooldown = (enraged ? 1.24f : 1.62f) - .08f*Floor;
             if(!singleCell && Floor>=3) e.Cooldown+=.14f;
+            if(Here.Kind==RoomKind.Eclipse)
+            {
+                EclipseCast(e,dir,pattern);
+                return;
+            }
             if(annexes && pattern%3==2)
             {
                 Inscribe(e);
@@ -827,7 +850,21 @@ namespace DesktopRogue
                 }
                 return;
             }
+            if(Night && (Here.Kind==RoomKind.Observatory || Here.Kind==RoomKind.Trial) && EclipseReady)
+            {
+                Rooms.Find(r=>r.Kind==RoomKind.Eclipse).Sealed=false;
+                Events|=Cue.Secret;
+            }
             var random = new Random(Here.Seed);
+            if(Here.Kind==RoomKind.Eclipse)
+            {
+                Here.Drops.Add(new Drop(Loot.Relic,Room.Center,0,Catalog.Draw(random,Catalog.SecretPool)));
+                Here.Drops.Add(new Drop(Loot.Chest,new V(310,168),0,2));
+                Notify("蚀月织王已败  ·  领取宝藏后原路返回");
+                return;
+            }
+            if(Here.Elite!=0)
+                Here.Drops.Add(new Drop(Loot.Chest,Room.Center+new V(-30,-27),0,Here.Elite-1));
             if(Here.Kind==RoomKind.Observatory)
             {
                 int first=Catalog.Draw(random,Catalog.SecretPool);
@@ -836,7 +873,7 @@ namespace DesktopRogue
                 Here.Drops.Add(new Drop(Loot.Relic,new V(316,168),0,second));
                 Here.Drops.Add(new Drop(Loot.Gate,new V(240,211),0,2));
                 portalDelay=.65f;
-                Notify("星辉遗物二选一  ·  金环直达守卫");
+                Notify(Night && EclipseReady?"遗物二选一  ·  夜市月门已开":"星辉遗物二选一  ·  金环直达守卫");
                 return;
             }
             if(Here.Kind==RoomKind.Vault)
@@ -849,7 +886,7 @@ namespace DesktopRogue
             }
             if(Here.Kind==RoomKind.Trial)
             {
-                Notify("试炼完成  ·  暗室中出现了金色回廊");
+                Notify(Night && EclipseReady?"金色回廊与夜市月门已开":"试炼完成  ·  暗室中出现了金色回廊");
                 Here.Drops.Add(new Drop(Loot.Relic,Room.Center,0,Catalog.Draw(random,Catalog.SecretPool)));
                 Here.Drops.Add(new Drop(Loot.Heart,new V(240,211)));
                 return;
@@ -906,6 +943,8 @@ namespace DesktopRogue
 
         void Collect()
         {
+            if(Night && Here.Kind==RoomKind.Shop && !Here.Refreshed && Walking &&
+                (Player-RestockPoint).Squared<12*12) Restock();
             for (int i = Here.Drops.Count - 1; i >= 0; --i)
             {
                 Drop d = Here.Drops[i];
@@ -913,6 +952,11 @@ namespace DesktopRogue
                 if (d.Kind == Loot.Coin && distance < Bonus(Relic.Magnet))
                     d.Pos = Here.Clamp(d.Pos + (Player - d.Pos).Unit * (210 * Step),1);
                 if (distance > 13 || Coins < d.Price || (d.Kind == Loot.Heart && Hp >= MaxHp)) continue;
+                if(d.Kind==Loot.Offer)
+                {
+                    TakeOffer(d);
+                    return;
+                }
                 if(d.Kind==Loot.Water && Hp==MaxHp && Charge==MaxCharge) continue;
                 if(d.Kind==Loot.Ward && Shield>=99) continue;
                 if(d.Kind==Loot.Gate)
@@ -936,6 +980,9 @@ namespace DesktopRogue
                 Here.Drops.RemoveAt(i);
                 switch (d.Kind)
                 {
+                    case Loot.Chest:
+                        OpenChest(d);
+                        return;
                     case Loot.Water:
                         Hp=Math.Min(MaxHp,Hp+2);
                         Charge=MaxCharge;

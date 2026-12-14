@@ -4,7 +4,7 @@
 
 ## 本地构建
 
-使用 Unity 2022.3.62f3 和 Windows Build Support（Mono）。先保存场景并退出 Play，在编辑器选择 **Ember Hollow → Run Checks**。检查入口会验证编辑器版本、双场景顺序、控制器、相机、音频监听器、标题事件系统和像素字体，再调用规则与像素测试。Console 出现 `PASS: Title and Main scenes, 9000 maps, 16 routes, combat, items, transitions, saves, unlocks, audio, content, 1225 relic pairs, 15 charms, status effects, trials, keeper phases, pools, 3 slots, v1-v8 migration, vault, input, music, endurance, v0.1 saves and pixel rendering.` 表示通过。
+使用 Unity 2022.3.62f3 和 Windows Build Support（Mono）。先保存场景并退出 Play，在编辑器选择 **Ember Hollow → Run Checks**。检查入口会验证编辑器版本、双场景顺序、控制器、相机、音频监听器、标题事件系统和像素字体，再调用规则与像素测试。Console 出现 `PASS: Title and Main scenes, 9000 maps, 16 routes, combat, items, transitions, saves, unlocks, audio, content, 1225 relic pairs, 15 charms, status effects, trials, keeper phases, pools, 3 slots, v1-v9 migration, vault, input, music, endurance, v0.1 saves and pixel rendering.` 表示通过。
 
 选择 **Ember Hollow → Build Windows x64** 会先执行同一套检查，再在 `Builds/Windows` 输出播放器。不要单独复制 exe，需要同时保留 UnityPlayer.dll、EmberHollow_Data、MonoBleedingEdge 等文件。
 
@@ -192,3 +192,19 @@ Unity 2022.3.62f3 的 Windows x64 构建通过。检查包括 9,000 张地图、
 新布局首次测试时，种子 8483 在第四章清场后绕石超时。模拟器原先只检查四步中的中点和终点，现逐步检查，并加入岩石边缘的回归用例。保持游戏碰撞、单房 60 秒及整局 800 秒上限，重跑三组。因测试程序已根据观察结果更新，第三组属于回归样本。
 
 Windows 压缩包逐文件比对后解压启动，客户端响应正常。测试环境没有可用的音频输出设备，尚需实听音效与音乐，并以真人长局复核角色差异。
+
+## v1.6.0 夜市与月蚀
+
+Unity 2022.3.62f3 的 Windows x64 构建通过。9,000 张地图检查夜市与隐藏房的连接、三种精英变体和房间种子。另有 16 条预定路线、1,225 对遗物、65 个独立图标、七段循环配乐和版本 1～9 存档迁移检查。
+
+专项用例覆盖换货余额不足、重载不重复换货、宝箱领取、夜市二选一、只清试炼时保持月门封闭、两项条件完成后进入月蚀房、半血变化、战利品与新增成就。进化测试检查螺旋冰弹的弯曲标记、花火六向次级弹与星雷激光附带的四跳电弧。
+
+| 输入模拟 | 通关 | 战败 | 超时 | 各角色通关次数（按选人顺序） |
+| --- | ---: | ---: | ---: | --- |
+| [18 局主路](v1.6-playthrough.csv) | 6 | 12 | 0 | 1 / 0 / 2 / 1 / 1 / 1 |
+| [六角色 × 16 条预定路线](v1.6-hero-routes.csv) | 26 | 70 | 0 | 3 / 1 / 8 / 2 / 3 / 9 |
+| [种子 8400～8495](v1.6-holdout.csv) | 31 | 65 | 0 | 4 / 3 / 7 / 7 / 1 / 9 |
+
+选人顺序为守灯人、巡风客、铸甲师、占星师、霜行者、织灯师。主路与交叉组种子存在重合。自动角色沿主路推进，未模拟玩家主动探索夜市的策略。六角色交叉组中织灯师通过 9 次，巡风客通过 1 次，需要真人长局比较。
+
+Windows 包的 130 个文件已与构建目录逐一核对。解压后启动客户端并检查响应和运行日志，未见启动异常。FMOD 未找到音频输出设备，采用静音模拟输出。配乐仍需在有声设备上试听，重点检查过层、进入隐藏战、暂停和恢复时的音量变化。

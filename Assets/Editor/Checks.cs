@@ -101,6 +101,10 @@ namespace DesktopRogue
                 var star=rooms.Single(r=>r.Kind==RoomKind.Observatory);
                 Require(star.Sealed && star.Exits.Single(n=>n!=null).Kind==RoomKind.Forge &&
                     star.Wave==1 && !star.Clear,"star route");
+                var moon=rooms.Single(r=>r.Kind==RoomKind.Eclipse);
+                Require(moon.Sealed && moon.Exits.Single(n=>n!=null).Kind==RoomKind.Bazaar &&
+                    rooms.Single(r=>r.Kind==RoomKind.Bazaar).Drops.Count==2,"moon branch");
+                Require(rooms.Where(r=>r.Elite>0).Select(r=>r.Elite).Distinct().Count()==3,"elite variety");
                 var trial=rooms.Single(r=>r.Kind==RoomKind.Trial);
                 Require(trial.Exits.Count(n=>n!=null)==1 && !trial.Clear && trial.Wave==1,"optional trial");
                 var secret = rooms.Single(r => r.Kind==RoomKind.Secret);
@@ -256,6 +260,7 @@ namespace DesktopRogue
                 TrialChecks();
                 VaultChecks();
                 StarChecks();
+                NightChecks.Run();
                 var stress=new Game(14,Hero.Weaver);
                 foreach(var id in new[]{Relic.Shard,Relic.Moons,Relic.Echo,Relic.Prism,Relic.Feather,Relic.Needle})
                     stress.Inventory[(int)id]=3;

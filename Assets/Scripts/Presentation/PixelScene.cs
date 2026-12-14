@@ -73,10 +73,10 @@ namespace DesktopRogue
                     Box(0,0,480,300,Ink,231);
                     for(int i=0;i<Progress.Gifts.Length;i++)
                     {
-                        int y=84+32*i;
+                        int y=81+22*i;
                         var tint=Catalog.Items[(int)Progress.Gifts[i]].Color;
-                        Box(34,y-14,412,28,0x1d2538);
-                        Box(34,y-14,3,28,tint);
+                        Box(34,y-10,412,20,0x1d2538);
+                        Box(34,y-10,3,20,tint);
                         Icon((int)Progress.Gifts[i],false,57,y,2);
                     }
                     Box(0,271,480,1,Gold,140);
@@ -88,6 +88,7 @@ namespace DesktopRogue
             TerrainArt(game);
             Motes(game);
             Furniture(game.Here,game.Time);
+            NightDecor(game);
             foreach(var p in game.Seals)
             {
                 int x=(int)p.X,y=(int)p.Y;
@@ -468,7 +469,7 @@ namespace DesktopRogue
                 }
             }
             Box(0,282,480,18,Ink);
-            if (game.Here.Kind == RoomKind.Boss && !game.Here.Clear)
+            if (game.Here.Guardian && !game.Here.Clear)
             {
                 var boss = game.Here.Enemies[0];
                 Box(154,288,236,6,0x442337);
