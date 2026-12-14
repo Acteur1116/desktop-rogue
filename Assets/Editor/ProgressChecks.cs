@@ -138,6 +138,18 @@ namespace DesktopRogue
                 store.Data.Muted=true;
                 store.Data.Clears=3;
                 store.Data.Cycle(1);
+                store.Data.Capture(new Game(999,Hero.Oracle,false,false,true,true,true,false));
+                Check(store.Save(),"write v10 fixture");
+                var oldNight=File.ReadAllBytes(file);
+                oldNight[4]=10;
+                using(var sha=System.Security.Cryptography.SHA256.Create())
+                    sha.ComputeHash(oldNight,0,oldNight.Length-32).CopyTo(oldNight,oldNight.Length-32);
+                File.WriteAllBytes(file,oldNight);
+                var v10=new SaveStore(folder);
+                Check(v10.Notice=="" && v10.Data.HasRun && v10.Save(),"v10 migration");
+                var priorNight=Game.Restore(new SaveStore(folder).Data.Run);
+                Check(priorNight.Night && !priorNight.Ecology && priorNight.Rooms.Count==21 &&
+                    priorNight.Rooms.All(r=>!r.Clockwork),"v10 layout");
                 byte[] PriorFormat()
                 {
                     var data=File.ReadAllBytes(file);
@@ -197,7 +209,7 @@ namespace DesktopRogue
                 Check(read.Data.Muted && read.Data.Volume==4 && read.Data.Gift==0 &&
                     Game.Restore(read.Data.Run).Character==Hero.Oracle,"disk reload");
                 var bytes=PriorFormat();
-                Check(bytes[4]==10,"save format");
+                Check(bytes[4]==11,"save format");
                 // Versions 1–3 had no trial counter between gift and snapshot length.
                 bytes[4]=5;
                 using(var sha=System.Security.Cryptography.SHA256.Create())
@@ -221,7 +233,7 @@ namespace DesktopRogue
                     read=new SaveStore(folder);
                     Check(read.Notice=="" && read.Data.HasRun && read.Save(),"migrate profile");
                     bytes=File.ReadAllBytes(file);
-                    Check(bytes[4]==10 && read.Data.Trials==0 && read.Data.Gift==0 &&
+                    Check(bytes[4]==11 && read.Data.Trials==0 && read.Data.Gift==0 &&
                         Game.Restore(read.Data.Run).Seed==999,"migrated version");
                 }
                 var other=new SaveStore(folder,1);

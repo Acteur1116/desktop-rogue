@@ -23,8 +23,10 @@ namespace DesktopRogue
             var facades=new uint[840*264];
             Wall(view,game,facades);
             var keepers=new uint[720*576];
+            var patrols=new uint[900*180];
+            Patrol(view,game,patrols);
             Keeper(view,game,keepers);
-            foreach(var kind in new[]{RoomKind.Spring,RoomKind.Forge,RoomKind.Observatory,RoomKind.Bazaar,RoomKind.Eclipse,RoomKind.Shop})
+            foreach(var kind in new[]{RoomKind.Spring,RoomKind.Forge,RoomKind.Observatory,RoomKind.Bazaar,RoomKind.Eclipse,RoomKind.Shop,RoomKind.Sentinel})
             {
                 game.Here=game.Rooms.Single(r=>r.Kind==kind);
                 game.Player=kind==RoomKind.Bazaar?new V(240,210):new V(178,210);
@@ -37,7 +39,8 @@ namespace DesktopRogue
             {
                 var room=game.Rooms.First(r=>r.Kind==RoomKind.Battle && r.Shape==shape);
                 game.Here=room;
-                game.Player=shape==RoomShape.Elbow?Room.Center:new V(240-room.PanX,168-room.PanY);
+                game.Player=room.Clockwork?new V(204,195):shape==RoomShape.Elbow?Room.Center:new V(240-room.PanX,168-room.PanY);
+                if(room.Clockwork) game.RoomTime=2.55f;
                 Capture(view,game,shape.ToString());
             }
             foreach(var r in game.Rooms) { r.Visited=true; if(r.Kind==RoomKind.Observatory) r.Sealed=false; }
@@ -63,11 +66,28 @@ namespace DesktopRogue
                     game.Player=Room.Center;
                     Capture(view,game,game.Location.ToString());
                     Wall(view,game,facades);
+                    if(branch==0) Patrol(view,game,patrols);
                     Keeper(view,game,keepers);
                 }
             }
+            Save("Patrols",900,180,patrols);
             Save("Facades",840,264,facades);
             Save("Keepers",720,576,keepers);
+        }
+
+        static void Patrol(PixelScene view,Game g,uint[] frame)
+        {
+            var previous=g.Here;
+            var player=g.Player;
+            g.Here=g.Rooms.Single(r=>r.Kind==RoomKind.Sentinel);
+            g.Player=new V(110,198);
+            view.Draw(g);
+            for(int y=0;y<180;y++)
+            for(int x=0;x<180;x++)
+                frame[y*900+(g.Floor-1)*180+x]=x<3?0xff201713:
+                    view.Frame[(PixelScene.Height-196+y/3)*480+210+x/3];
+            g.Player=player;
+            g.Here=previous;
         }
 
         static void Keeper(PixelScene view,Game g,uint[] pixels)

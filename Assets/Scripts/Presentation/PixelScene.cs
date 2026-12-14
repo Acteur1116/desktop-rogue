@@ -39,6 +39,25 @@ namespace DesktopRogue
             if(game.Book>=0)
             {
                 Box(0,0,Width,Height,Ink,240);
+                if(game.Book==Game.RecipePage)
+                {
+                    for(int i=0;i<Game.Recipes.Length;i++)
+                    {
+                        var r=Game.Recipes[i];
+                        int y=59+i*37;
+                        bool on=game.State!=Phase.Select && game.Ingredients(i)==3;
+                        Box(17,y-16,446,33,on?0x193c40:i%2==0?0x202b40:0x182337);
+                        Box(17,y-16,3,33,on?Mint:Gold);
+                        for(int j=0;j<3;j++)
+                        {
+                            int id=(int)(j==0?r.first:j==1?r.second:r.third);
+                            int x=93+j*55;
+                            Icon(id,false,x,y-5,2);
+                            if(game.State!=Phase.Select && game.Inventory[id]>0) Box(x-7,y+14,14,1,Mint);
+                        }
+                    }
+                    return;
+                }
                 for(int i=0;i<Game.Rows;i++)
                 {
                     var item=Game.Entry(game.Book,i,out bool charm);
@@ -86,6 +105,7 @@ namespace DesktopRogue
             }
             Doors(game.Here);
             TerrainArt(game);
+            if(game.Here.Clockwork) CircuitArt(game);
             Motes(game);
             Furniture(game.Here,game.Time);
             if(game.Here.Kind==RoomKind.Shop) ShopRug();
@@ -332,6 +352,16 @@ namespace DesktopRogue
                         Box(l,t,right-l,bottom-t,pass==0?color:Ink);
                         if(pass==1 && room.Visited) Box(l,t,right-l,bottom-t,color,game.Here==room?108:70);
                     }
+                    continue;
+                }
+                if(room.Clockwork)
+                {
+                    Box(x-9,y-3,19,7,color);
+                    Box(x-3,y-8,7,17,color);
+                    if(room.Shape==RoomShape.Tee) Box(x-9,y-8,19,7,color);
+                    Box(x-8,y-2,17,5,Ink);
+                    Box(x-2,y-7,5,15,Ink);
+                    if(room.Shape==RoomShape.Tee) Box(x-8,y-7,17,7,Ink);
                     continue;
                 }
                 if(game.Here==room) Box(x-w-1,y-h-1,w*2+3,h*2+3,Gold);

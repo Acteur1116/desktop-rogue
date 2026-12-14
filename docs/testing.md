@@ -4,7 +4,7 @@
 
 ## 本地构建
 
-使用 Unity 2022.3.62f3 和 Windows Build Support（Mono）。先保存场景并退出 Play，在编辑器选择 **Ember Hollow → Run Checks**。检查入口会验证编辑器版本、双场景顺序、控制器、相机、音频监听器、标题事件系统和像素字体，再调用规则与像素测试。Console 出现 `PASS: Title and Main scenes, 9000 maps, 16 routes, combat, items, transitions, saves, unlocks, audio, content, 1225 relic pairs, 15 charms, status effects, trials, keeper phases, pools, 3 slots, v1-v9 migration, vault, input, music, endurance, v0.1 saves and pixel rendering.` 表示通过。
+使用 Unity 2022.3.62f3 和 Windows Build Support（Mono）。先保存场景并退出 Play，在编辑器选择 **Ember Hollow → Run Checks**。检查入口会验证编辑器版本、双场景顺序、控制器、相机、音频监听器、标题事件系统和像素字体，再调用规则与像素测试。Console 出现 `PASS: Title and Main scenes, 9000 maps, 16 routes, combat, items, transitions, saves, unlocks, audio, content, 1225 relic pairs, 15 charms, status effects, trials, keeper phases, pools, 3 slots, v1-v10 migration, vault, input, music, endurance, v0.1 saves and pixel rendering.` 表示通过。
 
 选择 **Ember Hollow → Build Windows x64** 会先执行同一套检查，再在 `Builds/Windows` 输出播放器。不要单独复制 exe，需要同时保留 UnityPlayer.dll、EmberHollow_Data、MonoBleedingEdge 等文件。
 
@@ -82,7 +82,7 @@ if ($LASTEXITCODE -ne 0) { throw "构建失败，请查看 Logs/BuildWindows.log
 ## v0.3 追加验收
 
 - 自动检查覆盖全部法器、金秤资源不足时保留充能、星冕加成、毒与火同时结算、冰冻、连锁、碎片数量、岩石挡光束、伙伴与蓄力，以及扩展背包读写。两件遗物的顺序测试检查基础属性与射击结果，不能代替整局平衡测试。
-- 选人时按 I，向左切到第七页，再向右回到第一页。检查第七页只有五件法器，第一页没有残留条目。局内打开图鉴应暂停，返回后确认持有标记与背包一致。
+- 选人时按 I，向左切到第八页检查六组进化配方。再向左检查第七页只有五件法器。返回第一页时不应残留其他条目。局内打开图鉴应暂停，返回后确认持有标记与背包一致。
 
 ## v0.4 追加验收
 
@@ -208,3 +208,19 @@ Unity 2022.3.62f3 的 Windows x64 构建通过。9,000 张地图检查夜市与�
 选人顺序为守灯人、巡风客、铸甲师、占星师、霜行者、织灯师。主路与交叉组种子存在重合。自动角色沿主路推进，未模拟玩家主动探索夜市的策略。六角色交叉组中织灯师通过 9 次，巡风客通过 1 次，需要真人长局比较。
 
 Windows 包的 130 个文件已与构建目录逐一核对。解压后启动客户端并检查响应和运行日志，未见启动异常。FMOD 未找到音频输出设备，采用静音模拟输出。配乐仍需在有声设备上试听，重点检查过层、进入隐藏战、暂停和恢复时的音量变化。
+
+## v1.7.0 战斗与地牢
+
+Unity 2022.3.62f3 的 Windows x64 构建通过。测试覆盖 9,000 张地图、八种房型、16 条路线、1,225 对遗物、版本 1～10 存档迁移。检查六名角色各自的八个方向、受击与护盾表现、死亡动画回收及清场时机。
+
+专项检查包括两种新房型的内墙碰撞、预警期间无伤害、每周期只结算一次、踏板冻结与关闭、五章巡守攻击与奖励、六组进化进度及三种新效果。模拟器走主路，巡守支路使用单独的构造场景验证。
+
+| 输入模拟 | 通关 | 战败 | 超时 | 各角色通关次数（按选人顺序） |
+| --- | ---: | ---: | ---: | --- |
+| [18 局主路](v1.7-playthrough.csv) | 8 | 10 | 0 | 1 / 0 / 2 / 2 / 0 / 3 |
+| [六角色 × 16 条预定路线](v1.7-hero-routes.csv) | 32 | 64 | 0 | 4 / 2 / 7 / 9 / 5 / 5 |
+| [种子 8400～8495](v1.7-holdout.csv) | 28 | 68 | 0 | 4 / 1 / 9 / 5 / 3 / 6 |
+
+选人顺序为守灯人、巡风客、铸甲师、占星师、霜行者、织灯师。主路和交叉组种子存在重合。自动角色能预读地图，不会主动利用踏板。巡风客在后两组通关 2 次和 1 次，仍需真人比较走位和机关利用率。
+
+Windows 包的 130 个文件与构建目录逐一比对通过。解压后启动客户端并观察 10 秒，程序保持响应。FMOD 未发现可用的音频输出设备，实机音效、不同分辨率下的标题与进化图鉴文字仍需人工复核。

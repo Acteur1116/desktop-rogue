@@ -87,7 +87,7 @@ namespace DesktopRogue
         public bool Intro = true, Walking;
         public string Message = "";
         float fireTimer, portalDelay;
-        bool triggerDown, queuedShot;
+        bool triggerDown, queuedShot, purge;
         public float Recoil { get; private set; }
         public V Facing { get; private set; }
         public V Look { get; private set; }
@@ -106,16 +106,17 @@ namespace DesktopRogue
         public int Speed => Stats.Speed + Bonus(Relic.Bell) + (Here!=null && !Here.Clear?Bonus(Relic.Sprint):0);
 
         readonly bool classic,singleCell,annexes,stars;
-        public readonly bool Night;
+        public readonly bool Night, Ecology;
         public Game(int seed, Hero character = Hero.Lantern) : this(seed,character,false) { }
 
-        internal Game(int seed, Hero character,bool classic,bool singleCell=false,bool annexes=true,bool stars=true,bool night=true)
+        internal Game(int seed, Hero character,bool classic,bool singleCell=false,bool annexes=true,bool stars=true,bool night=true,bool ecology=true)
         {
             this.classic=classic;
             this.singleCell=singleCell || classic;
             this.annexes=annexes && !this.singleCell;
             this.stars=stars && this.annexes;
             Night=night && this.stars;
+            Ecology=ecology && Night;
             Character = character;
             Hp = MaxHp = Stats.Hp;
             Active = Stats.Active;
@@ -130,7 +131,7 @@ namespace DesktopRogue
             ReleaseFloor();
             Location = Catalog.Route(++Floor,branch);
             if (branch == 1) Branches |= 1 << (Floor-2);
-            Rooms = Dungeon.Generate(rng,Floor,branch,enemies,classic,singleCell,annexes,stars,Night);
+            Rooms = Dungeon.Generate(rng,Floor,branch,enemies,classic,singleCell,annexes,stars,Night,Ecology);
             Shield = Bonus(Relic.Halo);
             Hp=Math.Min(MaxHp,Hp+Bonus(Relic.Alms));
             Enter(Rooms[0], Room.Center);
@@ -165,6 +166,11 @@ namespace DesktopRogue
             Flinch=0;
             Impacts.Clear();
             triggerDown=queuedShot=false;
+            purge=false;
+            PlateDown=false;
+            lastDischarge=-1;
+            if(room.Clockwork && !room.Clear) Notify(Visitors[room.Seed%3]+"  ·  踩下蓝色踏板关闭电阵");
+            if(room.Kind==RoomKind.Sentinel && !room.Clear) Notify("巡守  ·  "+Sentinels[Floor-1]);
             if(room.Kind==RoomKind.Spring || room.Kind==RoomKind.Forge) RevealStars();
             if (room.Kind == RoomKind.Start && Floor > 1)
                 Notify(Area.Name + "   ·   " + Area.Feature);
@@ -265,6 +271,8 @@ namespace DesktopRogue
             if (exposed && Room.Pulses(Area.Ground) && Pulse >= 2.4f) Hurt();
             if (State != Phase.Playing) return;
             Move(move.Unit * (Speed * Step * (exposed && Room.Slows(Area.Ground) ? .58f : 1)));
+            if(Here.Clockwork && !Here.Clear && !PlateDown) Circuit();
+            if(State!=Phase.Playing) return;
             if(fire.Length>0) Aim=fire.Unit;
             if (activate) Activate();
             TickEffects();
@@ -313,6 +321,8 @@ namespace DesktopRogue
             ResolveSeals();
             if(State!=Phase.Playing) return;
             UpdateShots();
+            // Defer removal until the current projectile iteration has completed.
+            if(purge) { ClearShots(true); purge=false; }
             if (State != Phase.Playing) return;
             bool fighting = !Here.Clear;
             for (int i = Here.Enemies.Count - 1; i >= 0; --i)
@@ -337,6 +347,7 @@ namespace DesktopRogue
                 else UpdateEnemy(enemy);
                 if (State != Phase.Playing) return;
             }
+            if(purge) { ClearShots(true); purge=false; }
             if (fighting && Here.Clear) Reward();
             else if (Here.Clear) Collect();
             for (int i = Sparks.Count - 1; i >= 0; i--)
@@ -439,8 +450,8 @@ namespace DesktopRogue
                 if(Here.Notch(s.Pos))
                 {
                     var prior=s.Pos-s.Speed*Step;
-                    wallX=(prior.X-240)*Here.ExtX<=Room.CutX;
-                    wallY=(prior.Y-168)*Here.ExtY<=Room.CutY;
+                    wallX=Math.Abs(prior.X-240)<=Here.CornerX;
+                    wallY=Math.Abs(prior.Y-168)<=Here.CornerY;
                     if(!wallX && !wallY) { RemoveShot(i); continue; }
                 }
                 if ((wallX || wallY) && s.Bounces > 0)
@@ -499,6 +510,11 @@ namespace DesktopRogue
             Guarded=Shield>0;
             Flinch=.25f;
             if (Guarded) Shield--; else Hp--;
+            if(Guarded && Shield==0 && Ingredients(5)==3)
+            {
+                purge=true;
+                Ripple(Player,0xffbbcf);
+            }
             Events |= Cue.Hurt;
             Invincible = 1.15f+Power(Relic.Veil);
             if(Count(Relic.Spine)>0) foreach(var e in Here.Enemies) Hit(e,Bonus(Relic.Spine));
@@ -702,6 +718,11 @@ namespace DesktopRogue
 
         void UpdateKeeper(Enemy e,V dir,float speed)
         {
+            if(Here.Kind==RoomKind.Sentinel)
+            {
+                Patrol(e,dir);
+                return;
+            }
             bool enraged = e.Hp*2 <= e.MaxHp;
             if(enraged && !e.Ascended)
             {
@@ -783,12 +804,13 @@ namespace DesktopRogue
             for (int i=-Floor; i<=Floor; i++) Shoot(e.Pos,dir.Turn(.24f*i),true,94);
         }
 
+        void Fan(V origin,V aim,int half,float spread,int speed)
+        {
+            for(int i=-half;i<=half;i++) Shoot(origin,aim.Turn(i*spread),true,speed);
+        }
+
         void Signature(Enemy e,V dir,int pattern)
         {
-            void Fan(V origin,V aim,int half,float spread,int speed)
-            {
-                for(int i=-half;i<=half;i++) Shoot(origin,aim.Turn(i*spread),true,speed);
-            }
             switch(Location)
             {
                 case Region.Cellar: Fan(e.Pos,dir,2,.4f,85); break;
@@ -882,6 +904,13 @@ namespace DesktopRogue
                 Events|=Cue.Secret;
             }
             var random = new Random(Here.Seed);
+            if(Here.Kind==RoomKind.Sentinel)
+            {
+                Here.Drops.Add(new Drop(Loot.Relic,Room.Center,0,Catalog.Draw(random,Catalog.ShrinePool)));
+                Here.Drops.Add(new Drop(Loot.Heart,new V(302,168)));
+                Notify("巡守已退  ·  领取遗物后原路返回");
+                return;
+            }
             if(Here.Kind==RoomKind.Eclipse)
             {
                 Here.Drops.Add(new Drop(Loot.Relic,Room.Center,0,Catalog.Draw(random,Catalog.SecretPool)));

@@ -147,7 +147,7 @@ namespace DesktopRogue
                 "A / D  切换     1 – 6  选择     Enter  新冒险     F1  手册     Esc  标题",240,286,10,confirm!="" ? 0xff997a : 0xfff0d5,true);
         }
 
-        static readonly string[] RoomNames = { "起","战","祭","商","王","秘","试","库","泉","锻","星","市","蚀" };
+        static readonly string[] RoomNames = { "起","战","祭","商","王","秘","试","库","泉","锻","星","市","蚀","巡" };
 
         void Atlas(Game game)
         {
@@ -160,7 +160,7 @@ namespace DesktopRogue
             }
             string shape=game.Here.Shape switch {
                 RoomShape.Nook=>"小室",RoomShape.Gallery=>"横廊",RoomShape.Shaft=>"纵廊",
-                RoomShape.Hall=>"大厅",RoomShape.Elbow=>"L形房",_=>"标准间"
+                RoomShape.Hall=>"大厅",RoomShape.Elbow=>"L形房",RoomShape.Cross=>"十字房",RoomShape.Tee=>"T形房",_=>"标准间"
             };
             TextAt(shape+"   ·   已探索 "+game.Rooms.Count(r=>r.Visited)+" / "+game.Rooms.Count,119,254,9,Mint);
             TextAt("试：清战斗房取钥匙  ·  秘：震爆破墙",119,239,8,0xd3cbdc);
@@ -186,6 +186,29 @@ namespace DesktopRogue
 
         void Guide(Game game)
         {
+            if(game.Book==Game.RecipePage)
+            {
+                TextAt("进化图鉴",70,22,16,Gold,true);
+                TextAt("集齐三件自动生效",237,22,10,Mint,true);
+                TextAt(Game.BookPages+" / "+Game.BookPages,417,22,11,Gold,true);
+                for(int i=0;i<Game.Recipes.Length;i++)
+                {
+                    int y=59+i*37;
+                    var r=Game.Recipes[i];
+                    TextAt(r.name,48,y,11,Gold,true);
+                    for(int j=0;j<3;j++)
+                    {
+                        int id=(int)(j==0?r.first:j==1?r.second:r.third);
+                        bool held=game.State!=Phase.Select && game.Inventory[id]>0;
+                        TextAt(Catalog.Items[id].Name,93+j*55,y+8,8,held?Mint:0xfff1da,true);
+                    }
+                    TextAt(r.effect,312,y,9,0xffefd9);
+                    if(game.State!=Phase.Select) TextAt(game.Ingredients(i)==3?"生效":game.Ingredients(i)+" / 3",
+                        435,y,9,game.Ingredients(i)==3?Mint:Gold,true);
+                }
+                TextAt("A / D  翻页      ·      I / Esc  返回",240,282,9,Mint,true);
+                return;
+            }
             Game.Entry(game.Book,0,out bool active);
             TextAt("烬灯图鉴",70,22,16,Gold,true);
             TextAt(active?"主动法器  /  15":"被动遗物  /  50",237,22,10,Mint,true);
@@ -206,7 +229,7 @@ namespace DesktopRogue
                 if(game.State!=Phase.Select && (charm?(int)game.Active==item.Id:game.Inventory[item.Id]>0))
                     TextAt(charm?"装备":"×"+game.Inventory[item.Id],445,y,8,Mint,true);
             }
-            TextAt("A / D  翻页      ·      祭坛 / 商店 / 暗室 / 试炼      ·      I / Esc  返回",240,282,9,Mint,true);
+            TextAt("A / D  翻页      ·      末页查看全部进化配方      ·      I / Esc  返回",240,282,9,Mint,true);
         }
 
         static readonly string[] Dreams={
@@ -293,13 +316,16 @@ namespace DesktopRogue
             }
             Room room = game.Here;
             if (room.Guardian && !room.Clear)
-                TextAt((room.Kind==RoomKind.Eclipse?"蚀月织王":game.Area.Keeper)+(room.Enemies[0].Ascended?"  II":"  I"),108,291,9,0xffcabc,true);
+                TextAt((room.Kind==RoomKind.Sentinel?Game.Sentinels[game.Floor-1]:room.Kind==RoomKind.Eclipse?"蚀月织王":game.Area.Keeper)+(room.Enemies[0].Ascended?"  II":"  I"),108,291,9,0xffcabc,true);
             else
                 TextAt(keys.Name(8)+" 震爆      "+keys.Name(9)+" 法器      "+keys.Name(10)+" 地图      K 设置      Esc 暂停",240,291,8,0xbecedd,true);
             if (game.MessageTime > 0)
                 TextAt(game.Message,240,95,11,Gold,true);
             else if (room.Kind == RoomKind.Shrine && room.Drops.Count > 0)
                 TextAt("祭坛    ·    靠近选择一件遗物",240,95,10,Gold,true);
+            else if(room.Clockwork && !room.Clear)
+                TextAt(game.PlateDown?"电阵已关闭":game.ChargeTime>=2.15f && game.ChargeTime<3?
+                    "电阵即将放电":"蓝色踏板可关闭电阵",240,52,9,game.PlateDown?Mint:Gold,true);
             else if(room.Kind==RoomKind.Bazaar)
                 TextAt(room.Drops.Any(d=>d.Kind==Loot.Offer)?"夜市  ·  靠近一侧选定交易":"夜市  ·  交易已定",240,98,10,Gold,true);
             else if(room.Kind==RoomKind.Eclipse && room.Clear)

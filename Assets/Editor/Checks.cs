@@ -82,7 +82,7 @@ namespace DesktopRogue
                         Require(room.Enemies.All(e => (e.Pos-rock).Length > 19), "spawn overlap");
                 }
                 Require(reached.Count == Dungeon.Count(f) && reached.Count == rooms.Count,"unreachable");
-                Require(rooms.Select(r=>r.Shape).Distinct().Count()==6,"room variety");
+                Require(rooms.Select(r=>r.Shape).Distinct().Count()==8,"room variety");
                 var cells=new HashSet<(int,int)>();
                 foreach(var r in rooms)
                 {
@@ -105,6 +105,9 @@ namespace DesktopRogue
                 Require(moon.Sealed && moon.Exits.Single(n=>n!=null).Kind==RoomKind.Bazaar &&
                     rooms.Single(r=>r.Kind==RoomKind.Bazaar).Drops.Count==2,"moon branch");
                 Require(rooms.Where(r=>r.Elite>0).Select(r=>r.Elite).Distinct().Count()==3,"elite variety");
+                var patrol=rooms.Single(r=>r.Kind==RoomKind.Sentinel);
+                Require(patrol.Exits.Count(n=>n!=null)==1 && patrol.Enemies.Single().Kind==Monster.Keeper,"optional patrol");
+                Require(rooms.Count(r=>r.Clockwork)==2 && rooms.Where(r=>r.Clockwork).All(r=>r.Inside(r.Plate,14)),"mechanism sites");
                 var trial=rooms.Single(r=>r.Kind==RoomKind.Trial);
                 Require(trial.Exits.Count(n=>n!=null)==1 && !trial.Clear && trial.Wave==1,"optional trial");
                 var secret = rooms.Single(r => r.Kind==RoomKind.Secret);
@@ -262,6 +265,7 @@ namespace DesktopRogue
                 StarChecks();
                 NightChecks.Run();
                 CombatFeedback();
+                EcologyChecks.Run();
                 var stress=new Game(14,Hero.Weaver);
                 foreach(var id in new[]{Relic.Shard,Relic.Moons,Relic.Echo,Relic.Prism,Relic.Feather,Relic.Needle})
                     stress.Inventory[(int)id]=3;

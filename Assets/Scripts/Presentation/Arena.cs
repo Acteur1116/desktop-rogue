@@ -141,7 +141,17 @@ namespace DesktopRogue
                 Box(x-5,y+2,10,1,Gold);
                 Box(x-1,y+5,2,3,Gold);
             }
-            if(cached.Shape==RoomShape.Elbow) InnerWall();
+            if(cached.Shape==RoomShape.Elbow) InnerWall(cached.ExtX,cached.ExtY);
+            if(cached.Clockwork)
+            {
+                InnerWall(-1,1);
+                InnerWall(1,1);
+                if(cached.Shape==RoomShape.Cross)
+                {
+                    InnerWall(-1,-1);
+                    InnerWall(1,-1);
+                }
+            }
         }
 
         // All reliefs are baked into the wall strip. The door pass covers them at exits.
@@ -295,11 +305,10 @@ namespace DesktopRogue
             }
         }
 
-        void InnerWall()
+        void InnerWall(int sx,int sy)
         {
-            int sx=cached.ExtX,sy=cached.ExtY;
-            int x=240+sx*Room.CutX,y=168+sy*Room.CutY;
-            int w=cached.HalfW-Room.CutX,h=cached.HalfH-Room.CutY;
+            int x=240+sx*cached.CornerX,y=168+sy*cached.CornerY;
+            int w=cached.HalfW-cached.CornerX,h=cached.HalfH-cached.CornerY;
             // Draw from the concave corner into the missing quadrant in any orientation.
             int X(int u,int width) => x+sx*u-(sx<0?width:0);
             int Y(int v,int height) => y+sy*v-(sy<0?height:0);
@@ -626,7 +635,7 @@ namespace DesktopRogue
             var rows=kind switch {
                 RoomKind.Bazaar=>Purse,RoomKind.Eclipse=>Crown,RoomKind.Observatory=>Diamond, RoomKind.Spring=>Tear, RoomKind.Forge=>Anvil,
                 RoomKind.Shrine=>Diamond, RoomKind.Shop=>Purse, RoomKind.Trial=>Key,
-                RoomKind.Boss=>Crown, _=>null
+                RoomKind.Sentinel=>Crown, RoomKind.Boss=>Crown, _=>null
             };
             Box(x-5,y-4,10,8,Ink);
             if(rows==null) { Box(x-3,y-2,6,4,hue);return; }
@@ -647,6 +656,7 @@ namespace DesktopRogue
                 case RoomKind.Vault: return Gold;
                 case RoomKind.Trial: return 0x42e8ff;
                 case RoomKind.Secret: return 0xcf99ff;
+                case RoomKind.Sentinel: return 0xffb05b;
                 case RoomKind.Boss: return Red;
                 case RoomKind.Shop: return Mint;
                 case RoomKind.Shrine: return Gold;

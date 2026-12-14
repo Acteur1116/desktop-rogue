@@ -21,7 +21,7 @@ namespace DesktopRogue
         }
     }
 
-    internal enum RoomKind { Start = 0, Battle = 1, Shrine = 2, Shop = 3, Boss = 4, Secret = 5, Trial = 6, Vault = 7, Spring = 8, Forge = 9, Observatory = 10, Bazaar = 11, Eclipse = 12 }
+    internal enum RoomKind { Start = 0, Battle = 1, Shrine = 2, Shop = 3, Boss = 4, Secret = 5, Trial = 6, Vault = 7, Spring = 8, Forge = 9, Observatory = 10, Bazaar = 11, Eclipse = 12, Sentinel = 13 }
     internal enum Monster { Wisp = 0, Eye = 1, Beetle = 2, Moth = 3, Spore = 4, Totem = 5, Shade = 6, Keeper = 7, Dancer = 8, Chime = 9 }
     internal enum Loot { Coin = 0, Heart = 1, Bomb = 2, Relic = 3, Portal = 4, Charm = 5, Gate = 6, Water = 7, Ward = 8, Chest = 9, Offer = 10 }
 
@@ -75,7 +75,7 @@ namespace DesktopRogue
         }
     }
 
-    internal enum RoomShape { Standard, Nook, Gallery, Shaft, Hall, Elbow }
+    internal enum RoomShape { Standard, Nook, Gallery, Shaft, Hall, Elbow, Cross, Tee }
 
     internal sealed class Room
     {
@@ -84,7 +84,7 @@ namespace DesktopRogue
         public bool Visited, Sealed;
         public int Layout, Elite;
         public bool Refreshed;
-        public bool Guardian => Kind==RoomKind.Boss || Kind==RoomKind.Eclipse;
+        public bool Guardian => Kind==RoomKind.Boss || Kind==RoomKind.Eclipse || Kind==RoomKind.Sentinel;
         public readonly List<V> Patches = new List<V>();
         public const int PatchRadius = 22;
         public static bool Slows(Terrain t) => t == Terrain.Water || t == Terrain.Void;
@@ -124,17 +124,27 @@ namespace DesktopRogue
         public V Door(int d) => Center+Directions[d]*(d%2==0?HalfH:HalfW)-
             (d%2==0?new V(ExtX*(HalfW/2),0):new V(0,ExtY*(HalfH/2)));
         public const int CutX=48,CutY=42;
-        public bool Notch(V p,int margin=0) => Shape==RoomShape.Elbow &&
-            (p.X-240)*ExtX>CutX-margin && (p.Y-168)*ExtY>CutY-margin;
+        public V Plate => Center+new V((Seed%2==0?-1:1)*55,-58);
+        public bool Clockwork => Shape==RoomShape.Cross || Shape==RoomShape.Tee;
+        public int CornerX => Clockwork?84:CutX;
+        public int CornerY => Clockwork?45:CutY;
+        public bool Notch(V p,int margin=0)
+        {
+            if(Shape==RoomShape.Elbow)
+                return (p.X-240)*ExtX>CutX-margin && (p.Y-168)*ExtY>CutY-margin;
+            return Clockwork && Math.Abs(p.X-240)>CornerX-margin &&
+                (Shape==RoomShape.Cross?Math.Abs(p.Y-168):p.Y-168)>CornerY-margin;
+        }
         public V Clamp(V p,int margin)
         {
             p.X=Math.Max(Left+margin,Math.Min(Right-margin,p.X));
             p.Y=Math.Max(Top+margin,Math.Min(Bottom-margin,p.Y));
             if(Notch(p,margin))
             {
-                if((p.X-240)*ExtX-CutX < (p.Y-168)*ExtY-CutY)
-                    p.X=240+ExtX*(CutX-margin);
-                else p.Y=168+ExtY*(CutY-margin);
+                int sx=Math.Sign(p.X-240),sy=Math.Sign(p.Y-168);
+                if(Math.Abs(p.X-240)-CornerX < Math.Abs(p.Y-168)-CornerY)
+                    p.X=240+sx*(CornerX-margin);
+                else p.Y=168+sy*(CornerY-margin);
             }
             return p;
         }
@@ -149,6 +159,7 @@ namespace DesktopRogue
         {
             Shape=shape;
             (HalfW,HalfH)=shape switch {
+                RoomShape.Cross=>(236,130), RoomShape.Tee=>(226,126),
                 RoomShape.Nook=>(141,81), RoomShape.Gallery=>(345,75),
                 RoomShape.Shaft=>(129,219), RoomShape.Hall=>(321,189),RoomShape.Elbow=>(321,189),
                 _=>(207,99)
@@ -163,20 +174,29 @@ namespace DesktopRogue
     {
         public const int Radius=4;
         static int BaseCount(int floor) => 13+3*floor;
-        public static int Count(int floor) => BaseCount(floor)+5;
+        public static int Count(int floor) => BaseCount(floor)+6;
 
         // Keep the original sequence of random calls for saves made before 1.2.
         // New floors start from three arms. Extra cross-links never gate critical rooms.
-        public static List<Room> Generate(Random rng, int floor, int branch = 0, Reuse<Enemy> pool = null, bool classic=false,bool singleCell=false,bool annexes=true,bool stars=true,bool night=true)
+        public static List<Room> Generate(Random rng, int floor, int branch = 0, Reuse<Enemy> pool = null, bool classic=false,bool singleCell=false,bool annexes=true,bool stars=true,bool night=true,bool ecology=true)
         {
             List<Room> rooms;
             night=night && stars && annexes && !singleCell && !classic;
+            ecology=ecology && night;
             // Retry before renting enemies if a dense graph has no legal footprint assignment.
             do { rooms=Graph(rng,floor,branch,classic); }
             while(!classic && !singleCell && (!FitRooms(rooms) ||
                 annexes && (!Annex(rooms,RoomKind.Spring) || !Annex(rooms,RoomKind.Forge) ||
                     stars && !Annex(rooms,RoomKind.Observatory) ||
-                    night && (!Annex(rooms,RoomKind.Bazaar) || !Annex(rooms,RoomKind.Eclipse)))));
+                    night && (!Annex(rooms,RoomKind.Bazaar) || !Annex(rooms,RoomKind.Eclipse)) ||
+                    ecology && !Annex(rooms,RoomKind.Sentinel))));
+            if(ecology)
+            {
+                var chosen=rooms.Where(r=>r.Kind==RoomKind.Battle && r.Shape==RoomShape.Standard)
+                    .OrderByDescending(r=>r.Depth).ThenBy(r=>r.Seed).Take(2).ToArray();
+                chosen[0].Size(RoomShape.Cross);
+                chosen[1].Size(RoomShape.Tee);
+            }
             var area=Catalog.Regions[(int)Catalog.Route(floor,branch)];
             foreach(var room in rooms)
             {
@@ -225,7 +245,7 @@ namespace DesktopRogue
                         child.Drops.Add(new Drop(Loot.Offer,new V(164,168),0,pair));
                         child.Drops.Add(new Drop(Loot.Offer,new V(316,168),0,pair+1));
                     }
-                    else child.Drops.Add(kind==RoomKind.Spring?new Drop(Loot.Water,Room.Center):
+                    else if(kind!=RoomKind.Sentinel) child.Drops.Add(kind==RoomKind.Spring?new Drop(Loot.Water,Room.Center):
                         new Drop(Loot.Ward,Room.Center,3));
                     // Trial stays last for checkpoints that omit the unvisited trial.
                     rooms.Insert(rooms.Count-1,child);
@@ -244,6 +264,7 @@ namespace DesktopRogue
                 int u=rng.Next(2)==0?-1:1,v=rng.Next(2)==0?-1:1;
                 V p=Room.Center+new V(u*rng.Next(55,room.HalfW-20),v*(room.HalfH-24));
                 if(!room.Inside(p,18) || !room.ClearOfDoors(p,55) ||
+                    room.Clockwork && (p-room.Plate).Squared<30*30 ||
                     room.Containers.Any(q=>(p-q).Squared<42*42) || room.Rocks.Any(q=>(p-q).Squared<25*25) ||
                     room.Patches.Any(q=>(p-q).Squared<32*32) ||
                     room.Enemies.Any(e=>(p-e.Pos).Squared<24*24)) continue;
@@ -484,6 +505,11 @@ namespace DesktopRogue
                         room.Rocks.Add(new V(290,168));
                     }
                     break;
+                case RoomKind.Sentinel:
+                    var sentinel=(pool?.Rent()??new Enemy()).Reset(Monster.Keeper,Room.Center,floor,1.3f);
+                    sentinel.Hp=sentinel.MaxHp=24+floor*8;
+                    room.Enemies.Add(sentinel);
+                    break;
                 case RoomKind.Eclipse:
                     var hidden=(pool?.Rent()??new Enemy()).Reset(Monster.Keeper,Room.Center,floor,1.45f);
                     hidden.MaxHp=hidden.Hp=52+floor*16;
@@ -638,6 +664,22 @@ namespace DesktopRogue
         // Keep the reward zone and the approach to each door clear.
         static void PopulateBattle(Room room, int floor, Chapter area, Random rng, Reuse<Enemy> pool)
         {
+            if(room.Clockwork)
+            {
+                var visitor=room.Seed%3;
+                var types=visitor==0?new[]{Monster.Moth,Monster.Wisp,Monster.Dancer}:
+                    visitor==1?new[]{Monster.Beetle,Monster.Eye,Monster.Wisp}:
+                    new[]{Monster.Chime,Monster.Moth,Monster.Eye};
+                int sign=rng.Next(2)==0?-1:1;
+                V[] points={new V(-132,0),new V(132,0),new V(0,61),new V(0,-61),new V(52,0)};
+                int n=3+floor/2;
+                for(int i=0;i<n;i++)
+                {
+                    var p=Room.Center+points[i]*sign;
+                    room.Enemies.Add((pool?.Rent()??new Enemy()).Reset(area.Enemies.Length==1?area.Enemies[0]:types[i%3],p,floor,1.2f+.22f*i));
+                }
+                return;
+            }
             if(room.Cells>1)
             {
                 WingLayout(room,floor,area,rng,pool);

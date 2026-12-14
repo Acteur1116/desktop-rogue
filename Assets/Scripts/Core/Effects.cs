@@ -15,9 +15,11 @@ namespace DesktopRogue
     {
         public int Book=-1;
         public const int Rows=10;
-        public static int BookPages => (Catalog.Items.Length+Rows-1)/Rows+(Catalog.Charms.Length+Rows-1)/Rows;
+        public static int BookPages => 1+RecipePage;
+        public static int RecipePage => (Catalog.Items.Length+Rows-1)/Rows+(Catalog.Charms.Length+Rows-1)/Rows;
         public static ItemInfo Entry(int page,int line,out bool charm)
         {
+            if(page==RecipePage) { charm=false; return null; }
             int pages=(Catalog.Items.Length+Rows-1)/Rows;
             charm=page>=pages;
             var entries=charm?Catalog.Charms:Catalog.Items;
@@ -30,10 +32,24 @@ namespace DesktopRogue
         public bool EmberMist => Count(Relic.Venom)>0 && Count(Relic.Ember)>0;
         public bool IceMirror => Count(Relic.Frost)>0 && Count(Relic.Shard)>0;
         public bool TwinArc => Count(Relic.Shock)>0 && Count(Relic.Copper)>0;
+        internal static readonly (string name,Relic first,Relic second,Relic third,string effect)[] Recipes={
+            ("花火",Relic.Venom,Relic.Ember,Relic.Cinder,"毒焰爆发时追加六向火花"),
+            ("螺旋",Relic.Frost,Relic.Shard,Relic.Moons,"每两轮追加双螺旋冰弹"),
+            ("星雷",Relic.Shock,Relic.Copper,Relic.Lens,"每四轮激光追加四跳电弧"),
+            ("星群",Relic.Sprite,Relic.Orbit,Relic.Echo,"星雀射击时，卫星追加双弹"),
+            ("折光",Relic.Needle,Relic.Prism,Relic.Quill,"每三轮追加两枚反弹光弹"),
+            ("荆盾",Relic.Halo,Relic.Mail,Relic.Spine,"最后一层护盾破裂时清除敌弹")
+        };
+        internal int Ingredients(int i)
+        {
+            var r=Recipes[i];
+            return Math.Min(1,Count(r.first))+Math.Min(1,Count(r.second))+Math.Min(1,Count(r.third));
+        }
         public bool Helix => IceMirror && Count(Relic.Moons)>0;
         public bool NovaArc => TwinArc && Count(Relic.Lens)>0;
         public bool WildBloom => EmberMist && Count(Relic.Cinder)>0;
-        public string Resonance => (WildBloom?"花火  ":EmberMist?"毒焰  ":"")+(Helix?"螺旋  ":IceMirror?"冰镜  ":"")+(NovaArc?"星雷":TwinArc?"双弧":"");
+        public string Resonance => (WildBloom?"花火  ":EmberMist?"毒焰  ":"")+(Helix?"螺旋  ":IceMirror?"冰镜  ":"")+(NovaArc?"星雷":TwinArc?"双弧":"")+
+            (Ingredients(3)==3?" 星群":"")+(Ingredients(4)==3?" 折光":"")+(Ingredients(5)==3?" 荆盾":"");
         public readonly List<(V point,int color,float start)> Ripples=new List<(V,int,float)>(24);
 
         void Ripple(V p,int color)
@@ -139,6 +155,12 @@ namespace DesktopRogue
             int back=Bonus(Relic.Back);
             for(int i=0;i<back;i++)
                 Shoot(Player,Aim.Turn(3.14159f+(i-(back-1)*.5f)*.23f),false,damage:damage);
+            if(volleys%3==0 && Ingredients(4)==3)
+                for(int i=-1;i<=1;i+=2)
+                {
+                    Shoot(Player,Aim.Turn(i*.66f),false,196,Math.Max(1,damage/2),true);
+                    Shots[Shots.Count-1].Bounces=2;
+                }
             if(Helix && volleys%2==0)
                 for(int sign=-1;sign<=1;sign+=2)
                 {
@@ -216,6 +238,12 @@ namespace DesktopRogue
             {
                 var e=Nearest(Bird,480);
                 if(e!=null) Shoot(Constrain(Bird,4),(e.Pos-Bird).Unit,false,210,Bonus(Relic.Sprite),true);
+                if(e!=null && Ingredients(3)==3)
+                {
+                    V origin=Constrain(Orb,4);
+                    V direction=(e.Pos-origin).Unit;
+                    for(int i=-1;i<=1;i+=2) Shoot(origin,direction.Turn(i*.18f),false,198,2,true);
+                }
                 companionTimer=.65f;
             }
             if(Count(Relic.Orbit)>0 && orbitTimer<=0)

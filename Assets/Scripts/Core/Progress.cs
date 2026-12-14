@@ -116,7 +116,7 @@ namespace DesktopRogue
     // an earlier run with later unlock totals. Unknown versions are left untouched.
     internal sealed class SaveStore
     {
-        const int Version=10, Magic=0x45484c57, MaxSize=65536;
+        const int Version=11, Magic=0x45484c57, MaxSize=65536;
         readonly string path;
         bool recoveredWriting;
         public Progress Data { get; private set; } = new Progress();

@@ -574,6 +574,11 @@ namespace DesktopRogue
                 Creature(enemy,x,y,frame,hit);
                 return;
             }
+            if(game.Here.Kind==RoomKind.Sentinel)
+            {
+                SentinelArt(game.Floor,x,y,frame,hit,enemy.Ascended);
+                return;
+            }
             if(game.Here.Kind==RoomKind.Eclipse)
             {
                 EclipseSprite(x,y,frame,hit,enemy.Ascended);
