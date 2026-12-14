@@ -73,7 +73,8 @@ namespace DesktopRogue
                     {
                         var layout=room.Shape+":"+room.ExtX+","+room.ExtY+":"+string.Join("|",room.Rocks.Select(p=>p.X+","+p.Y));
                         if (layouts.Add(layout)) Walkable(room);
-                        Require(room.Enemies.Count >= 3 && room.Enemies.All(e =>
+                        Require(room.Enemies.Count==Dungeon.Population(room,f),"pack target "+room.Shape);
+                        Require(room.Enemies.All(e =>
                             room.Inside(e.Pos,8) && room.ClearOfDoors(e.Pos,58)), "enemy at entrance");
                     }
                     if (room.Kind == RoomKind.Shrine)
@@ -266,6 +267,7 @@ namespace DesktopRogue
                 NightChecks.Run();
                 CombatFeedback();
                 EcologyChecks.Run();
+                PackChecks();
                 var stress=new Game(14,Hero.Weaver);
                 foreach(var id in new[]{Relic.Shard,Relic.Moons,Relic.Echo,Relic.Prism,Relic.Feather,Relic.Needle})
                     stress.Inventory[(int)id]=3;
@@ -434,7 +436,7 @@ namespace DesktopRogue
                 Require(g.Here==star && star.Wave==1,"enter star gate");
                 foreach(var e in star.Enemies) e.Hp=0;
                 g.Tick(Zero,Zero,false);
-                Require(star.Wave==2 && !star.Clear && star.Drops.Count==0,"second constellation");
+                Require(star.Wave==2 && star.Enemies.Count==5 && star.Drops.Count==0,"second constellation");
                 foreach(var e in star.Enemies) e.Hp=0;
                 g.Tick(Zero,Zero,false);
                 Require(star.Drops.Count==3 && star.Drops[0].Id!=star.Drops[1].Id,"star choices");
@@ -494,6 +496,38 @@ namespace DesktopRogue
             }
         }
 
+        static void PackChecks()
+        {
+            var old=new Game(1604,Hero.Lantern,false,packs:false);
+            var current=new Game(1604);
+            var prior=Game.Restore(old.Snapshot());
+            var replay=Game.Restore(current.Snapshot());
+            Require(!prior.Packs && replay.Packs,"pack flag");
+            for(int i=0;i<current.Rooms.Count;i++)
+            {
+                var r=current.Rooms[i];
+                var before=old.Rooms[i];
+                Require(r.Seed==before.Seed && r.Shape==before.Shape &&
+                    r.Rocks.SequenceEqual(before.Rocks) && r.Containers.SequenceEqual(before.Containers),"layout changed");
+                Require(prior.Rooms[i].Enemies.Count==before.Enemies.Count &&
+                    replay.Rooms[i].Enemies.Select(e=>(e.Kind,e.Pos,e.Cooldown,e.Hp,e.Mutation))
+                    .SequenceEqual(r.Enemies.Select(e=>(e.Kind,e.Pos,e.Cooldown,e.Hp,e.Mutation))),"pack replay");
+                if(r.Kind!=RoomKind.Battle && r.Kind!=RoomKind.Trial && r.Kind!=RoomKind.Observatory)
+                {
+                    Require(r.Enemies.Count==before.Enemies.Count,"unexpected reinforcements");
+                    continue;
+                }
+                Require(r.Enemies.Count>before.Enemies.Count,"missing pack");
+                for(int j=before.Enemies.Count;j<r.Enemies.Count;j++)
+                {
+                    var p=r.Enemies[j].Pos;
+                    Require(r.ClearOfDoors(p,65) && r.Enemies.Take(j).All(e=>(e.Pos-p).Squared>=28*28)
+                        && r.Containers.All(q=>(q-p).Squared>=24*24) && r.Patches.All(q=>(q-p).Squared>=24*24)
+                        && (!r.Clockwork || (p-r.Plate).Squared>=26*26),"unsafe pack");
+                }
+            }
+        }
+
         static void TrialChecks()
         {
             var g=new Game(77);
@@ -518,7 +552,7 @@ namespace DesktopRogue
                 g.Tick(Zero,Zero,false);
                 foreach(var e in trial.Enemies) if(e.Kind==Monster.Wisp) e.Hp=0;
             }
-            Require(!trial.Clear && trial.Drops.Count==0 && g.Charge==0,"premature reward");
+            Require(trial.Enemies.Count==5 && trial.Drops.Count==0 && g.Charge==0,"premature reward");
             for(int i=0;i<3 && !trial.Clear;i++)
             {
                 foreach(var e in trial.Enemies) e.Hp=0;

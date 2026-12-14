@@ -24,6 +24,7 @@
 | [ArtLibrary.cs](../Assets/Scripts/Presentation/ArtLibrary.cs) | PNG 与播放速度配置 | 场景切换与资源替换 |
 | [SpriteCanvas.cs](../Assets/Scripts/Presentation/SpriteCanvas.cs) | RGBA 帧采样、旋转、镜像与透明混合 | 四周裁剪与透明边缘 |
 | [BeastPatterns.cs](../Assets/Scripts/Core/BeastPatterns.cs) | 地区守卫追踪、锁定和起手招式 | 攻击节奏与半血转阶段 |
+| [EnemyPacks.cs](../Assets/Scripts/Core/EnemyPacks.cs) | 分房型计算人数，在房间独立随机序列中选取成员与空位 | 安全距离、敌群重放和旧续局 |
 | [Arena.cs](../Assets/Scripts/Presentation/Arena.cs) | 按房间缓存墙、灯、地面与植被，绘制门 | 换房后不残留旧背景 |
 | [Brush.cs](../Assets/Scripts/Presentation/Brush.cs) | 局部坐标、贝塞尔曲线、填充、描边与四向旋转 | 镜像、区域裁剪 |
 | [Travellers.cs](../Assets/Scripts/Presentation/Travellers.cs) | 六名提灯人的造型与动作 | 八方向、四步态、受击状态 |

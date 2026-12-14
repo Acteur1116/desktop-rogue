@@ -106,10 +106,10 @@ namespace DesktopRogue
         public int Speed => Stats.Speed + Bonus(Relic.Bell) + (Here!=null && !Here.Clear?Bonus(Relic.Sprint):0);
 
         readonly bool classic,singleCell,annexes,stars;
-        public readonly bool Night, Ecology;
+        public readonly bool Night, Ecology, Packs;
         public Game(int seed, Hero character = Hero.Lantern) : this(seed,character,false) { }
 
-        internal Game(int seed, Hero character,bool classic,bool singleCell=false,bool annexes=true,bool stars=true,bool night=true,bool ecology=true)
+        internal Game(int seed, Hero character,bool classic,bool singleCell=false,bool annexes=true,bool stars=true,bool night=true,bool ecology=true,bool packs=true)
         {
             this.classic=classic;
             this.singleCell=singleCell || classic;
@@ -117,6 +117,7 @@ namespace DesktopRogue
             this.stars=stars && this.annexes;
             Night=night && this.stars;
             Ecology=ecology && Night;
+            Packs=packs && Ecology;
             Character = character;
             Hp = MaxHp = Stats.Hp;
             Active = Stats.Active;
@@ -131,7 +132,7 @@ namespace DesktopRogue
             ReleaseFloor();
             Location = Catalog.Route(++Floor,branch);
             if (branch == 1) Branches |= 1 << (Floor-2);
-            Rooms = Dungeon.Generate(rng,Floor,branch,enemies,classic,singleCell,annexes,stars,Night,Ecology);
+            Rooms = Dungeon.Generate(rng,Floor,branch,enemies,classic,singleCell,annexes,stars,Night,Ecology,Packs);
             Shield = Bonus(Relic.Halo);
             Hp=Math.Min(MaxHp,Hp+Bonus(Relic.Alms));
             Enter(Rooms[0], Room.Center);
@@ -863,6 +864,7 @@ namespace DesktopRogue
             if(Here.Kind==RoomKind.Observatory && Here.Wave==1)
             {
                 Dungeon.StarWave(Here,Floor,enemies,Player);
+                if(Packs) Dungeon.Reinforce(Here,Floor,Area,enemies,Player);
                 Invincible=Math.Max(Invincible,1);
                 Events|=Cue.Warning;
                 Notify("观星台  ·  星阵重聚");
@@ -871,6 +873,7 @@ namespace DesktopRogue
             if(Here.Kind==RoomKind.Trial && Here.Wave==1)
             {
                 Dungeon.Wave(Here,Floor,Area,enemies,Player);
+                if(Packs) Dungeon.Reinforce(Here,Floor,Area,enemies,Player);
                 Invincible=Math.Max(Invincible,.85f);
                 Events|=Cue.Warning;
                 Notify("第二波  ·  击败余敌领取遗物");

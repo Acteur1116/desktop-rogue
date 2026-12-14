@@ -170,7 +170,7 @@ namespace DesktopRogue
         };
     }
 
-    internal static class Dungeon
+    internal static partial class Dungeon
     {
         public const int Radius=4;
         static int BaseCount(int floor) => 13+3*floor;
@@ -178,7 +178,7 @@ namespace DesktopRogue
 
         // Keep the original sequence of random calls for saves made before 1.2.
         // New floors start from three arms. Extra cross-links never gate critical rooms.
-        public static List<Room> Generate(Random rng, int floor, int branch = 0, Reuse<Enemy> pool = null, bool classic=false,bool singleCell=false,bool annexes=true,bool stars=true,bool night=true,bool ecology=true)
+        public static List<Room> Generate(Random rng, int floor, int branch = 0, Reuse<Enemy> pool = null, bool classic=false,bool singleCell=false,bool annexes=true,bool stars=true,bool night=true,bool ecology=true,bool packs=true)
         {
             List<Room> rooms;
             night=night && stars && annexes && !singleCell && !classic;
@@ -217,6 +217,11 @@ namespace DesktopRogue
                     room.Enemies[room.Seed%room.Enemies.Count].Mutation=room.Elite;
                 }
             }
+            // Keep the original layout, container positions and elite selection intact.
+            if(packs && ecology)
+                foreach(var room in rooms)
+                    if(room.Kind==RoomKind.Battle || room.Kind==RoomKind.Trial || room.Kind==RoomKind.Observatory)
+                        Reinforce(room,floor,area,pool,Room.Center);
             return rooms;
         }
 
