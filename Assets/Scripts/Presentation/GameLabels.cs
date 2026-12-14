@@ -44,7 +44,7 @@ namespace DesktopRogue
             Row(0,"移动 / 射击",keys.Name(0)+" "+keys.Name(1)+" "+keys.Name(2)+" "+keys.Name(3)+
                 " 移动      "+keys.Name(4)+" "+keys.Name(5)+" "+keys.Name(6)+" "+keys.Name(7)+" 射击");
             Row(1,"震爆 / 法器",keys.Name(8)+" 破岩清弹，紫裂纹旁开暗室     "+keys.Name(9)+" 满三格施放");
-            Row(2,"导航",keys.Name(10)+" 地图与背包      I 图鉴      K 改键与视听");
+            Row(2,"导航",keys.Name(10)+" 地图与背包    F3 成长    I 图鉴    K 改键与视听");
             Row(3,"补给","清房可回血，金门祭坛二选一，夜市中也可选择奖励");
             Row(4,"试炼","清战斗房拿钥匙，青门过两波后返回暗室探秘");
             Row(5,"过层","击败红门守卫，踏入光环选路，完成第五章");
@@ -142,7 +142,7 @@ namespace DesktopRogue
             TextAt(keys.Name(9)+"   "+charm.Name+"   ·   "+charm.Effect,240,237,9,hero.Color,true);
             TextAt("移速 "+hero.Speed+"     ·     发射间隔 "+hero.Delay.ToString("0.00")+" 秒     ·     震爆 "+game.Bombs,
                 240,249,8,0xffedae);
-            TextAt("B  开局遗物   ·   "+p.GiftName+"       K  操作与视听",240,262,9,Mint,true);
+            TextAt("B  开局遗物   ·   "+p.GiftName+"       F3  成长与结契       K  操作与视听",240,262,9,Mint,true);
             TextAt(confirm!="" ? "再次确认出发将覆盖续局    ·    Esc 取消" :
                 "A / D  切换     1 – 6  选择     Enter  新冒险     F1  手册     Esc  标题",240,286,10,confirm!="" ? 0xff997a : 0xfff0d5,true);
         }
@@ -182,6 +182,33 @@ namespace DesktopRogue
             TextAt("伤害 "+game.Damage+"   ·   移速 "+game.Speed+"   ·   护盾 "+game.Shield,350,246,8,0xffefd1);
             if(game.Resonance.Length>0) TextAt("共鸣  "+game.Resonance,350,258,8,Gold,true);
             TextAt("清房充能 +"+(1+game.Count(Relic.Battery)*(int)Catalog.Items[(int)Relic.Battery].Power)+"      ·      I  图鉴      ·      "+keys.Name(10)+" / Esc  返回",240,276,9,Mint,true);
+        }
+
+        void Study(Game g)
+        {
+            int hero=(int)g.Character;
+            bool preview=g.State==Phase.Select;
+            TextAt(g.Stats.Name+"  ·  灯火成长",113,22,15,g.Stats.Color,true);
+            TextAt((g.Rank==3?"已满阶":"击败 "+g.Kills+" / "+g.NextRank)+"      可用 "+g.Points+" 点",355,22,11,Gold,true);
+            TextAt(Game.Links[hero].name+"  ·  专术 "+g.ArtRank,126,56,11,g.StudyRow==0?Gold:Mint,true);
+            TextAt("每 8 / 6 / 4 轮施放本命招式",126,73,9,0xffefd9);
+            TextAt("心火  ·  "+g.HeartRank,354,56,11,g.StudyRow==1?Gold:Mint,true);
+            TextAt("生命上限与当前生命各加 1",354,73,9,0xffefd9);
+            TextAt("成对借用每 9 轮触发  ·  已学专术缩短 1 轮  ·  守卫战间隔翻倍",240,97,9,Mint,true);
+            for(int i=0;i<Game.Links.Length;i++)
+            {
+                var r=Game.Links[i];
+                int y=121+i*26, period=g.Interval(i);
+                TextAt((i==hero?"本命 ":"")+r.name,51,y,9,Catalog.Heroes[i].Color,true);
+                TextAt(Catalog.Items[(int)r.a].Name,126,y,9,g.Count(r.a)>0?Mint:0xd7d0df,true);
+                TextAt(Catalog.Items[(int)r.b].Name,199,y,9,g.Count(r.b)>0?Mint:0xd7d0df,true);
+                TextAt(r.effect,309,y,9,0xffefd9);
+                TextAt(period>0?"每 "+period+" 轮":g.Count(r.a)+g.Count(r.b)>0?"缺一件":"未结契",426,y,9,period>0?Mint:Gold,true);
+            }
+            string hint=preview?"选人预览":g.State==Phase.Lost || g.State==Phase.Won?"本局结束":
+                !g.Here.Clear?"清房后可加点":g.Points==0?"暂无可用点数":"A / D  选择    Enter  投入一点";
+            TextAt("击败 18 / 65 / 115 名敌人各得一点  ·  本局有效，投入后不可撤回",240,265,8,0xd7d0df);
+            TextAt(hint+"      F3 / Esc  返回",240,283,10,Gold,true);
         }
 
         void Guide(Game game)
@@ -260,6 +287,7 @@ namespace DesktopRogue
             left = (Screen.width - PixelScene.Width*scale)/2;
             top = (Screen.height - PixelScene.Height*scale)/2;
             keys=prefs;
+            if(game.StudyRow>=0) { Study(game); return; }
             if(keys.Help) { Help(); return; }
             if(keys.Open) { Options(); return; }
             if(game.Book>=0) { Guide(game); return; }
@@ -294,7 +322,7 @@ namespace DesktopRogue
                 TextAt(confirm!="" ? "再按 "+confirm+" 将覆盖续局    ·    Esc 取消" :
                     (paused ? "Esc  继续       " : "") + "R  新地图       F2  同种子重开      C  选人      Backspace  标题",
                     240,211,10,confirm!="" ? 0xff997a : Mint,true);
-                TextAt("F1  手册     I  图鉴     M  音效 "+p.SoundLabel+"     - / +  音量      ·      通关 "+p.Wins+" 次",
+                TextAt("F3  成长    I  图鉴     M  音效 "+p.SoundLabel+"     - / +  音量      ·      通关 "+p.Wins+" 次",
                     240,239,9,0xc5dce3);
                 return;
             }
@@ -318,7 +346,7 @@ namespace DesktopRogue
             if (room.Guardian && !room.Clear)
                 TextAt((room.Kind==RoomKind.Sentinel?Game.Sentinels[game.Floor-1]:room.Kind==RoomKind.Eclipse?"蚀月织王":game.Area.Keeper)+(room.Enemies[0].Ascended?"  II":"  I"),108,291,9,0xffcabc,true);
             else
-                TextAt(keys.Name(8)+" 震爆      "+keys.Name(9)+" 法器      "+keys.Name(10)+" 地图      K 设置      Esc 暂停",240,291,8,0xbecedd,true);
+                TextAt(keys.Name(8)+" 震爆      "+keys.Name(9)+" 法器      "+keys.Name(10)+" 地图      F3 成长"+(game.Points>0?" +"+game.Points:"")+"      K 设置      Esc 暂停",240,291,8,0xbecedd,true);
             if (game.MessageTime > 0)
                 TextAt(game.Message,240,95,11,Gold,true);
             else if (room.Kind == RoomKind.Shrine && room.Drops.Count > 0)

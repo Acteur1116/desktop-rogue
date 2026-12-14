@@ -1075,6 +1075,10 @@ namespace DesktopRogue
                         }
                         var item = Catalog.Items[d.Id];
                         Notify(item.Name + "   " + item.Effect);
+                        if(Inventory[d.Id]==1)
+                            for(int link=0;link<Links.Length;link++)
+                                if(((int)Links[link].a==d.Id || (int)Links[link].b==d.Id) && Linked(link))
+                                    Notify(item.Name+"  ·  结契 "+Links[link].name+"  ·  每 "+Interval(link)+" 轮触发");
                         if (Here.Kind == RoomKind.Shrine) Here.Drops.Clear();
                         if(Here.Kind==RoomKind.Observatory)
                         {

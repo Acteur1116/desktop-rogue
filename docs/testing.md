@@ -4,7 +4,7 @@
 
 ## 本地构建
 
-使用 Unity 2022.3.62f3 和 Windows Build Support（Mono）。先保存场景并退出 Play，在编辑器选择 **Ember Hollow → Run Checks**。检查入口会验证编辑器版本、双场景顺序、控制器、相机、音频监听器、标题事件系统和像素字体，再调用规则与像素测试。Console 出现 `PASS: Title and Main scenes, 9000 maps, 16 routes, combat, items, transitions, saves, unlocks, audio, content, 1225 relic pairs, 15 charms, status effects, trials, keeper phases, pools, 3 slots, v1-v10 migration, vault, input, music, endurance, v0.1 saves and pixel rendering.` 表示通过。
+使用 Unity 2022.3.62f3 和 Windows Build Support（Mono）。先保存场景并退出 Play，在编辑器选择 **Ember Hollow → Run Checks**。检查入口会验证编辑器版本、双场景顺序、控制器、相机、音频监听器、标题事件系统和像素字体，再调用规则与像素测试。Console 出现 `PASS: Title and Main scenes, 9000 maps, 16 routes, combat, items, transitions, saves, unlocks, audio, content, 6 signatures, mastery saves, 1225 relic pairs, 15 charms, status effects, trials, keeper phases, pools, 3 slots, v1-v11 migration, vault, input, music, endurance, v0.1 saves and pixel rendering.` 表示通过。
 
 选择 **Ember Hollow → Build Windows x64** 会先执行同一套检查，再在 `Builds/Windows` 输出播放器。不要单独复制 exe，需要同时保留 UnityPlayer.dll、EmberHollow_Data、MonoBleedingEdge 等文件。
 
@@ -265,3 +265,25 @@ Unity 2022.3.62f3 的 Run Checks 检查每间战斗房的目标人数、门口�
 | 独立种子 | 47 / 96 | 24 / 96 | [明细](v1.7.3-holdout.csv) |
 
 三组均无超时。通关局的平均击杀数在路线组从 114.5 增至 154.7，模拟时长从 235.2 秒增至 243.2 秒。两版通关样本不同，数字只用于自动策略对照。基础组和路线组有部分种子重叠。人工试玩应重点检查第四章起的围堵压力和大房间追击耗时。
+
+## v1.8.0 灯火成长
+
+在 Unity 2022.3.62f3 运行 Build Windows x64，再运行 Simulate 96 Holdout Runs。固定策略在安全房依次学习专术、心火、专术。保持直达守卫路线，不主动搜集配方。下表统计自动策略通关次数，基础组与全路线组有重叠种子。
+
+| 组别 | v1.7.3 | v1.8.0 | 逐局记录 |
+|---|---:|---:|---|
+| 基础 | 3 / 18 | 9 / 18 | [基础组](v1.8.0-playthrough.csv) |
+| 六角色 × 16 条路线 | 25 / 96 | 58 / 96 | [全路线](v1.8.0-hero-routes.csv) |
+| 独立种子 | 24 / 96 | 64 / 96 | [独立种子](v1.8.0-holdout.csv) |
+
+三组共 210 局均正常结算。种子 8480 曾在第五章清场后因自动导航在门前反复转向而超时。测试程序在久未过门且进入门口范围时改为直行，复测该局进入下一房间并正常结算。游戏碰撞与过门规则未变。
+
+另用 Unity 附带的 Mono 运行相同核心逻辑，在临时副本中移除 Endurance 的自动 Learn 调用。两组各 96 局的逐行记录与 v1.7.3 完全相同。该对照仅覆盖直达守卫的策略，不能推断主动收集结契后的难度。
+
+角色表现仍有差异。独立种子组中，巡风客通关 5/16，织灯师通关 15/16。自动策略不代表真人胜率。建议人工对比巡风客全专术和优先心火两种分配，并记录探索支路时能否在第三章前集齐一对。
+
+### 可复查的边界
+
+- 在选人页按 F3 预览再返回，确保不覆盖已有续局。进房后打开面板，未清房时不能分配。清场后加点再读档，核对点数、生命上限和已损失生命。
+- 两件同类遗物不能结契。用其他角色集齐一对，在普通房第九轮检查招式。再用本命角色学习一级专术，集齐一对后普通房第七轮触发，守卫房第十四轮触发。
+- EffectChecks 覆盖六种借用招式、单件重复、越额加点、快照往返和损坏点数。ProgressChecks 覆盖版本 11 按击败数补点及版本 12 落盘恢复。
