@@ -506,7 +506,7 @@ namespace DesktopRogue
         void Present()
         {
             view.Calm=prefs.Calm;
-            view.Draw(game,journal,cursor);
+            view.Draw(game,journal,cursor,prefs.BagPage);
             if(prefs.Open) view.Options(prefs.Row);
             if(prefs.Help) view.Help();
             texture.SetPixelData(view.Frame,0);

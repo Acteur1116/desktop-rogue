@@ -166,7 +166,7 @@ namespace DesktopRogue
             TextAt("试：清战斗房取钥匙  ·  秘：震爆破墙",119,239,8,0xd3cbdc);
             TextAt(game.Stats.Name + "   /   遗物  "+game.RelicCount,350,30,12,game.Stats.Color,true);
             var a = Catalog.Charms[(int)game.Active];
-            TextAt(keys.Name(9)+"  "+a.Name+"   "+game.Charge+"/3    "+a.Effect,350,52,9,a.Color,true);
+            TextAt(keys.Name(9)+"  "+a.Name+"   "+game.Charge+"/3    "+a.Effect,359,52,9,a.Color,true);
             int line=0,skip=keys.BagPage*Game.BagRows;
             for(int i=0;i<game.Inventory.Length;i++)
             {
@@ -174,7 +174,7 @@ namespace DesktopRogue
                 if(skip>0) { skip--; continue; }
                 if(line==Game.BagRows) break;
                 var item=Catalog.Items[i];
-                TextAt(item.Name+"  ×"+game.Inventory[i]+"     "+item.Effect,350,71+line*10,8,item.Color,true);
+                TextAt(item.Name+"  ×"+game.Inventory[i]+"     "+item.Effect,360,71+line*10,8,item.Color,true);
                 line++;
             }
             if(game.BagPages>1) TextAt("A / D  ·  PgUp / PgDn   "+(keys.BagPage+1)+" / "+game.BagPages,350,226,8,Mint,true);

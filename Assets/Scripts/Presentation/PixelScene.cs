@@ -31,7 +31,7 @@ namespace DesktopRogue
             }
         }
 
-        public void Draw(Game game,bool journal=false,int cursor=-1)
+        public void Draw(Game game,bool journal=false,int cursor=-1,int bagPage=0)
         {
             if (cached != game.Here) BuildArena(game);
             Follow(game);
@@ -88,6 +88,7 @@ namespace DesktopRogue
             TerrainArt(game);
             Motes(game);
             Furniture(game.Here,game.Time);
+            if(game.Here.Kind==RoomKind.Shop) ShopRug();
             NightDecor(game);
             foreach(var p in game.Seals)
             {
@@ -172,6 +173,7 @@ namespace DesktopRogue
                 Glow(x,y,11,0xbd85ff);
                 Sprite(Gem,x,y,0xe5bfff,0x6b4766,0);
             }
+            ContactArt(game);
             DrawPlayer(game);
             foreach (var s in game.Shots)
             {
@@ -204,10 +206,11 @@ namespace DesktopRogue
             offsetX=offsetY=0;
             Hud(game);
             if (game.State != Phase.Playing) Box(0,0,480,300,Ink,224);
-            if (game.State == Phase.Atlas) Atlas(game);
+            if (game.State == Phase.Atlas) { Ledger(game,bagPage); Atlas(game); }
             else if(game.State==Phase.Won || game.State==Phase.Lost || game.State==Phase.Paused)
             {
                 int hue=game.State==Phase.Lost?Red:game.State==Phase.Won?Gold:Mint;
+                Outcome(game,hue);
                 Glow(240,73,38,hue);
                 for(int i=0;i<16;i++)
                 {

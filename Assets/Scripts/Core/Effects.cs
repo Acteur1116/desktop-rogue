@@ -161,6 +161,12 @@ namespace DesktopRogue
             if(e.Frozen>0 || e.Chill>0) extra+=Bonus(Relic.Shatter);
             bool flare=!shot.Secondary && EmberMist && e.Poison>0 && e.Burn>0 && Time>=e.FlareReady;
             Hit(e,shot.Damage+extra);
+            if(!shot.Secondary)
+            {
+                Impact(shot.Pos,shot.Speed.Unit,shot.Icy?0x9bf5ff:Stats.Color,false);
+                if(e.Kind!=Monster.Keeper && e.Kind!=Monster.Totem && e.Dash<=0)
+                    e.Push=shot.Speed.Unit*Math.Min(90,42+shot.Damage*5);
+            }
             if(shot.Secondary)
             {
                 if(shot.Icy)

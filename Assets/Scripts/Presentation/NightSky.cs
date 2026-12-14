@@ -21,6 +21,13 @@ namespace DesktopRogue
                 if(i%16==0){Box(x-1,y,3,1,Gold,95);Box(x,y-1,1,3,Gold,95);}
             }
             Glow(246,84,78,0xb5a3ff);
+            for(int k=0;k<72;k++)
+            {
+                V v=new V(48,0).Turn(k*.08726646f);
+                int x=246+(int)v.X,y=84+(int)v.Y;
+                if(k%9==0) Inlay(x,y,3,Gold,186);
+                else Box(x,y,2,1,Gold,124);
+            }
             Oval(246,84,36,36,0xffdca7);
             Oval(246,84,34,34,0xffedcb);
             for(int i=0;i<32;i++)
@@ -80,6 +87,25 @@ namespace DesktopRogue
                 int a=Math.Min(135,(201-x)*2);
                 Box(x,0,1,300,Ink,a);
                 Box(479-x,0,1,300,Ink,a);
+            }
+            for(int s=0;s<2;s++)
+            {
+                int x=s==0?6:473;
+                Box(x,5,1,290,Gold,110);
+                for(int j=0;j<7;j++)
+                {
+                    int y=14+j*45;
+                    Inlay(x,y,4,Ink,255);
+                    Inlay(x,y,3,Gold,212);
+                }
+                for(int j=0;j<5;j++)
+                {
+                    int u=240+(s==0?-1:1)*(21+j*19);
+                    int h=17+((j*7)%4)*7;
+                    Box(u,0,1,h,0x8a6b69,165);
+                    Inlay(u,h,4,Gold,176);
+                    Inlay(u,h,2,Mint,214);
+                }
             }
             Glow(242,225,46,0xff913a);
         }

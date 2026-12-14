@@ -279,14 +279,17 @@ namespace DesktopRogue
             int pose=cast?5:g.Walking?phase+1:0;
             int rise=cast?1:g.Walking?Lift[(int)hero,phase]:phase==2?-1:0;
             int wave=phase==1?-1:phase==3?1:0;
-            int head=y-4+rise;
+            V look=g.Look.Squared>0?g.Look:g.Aim;
+            int dx=Math.Sign(look.X),dy=Math.Sign(look.Y);
+            int head=y-4+rise+dy;
+            if(g.Flinch>.13f) { head+=2; pose=0; }
             int reach=cast?3:0;
             // Thread tails and wings lie behind the body.
             for(int i=0;i<10;i++)
             {
-                int dy=i<4?0:((phase+i/3)%4==0?1:(phase+i/3)%4==2?-1:0);
-                int py=head+5+dy*(g.Walking?2:1);
-                int px=x+side*(5+i);
+                int flutter=i<4?0:((phase+i/3)%4==0?1:(phase+i/3)%4==2?-1:0);
+                int py=head+5+flutter*(g.Walking?2:1)-(int)(look.Y*i*.7f);
+                int px=x+side*(5+(int)(i*(1-.45f*Math.Abs(look.Y))));
                 Box(px,py-1,2,4,Ink);
                 Box(px,py,2,2,i>7?Gold:hue);
             }
@@ -300,8 +303,35 @@ namespace DesktopRogue
                 }
 
             Sprite(Boots[pose],x,y+5,hue,0x465276,Gold);
-            Portrait(hero,x,head,1,g.Aim,true);
-            int hand=x-side*(9+reach),grip=head+4+wave;
+            Portrait(hero,x+dx,head,1,look,true);
+            if(dy<0)
+            {
+                // Keep the hero's unique outline visible around the back of the hood.
+                Oval(x+dx,head,6,4,Ink);
+                Oval(x+dx,head-1,5,3,0x36324e);
+                Box(x+dx-3,head-3,6,1,hue);
+                Box(x+dx-1,head-2,2,4,hue);
+                if(dx!=0) Box(x+dx*6,head-1,2,2,0xfff4ca);
+            }
+            int hand=x+(dx==0?6:dx*(dy==0?10:8))+dx*reach;
+            int grip=head+4+wave+dy*(dx==0?6:5);
+            if(hero!=Hero.Falcon && hero!=Hero.Weaver)
+            {
+                int shoulder=x+(dx<0?-4:4);
+                for(int j=0;j<=7;j++)
+                {
+                    int u=shoulder+(hand-shoulder)*j/7;
+                    int v=head+4+(grip-head-4)*j/7;
+                    Box(u-2,v-1,4,4,Ink);
+                    Box(u-1,v,2,2,j>5?Gold:hue);
+                }
+            }
+            if(dy!=0)
+            {
+                int u=x+dx*5;
+                Box(u-2,head+dy*5,5,3,Ink);
+                Box(u-1,head+dy*5,3,2,hue);
+            }
             switch(hero)
             {
                 case Hero.Lantern:
@@ -318,7 +348,7 @@ namespace DesktopRogue
                     for(int d=-1;d<=1;d+=2)
                     for(int j=0;j<3;j++)
                     {
-                        int u=x+d*(12-j+reach),v=head-6+2*j+wave*(3-j);
+                        int u=x+d*(12-j+reach),v=head-6+2*j+wave*(3-j)+dy*4+dx*d*2;
                         Box(u-2,v,5,3,Ink);
                         Box(u-2,v,5,2,j==0?Mint:hue);
                         Box(u+d*2,v,1,1,0xfff9d6);
@@ -331,7 +361,7 @@ namespace DesktopRogue
                     Inlay(hand,grip,1,cast?0xffffff:Red,255);
                     break;
                 case Hero.Oracle:
-                    int orb=head-1+wave*2;
+                    int orb=grip-3+wave;
                     Glow(hand,orb,10,hue);
                     Inlay(hand,orb,5,Ink,255);
                     Inlay(hand,orb,4,hue,255);
@@ -351,7 +381,7 @@ namespace DesktopRogue
                 case Hero.Weaver:
                     for(int d=-1;d<=1;d+=2)
                     {
-                        int u=x+d*(10+reach),v=head+5+wave*d*2;
+                        int u=x+d*(10+reach),v=head+5+wave*d*2+dy*4+dx*d*3;
                         Box(u-1,v-3,3,7,Ink);
                         Box(u,v-3,1,7,Gold);
                         Box(u-2,v,5,1,0xfff7da);
@@ -369,7 +399,18 @@ namespace DesktopRogue
             int trim=game.Stats.Color;
             x-=(int)Math.Round(game.Facing.X*game.Recoil*2);
             y-=(int)Math.Round(game.Facing.Y*game.Recoil*2);
-            int side=game.Aim.X<0?1:-1;
+            V look=game.Look.Squared>0?game.Look:game.Aim;
+            int side=look.X<0?1:-1;
+            if(game.Flinch>0)
+            {
+                float t=game.Flinch*4;
+                if(!Calm) { x-=(int)(look.X*4*t); y-=(int)(3*Math.Sin(t*Math.PI)); }
+                for(int i=0;i<8;i++)
+                {
+                    V ray=new V(13+(1-t)*12,0).Turn(i*.785398f);
+                    Box(x+(int)ray.X-1,y+(int)ray.Y-1,3,3,game.Guarded?Mint:Red,(int)(235*t));
+                }
+            }
             if(game.Invincible>0 && !game.Intro && (Calm || (int)(game.Time*14)%2==0))
                 Oval(x,y-4,13,13,Mint,92);
             if(game.Ready)

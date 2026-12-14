@@ -1,4 +1,5 @@
 using System.IO;
+using Math=System.Math;
 using System.Linq;
 using UnityEditor;
 using UnityEngine;
@@ -17,12 +18,13 @@ namespace DesktopRogue
             var game=new Game(1604) { Intro=false, Time=2.5f };
             Poses(view);
             Showcase();
+            Directions(view);
             Creatures(view);
             var facades=new uint[840*264];
             Wall(view,game,facades);
             var keepers=new uint[720*576];
             Keeper(view,game,keepers);
-            foreach(var kind in new[]{RoomKind.Spring,RoomKind.Forge,RoomKind.Observatory,RoomKind.Bazaar,RoomKind.Eclipse})
+            foreach(var kind in new[]{RoomKind.Spring,RoomKind.Forge,RoomKind.Observatory,RoomKind.Bazaar,RoomKind.Eclipse,RoomKind.Shop})
             {
                 game.Here=game.Rooms.Single(r=>r.Kind==kind);
                 game.Player=kind==RoomKind.Bazaar?new V(240,210):new V(178,210);
@@ -138,6 +140,27 @@ namespace DesktopRogue
                 i++;
             }
             Save("Creatures",w,h,pixels);
+        }
+
+        static void Directions(PixelScene view)
+        {
+            const int size=120,width=8*size;
+            var pixels=new uint[width*6*size];
+            for(int h=0;h<6;h++)
+            for(int i=0;i<8;i++)
+            {
+                var g=new Game(31,(Hero)h){Intro=false,Invincible=0};
+                V v=new V(1,0).Turn(i*.78539816f);
+                v=new V(Math.Sign(Math.Round(v.X,2)),Math.Sign(Math.Round(v.Y,2)));
+                g.Tick(v,default,false);
+                g.Player=Room.Center;
+                view.Draw(g);
+                for(int y=0;y<size;y++)
+                for(int x=0;x<size;x++)
+                    pixels[((5-h)*size+y)*width+i*size+x]=x<3 || y<3?0xff201713:
+                        view.Frame[(PixelScene.Height-187+y/3)*480+220+x/3];
+            }
+            Save("Directions",width,size*6,pixels);
         }
 
         static void Showcase()

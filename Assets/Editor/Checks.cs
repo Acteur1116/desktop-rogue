@@ -261,6 +261,7 @@ namespace DesktopRogue
                 VaultChecks();
                 StarChecks();
                 NightChecks.Run();
+                CombatFeedback();
                 var stress=new Game(14,Hero.Weaver);
                 foreach(var id in new[]{Relic.Shard,Relic.Moons,Relic.Echo,Relic.Prism,Relic.Feather,Relic.Needle})
                     stress.Inventory[(int)id]=3;
@@ -647,6 +648,43 @@ namespace DesktopRogue
                 for(int i=0;i<7;i++) h.Tick(Zero,Zero,false);
                 Require(h.Seals.Count==0 && h.Hp==h.MaxHp-(dodge?0:1),"locked impact");
             }
+        }
+
+        internal static void CombatFeedback()
+        {
+            var scene=new PixelScene();
+            foreach(Hero hero in Enum.GetValues(typeof(Hero)))
+            {
+                var seen=new HashSet<int>();
+                for(int i=0;i<8;i++)
+                {
+                    V v=new V(1,0).Turn(.78539816f*i);
+                    v=new V(Math.Sign(Math.Round(v.X,2)),Math.Sign(Math.Round(v.Y,2)));
+                    var run=new Game(123,hero){Invincible=0};
+                    run.Tick(v,default,false);
+                    run.Player=Room.Center;
+                    scene.Draw(run);
+                    int hash=17;
+                    for(int x=222;x<=258;x++)
+                    for(int y=146;y<184;y++) hash=unchecked(31*hash+(int)scene.Frame[(299-y)*480+x]);
+                    Require(seen.Add(hash),"duplicate direction "+hero+" "+i);
+                }
+            }
+            var g=new Game(31);
+            var foe=new Enemy(Monster.Wisp,new V(258,168),1,1){Hp=9};
+            g.Here.Enemies.Add(foe);
+            for(int i=0;i<4;i++) g.Tick(default,new V(1,0),false);
+            Require(foe.Push.X>0 && g.Impacts.Count==1,"impact impulse");
+            foe.Hp=0;
+            g.Tick(default,default,false);
+            Require(g.Impacts.Any(p=>p.killed) && g.Here.Clear,"death cue and immediate reward");
+            for(int i=0;i<23;i++) g.Tick(default,default,false);
+            Require(g.Impacts.Count==0,"stale death cue");
+            g.Here.Enemies.Add(new Enemy(Monster.Wisp,g.Player,1,1));
+            g.Shield=1;
+            g.Invincible=0;
+            g.Tick(default,default,false);
+            Require(g.Guarded && g.Flinch>0 && g.Hp==g.MaxHp,"shield response");
         }
 
         static void ScrollAndRestore()

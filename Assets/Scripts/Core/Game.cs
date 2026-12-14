@@ -90,6 +90,16 @@ namespace DesktopRogue
         bool triggerDown, queuedShot;
         public float Recoil { get; private set; }
         public V Facing { get; private set; }
+        public V Look { get; private set; }
+        public float Flinch { get; private set; }
+        public bool Guarded { get; private set; }
+        public readonly List<(V pos,V axis,float start,int tint,bool killed)> Impacts =
+            new List<(V,V,float,int,bool)>(48);
+        void Impact(V pos,V axis,int tint,bool killed)
+        {
+            if(Impacts.Count>=48) Impacts.RemoveAt(0);
+            Impacts.Add((pos,axis,Time,tint,killed));
+        }
         public int Damage => Stats.Damage + Bonus(Relic.Ruby) + ConditionalDamage();
         public float FireDelay => Math.Max(.085f, Stats.Delay * (float)Math.Pow(1-Catalog.Items[(int)Relic.Feather].Power/100.0,Count(Relic.Feather)) *
             (Haste > 0 ? .55f : 1)*(1+.25f*Count(Relic.Heavy)));
@@ -151,7 +161,9 @@ namespace DesktopRogue
             Sparks.Clear();
             Blast = Shake = MessageTime = 0;
             fireTimer = RoomTime = Recoil = 0;
-            Facing=default;
+            Facing=Look=default;
+            Flinch=0;
+            Impacts.Clear();
             triggerDown=queuedShot=false;
             if(room.Kind==RoomKind.Spring || room.Kind==RoomKind.Forge) RevealStars();
             if (room.Kind == RoomKind.Start && Floor > 1)
@@ -239,7 +251,12 @@ namespace DesktopRogue
             portalDelay -= Step;
             Blast = Math.Max(0, Blast - Step);
             Shake = Math.Max(0, Shake - Step);
+            Flinch=Math.Max(0,Flinch-Step);
+            for(int i=Impacts.Count-1;i>=0;i--)
+                if(Time-Impacts[i].start>=(Impacts[i].killed?.34f:.12f)) Impacts.RemoveAt(i);
             Walking = move.Length > 0;
+            if(fire.Squared>0) Look=fire.Unit;
+            else if(Walking && Recoil<=0) Look=move.Unit;
             if (Walking || fire.Length > 0 || bomb || activate) Intro = false;
             bool exposed=false;
             if(!Here.Clear)
@@ -262,7 +279,7 @@ namespace DesktopRogue
                 queuedShot=false;
                 fireTimer=FireDelay;
                 Recoil=1;
-                Facing=Aim;
+                Facing=Look=Aim;
                 Events |= Cue.Shot;
                 OnVolley();
             }
@@ -313,8 +330,9 @@ namespace DesktopRogue
                             child.Hp=child.MaxHp=2;
                             Here.Enemies.Add(child);
                         }
+                    Impact(enemy.Pos,(enemy.Pos-Player).Unit,enemy.Kind==Monster.Keeper?0xffdf91:0xff8256,true);
+                    Burst(enemy.Pos,0xff756f,12);
                     ReleaseEnemy(enemy);
-                    Burst(enemy.Pos, 0xff756f, 15);
                 }
                 else UpdateEnemy(enemy);
                 if (State != Phase.Playing) return;
@@ -478,7 +496,9 @@ namespace DesktopRogue
         void Hurt()
         {
             if (Invincible > 0 || Here.Clear) return;
-            if (Shield > 0) Shield--; else Hp--;
+            Guarded=Shield>0;
+            Flinch=.25f;
+            if (Guarded) Shield--; else Hp--;
             Events |= Cue.Hurt;
             Invincible = 1.15f+Power(Relic.Veil);
             if(Count(Relic.Spine)>0) foreach(var e in Here.Enemies) Hit(e,Bonus(Relic.Spine));
@@ -495,6 +515,12 @@ namespace DesktopRogue
             V diff = Player - e.Pos;
             V dir = diff.Unit;
             e.Flash -= Step;
+            if(e.Push.Squared>.5f)
+            {
+                V next=Here.Clamp(e.Pos+e.Push*Step,e.Radius);
+                if(!Blocked(next,e.Radius)) e.Pos=next;
+                e.Push*=.76f;
+            }
             if(e.Frozen>0) { e.Frozen-=Step; return; }
             if(e.Mutation!=0) Mutate(e,dir,ref speed);
             e.Cooldown -= Step;

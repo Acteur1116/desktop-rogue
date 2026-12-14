@@ -28,7 +28,7 @@ namespace DesktopRogue
     internal sealed class Enemy
     {
         public Monster Kind;
-        public V Pos, Velocity;
+        public V Pos, Velocity, Push;
         public float Poison, Burn, Frozen, PoisonTick, BurnTick;
         public float Cooldown, Flash, Windup, Dash, Chill, FlareReady;
         public int Hp, MaxHp, Pattern;
@@ -46,7 +46,7 @@ namespace DesktopRogue
         {
             Kind=kind;
             Pos=pos;
-            Velocity=default;
+            Velocity=Push=default;
             Cooldown=delay;
             Poison=Burn=Frozen=PoisonTick=BurnTick=0;
             Flash=Windup=Dash=Chill=FlareReady=0;

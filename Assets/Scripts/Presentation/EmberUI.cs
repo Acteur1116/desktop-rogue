@@ -91,7 +91,9 @@ namespace DesktopRogue
             {
                 int i=Mathf.Min(x,24-x),j=Mathf.Min(y,24-y),d=Mathf.Min(i,j);
                 int diamond=Mathf.Abs(i-4)+Mathf.Abs(j-4);
-                int c=diamond<2?Gold:diamond==3?edge:d==2?edge:d==0?Ink:inside;
+                int c=diamond==0?0xffffcf:diamond==1?Gold:diamond==2?Ink:diamond==3?edge:
+                    d==2?edge:d==0?Ink:d==4?(inside==0x181c2c?0x26344b:0x573946):
+                    y>=18 && d>4?inside+0x050507:inside;
                 tex.SetPixel(x,y,i+j<4?Color.clear:RGB(c));
             }
             return Make(tex,11);
