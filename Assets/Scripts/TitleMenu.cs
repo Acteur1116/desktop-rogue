@@ -49,11 +49,11 @@ namespace DesktopRogue
             GetComponent<EventSystem>().sendNavigationEvents=false;
             ui=new EmberUI(transform);
             ui.Sky();
-            lamp=ImageAt(ui.Root,"Ember",5,-190,78,106,0xffffff,ui.Lantern).rectTransform;
+            lamp=ImageAt(ui.Root,"Wisp",65,67,38,42,Gold,ui.Star).rectTransform;
             for(int i=0;i<sparks.Length;i++)
             {
                 int size=i%4==0?5:3;
-                sparks[i]=ImageAt(ui.Root,"Firefly",0,0,size,size,i%3==0?Mist:Gold).rectTransform;
+                sparks[i]=ImageAt(ui.Root,"Firefly",0,0,size*2,size*2,i%3==0?Mist:Gold,ui.Star).rectTransform;
             }
             menu=Rect(ui.Root,"Title",0,0,1280,800);
             Label(menu,"烬灯秘窟",-332,251,530,94,0x562e39);
@@ -90,7 +90,7 @@ namespace DesktopRogue
             var obj=image.gameObject;
             var item=new Choice {Frame=image, Widget=obj.AddComponent<T>(),
                 Caption=Label(obj.transform,caption,0,0,w-40,h>=60?26:22),
-                Spark=ImageAt(obj.transform,"Focus",23-w/2,0,10,10,Gold).rectTransform};
+                Spark=ImageAt(obj.transform,"Focus",23-w/2,0,16,16,Gold,ui.Star).rectTransform};
             item.Widget.targetGraphic=image;
             item.Widget.transition=Selectable.Transition.None;
             item.Widget.navigation=new Navigation {mode=Navigation.Mode.None};
@@ -309,7 +309,7 @@ namespace DesktopRogue
             sounds.Mix(null,prefs.Music,data.Muted,Time.unscaledDeltaTime);
             float t=prefs.Calm?0:Time.unscaledTime;
             lamp.localRotation=Quaternion.Euler(0,0,5*Mathf.Sin(1.1f*t));
-            lamp.anchoredPosition=new Vector2(5+5*Mathf.Sin(t),-190+5*Mathf.Cos(1.4f*t));
+            lamp.anchoredPosition=new Vector2(65+5*Mathf.Sin(t),67+5*Mathf.Cos(1.4f*t));
             for(int i=0;i<sparks.Length;i++)
             {
                 float k=Mathf.Repeat(i*79+t*(11+i%11),650);

@@ -734,6 +734,19 @@ namespace DesktopRogue
             view.NightSky();
             Require(sky.SequenceEqual(view.Frame) && sky.Distinct().Count()>64,"title backdrop");
             var game = new Game(23);
+            // Exercise production density, including the far corners of a scrolling room.
+            var hd=new PixelScene(PixelScene.PrintScale);
+            Require(hd.RasterWidth==1440 && hd.RasterHeight==900,"storybook resolution");
+            var probe=new Game(1604){ Intro=false, Invincible=0 };
+            probe.Here=probe.Rooms.First(r=>r.Shape==RoomShape.Hall);
+            foreach(int sign in new[]{-1,1})
+            {
+                probe.Player=Room.Center+new V(sign*probe.Here.PanX,sign*probe.Here.PanY);
+                hd.Draw(probe);
+                var image=hd.Frame.ToArray();
+                hd.Draw(probe);
+                Require(image.SequenceEqual(hd.Frame) && image.All(pixel=>(pixel>>24)==255),"high resolution viewport");
+            }
             foreach (Room room in game.Rooms)
             {
                 game.Here = room;

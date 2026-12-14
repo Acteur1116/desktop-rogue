@@ -84,6 +84,7 @@ namespace DesktopRogue
             var g=new Game(45);
             var view=new PixelScene();
             var masks=new HashSet<ulong>();
+            var art=new PixelScene(2);
             var listed=new HashSet<ItemInfo>();
             for(int page=0;page<Game.BookPages;page++)
             {
@@ -94,8 +95,14 @@ namespace DesktopRogue
                     var entry=Game.Entry(page,j,out bool active);
                     if(entry==null) continue;
                     Check(listed.Add(entry),"duplicate entry");
-                    ulong mask=PixelScene.IconMask(entry.Id,active);
-                    Check(mask!=0 && masks.Add(mask),"missing or duplicate art");
+                    // Compare actual silhouettes, ignoring tint.
+                    for(int y=0;y<40;y++) Array.Clear(art.Frame,y*art.RasterWidth,40);
+                    art.Icon(entry.Id,active,10,PixelScene.Height-10,2);
+                    ulong mask=0;
+                    for(int y=0;y<40;y++)
+                    for(int x=0;x<40;x++)
+                        if(art.Frame[y*art.RasterWidth+x]!=0) mask=unchecked(mask*65599+(ulong)(1+x+y*40));
+                    Check(mask!=0 && masks.Add(mask),"missing or duplicate art "+entry.Name);
                 }
             }
             Check(listed.Count==65,"guide coverage");

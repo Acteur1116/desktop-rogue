@@ -20,8 +20,11 @@
 | [Catalog.cs](../Assets/Scripts/Core/Catalog.cs) | 人物、法器、遗物、来源池、区域和路线索引 | 枚举与数组顺序、左右出口映射 |
 | [Dungeon.cs](../Assets/Scripts/Core/Dungeon.cs) | 二维向量、房间模型、随机拓扑、内容分配 | 固定种子、反向门、特殊房 |
 | [Game.cs](../Assets/Scripts/Core/Game.cs) | 固定步模拟、AI、伤害、物品、过层和结算 | 清房、交易、构筑和胜负 |
-| [PixelCanvas.cs](../Assets/Scripts/Presentation/PixelCanvas.cs) | 像素缓冲、透明混合、四向门旋转和基础图元 | 颜色、裁剪和上下方向 |
+| [PixelCanvas.cs](../Assets/Scripts/Presentation/PixelCanvas.cs) | 分辨率、透明混合、地形缓存和视野裁剪 | 颜色、裁剪和上下方向 |
 | [Arena.cs](../Assets/Scripts/Presentation/Arena.cs) | 按房间缓存墙、灯、地面与植被，绘制门 | 换房后不残留旧背景 |
+| [Brush.cs](../Assets/Scripts/Presentation/Brush.cs) | 局部坐标、贝塞尔曲线、填充、描边与四向旋转 | 镜像、区域裁剪 |
+| [Travellers.cs](../Assets/Scripts/Presentation/Travellers.cs) | 六名提灯人的造型与动作 | 八方向、四步态、受击状态 |
+| [Bestiary.cs](../Assets/Scripts/Presentation/Bestiary.cs) | 普通敌人、巡守与守卫的绘制 | 轮廓、阶段切换与提示 |
 | [Sprites.cs](../Assets/Scripts/Presentation/Sprites.cs) | 角色、敌人、物件轮廓与冲刺提示 | 朝向和预警 |
 | [PixelScene.cs](../Assets/Scripts/Presentation/PixelScene.cs) | 合成场景、粒子、小地图、资源和头目血条 | 遮挡关系与暂停遮罩 |
 | [GameLabels.cs](../Assets/Scripts/Presentation/GameLabels.cs) | IMGUI 绘制中文提示，按 Game 视口缩放 | 中文、对齐、可读性 |

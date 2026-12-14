@@ -15,7 +15,7 @@ namespace DesktopRogue
                 int y=65+i*29;
                 Box(25,y-12,430,24,i%2==0?0x202b40:0x192336);
                 Box(25,y-12,3,24,i<3?Mint:Gold);
-                Sprite(Gem,44,y,i<3?Mint:Gold,0x75533c,0);
+                GemAt(44,y,i<3?Mint:Gold);
             }
             Box(25,259,430,1,Gold,160);
         }
@@ -83,7 +83,7 @@ namespace DesktopRogue
                         Box(36,y-26,408,52,i==cursor?0x25334b:0x192236);
                         Box(36,y-26,4,52,tint);
                         Glow(61,y,19,tint);
-                        Sprite(Gem,61,y,tint,0x73566b,0);
+                        GemAt(61,y,tint);
                     }
                     Box(34,258,412,1,Gold,130);
                 }
@@ -126,12 +126,8 @@ namespace DesktopRogue
                 {
                     var point=new V(x,y);
                     if(game.Here.Notch(point) || !game.Here.ClearOfDoors(point,34)) continue;
-                    int bob = (int)(2*Math.Sin(x+y+game.Time*10));
-                    LampLight(x,y,22,Gold);
-                    Oval(x,y-3,5,6,0xf2692f);
-                    Box(x-2,y-11+bob,4,9,0xffbe44);
-                    Box(x-3,y-5,6,6,Gold);
-                    Box(x-1,y-6+bob,2,7,0xffffd9);
+                    Glow(x,y,23+(int)(2*Math.Sin(x+y+game.Time*6)),Gold);
+                    Lantern(At(x,y,1.72f),0,0);
                 }
             for (int i = 0; i < 26; i++)
             {
@@ -182,16 +178,13 @@ namespace DesktopRogue
             if(game.Count(Relic.Sprite)>0)
             {
                 int x=(int)game.Bird.X, y=(int)game.Bird.Y;
-                Oval(x,y,4,4,0x62c7ff);
-                Box(x-6,y-3,3,3,0xadeaff);
-                Box(x+2,y-1,2,2,Ink);
-                Box(x+4,y,2,2,Gold);
+                Icon((int)Relic.Sprite,false,x,y);
             }
             if(game.Count(Relic.Orbit)>0)
             {
                 int x=(int)game.Orb.X,y=(int)game.Orb.Y;
                 Glow(x,y,11,0xbd85ff);
-                Sprite(Gem,x,y,0xe5bfff,0x6b4766,0);
+                GemAt(x,y,0xe5bfff);
             }
             ContactArt(game);
             DrawPlayer(game);
@@ -201,14 +194,17 @@ namespace DesktopRogue
                 if(!s.Hostile && (s.Pos-game.Player).Squared<9*9) continue;
                 int x = (int)s.Pos.X, y = (int)s.Pos.Y;
                 int color = s.Hostile ? Red : s.Icy ? 0x65eaff : s.Secondary ? 0xcba7ff : game.Stats.Color;
+                var shot=At(s.Pos.X,s.Pos.Y);
                 for(int k=2;k<=4;k++)
-                    Box(x-(int)(s.Speed.X*.014*k)-1,y-(int)(s.Speed.Y*.014*k)-1,3,3,color,160-30*k);
-                Oval(x-(int)(s.Speed.X*.02),y-(int)(s.Speed.Y*.02),3,3,color,120);
+                    shot.D(-s.Speed.X*.014f*k,-s.Speed.Y*.014f*k,4.7f-k*.57f,4.7f-k*.57f,color,0,Line,165-30*k);
                 Glow(x,y,9,color);
-                Oval(x,y,5,5,Ink);
-                Oval(x,y,4,4,color);
-                if(s.Hostile) { Oval(x,y,2,2,0xffbb79); Box(x-2,y-2,2,2,0xffffff); }
-                else { Box(x-2,y,5,1,0xffffff); Box(x,y-2,1,5,0xffffff); }
+                shot.D(0,0,4.6f,4.6f,color,1.2f);
+                if(s.Hostile)
+                {
+                    shot.D(.5f,.6f,2.4f,2.4f,0xffb16e);
+                    shot.D(-1.4f,-1.8f,1.2f,1.2f,Paper);
+                }
+                else shot.Star(0,0,4,Paper);
             }
             if (game.Blast > 0)
             {
@@ -252,28 +248,28 @@ namespace DesktopRogue
 
         void Selection(Game game)
         {
-            Box(0,0,480,300,Ink,185);
-            for (int x=18;x<463;x+=4)
-                Box(x,68,2,1,Gold,115);
-            for (int i=0; i<Catalog.Heroes.Length; i++)
+            Box(0,0,480,300,Ink,207);
+            for(int i=0;i<Catalog.Heroes.Length;i++)
             {
                 int x=45+i*78;
-                var hero = Catalog.Heroes[i];
-                bool active = i == (int)game.Character;
-                Box(x-37,82,74,132,Ink);
-                Box(x-36,83,72,130,hero.Color,active ? 250 : 70);
-                Box(x-35,85,70,126,0x171d2c);
-                Box(x-35,85,70,126,hero.Color,active ? 37 : 5);
-                for(int j=0;j<16;j++)
+                bool active=i==(int)game.Character;
+                int c=Coat[i],edge=active?Gold:Mix(c,Line,76);
+                var a=At(x,active?77:82);
+                int height=active?137:132;
+                a.Round(-37,2,74,height+2,15,Line,1.4f);
+                a.Round(-36,0,72,height,14,edge,1.4f);
+                a.Round(-34,2,68,height-4,13,Mix(c,Line,212),1.1f);
+                a.Round(-32,4,64,69,13,Mix(c,Milk,active?163:105),1.2f);
+                a.D(0,39,29,29,Paper,0,Line,100);
+                a.D(0,65,24,4,Hair[i],0,Line,89);
+                for(int s=-1;s<=1;s+=2)
                 {
-                    V spoke=new V(29+j%2*4,0).Turn(j*.3927f);
-                    Box(x+(int)spoke.X-1,122+(int)spoke.Y,3,2,hero.Color,active?195:70);
+                    a.Star(s*24,19,4,Paper);
+                    a.Star(s*27,47,2.7f,Paper);
                 }
-                Box(x-31,172,62,1,hero.Color,active?170:60);
-                Glow(x,124,33,hero.Color);
-                Oval(x,145,22,4,Ink,175);
-                Portrait((Hero)i,x,123,2,new V());
-                if (active) Sprite(Gem,x,82,Gold,0x91552d,0);
+                At(x,172).M(-27,0).Q(0,2,27,0).S(edge,.6f);
+                Portrait((Hero)i,x,active?119:124,2,new V());
+                if(active) GemAt(x,76,Gold);
             }
             Box(0,272,Width,28,Ink);
             Box(0,271,Width,1,Catalog.Heroes[(int)game.Character].Color,144);
@@ -390,9 +386,9 @@ namespace DesktopRogue
                     {
                         int u=x+(int)(4*Math.Sin(game.Time*3+i*2));
                         int v=y+i*6,half=12-Math.Abs(i)*3;
-                        Box(u-half,v,half*2,1,color,140);
-                        Box(u-half+2,v-1,half,1,0xc0fff8,154);
-                        Box(u+half,v+2,3,1,color);
+                        var wave=At(u,v);
+                        wave.M(-half,0).Q(-half*.5f,-3,0,0).Q(half*.5f,3,half,0).S(color,1.2f);
+                        wave.D(-half*.5f,-1.4f,1.6f,.52f,Milk);
                     }
                 }
                 else
@@ -423,14 +419,10 @@ namespace DesktopRogue
                         for(int i=-1;i<=1;i++)
                         {
                             int u=x+i*8,h=(active?13:7)-2*Math.Abs(i);
-                            for(int j=0;j<h;j++)
-                            {
-                                int k=j*3/h;
-                                int apex=u+(t==Terrain.Heat?(int)(2*Math.Sin(game.Time*6+i+j*.37)):0);
-                                Box(apex-k-1,y+4-h+j,2*k+3,1,Ink);
-                                Box(apex-k,y+4-h+j,2*k+1,1,color);
-                                Box(apex-k,y+4-h+j,1,1,0xffefbb);
-                            }
+                            float tip=t==Terrain.Heat?(float)Math.Sin(game.Time*6+i)*2:0;
+                            var spike=At(u,y+4);
+                            spike.M(-3,0).Q(-3,-4,tip,-h).Q(3,-3,3,0).F(color,1.1f);
+                            spike.M(-1,0).L(tip,-h+2).L(1,0).F(Milk,0);
                         }
                     }
                 }
@@ -451,18 +443,30 @@ namespace DesktopRogue
             }
         }
 
+        uint[] hudBase;
+        int hudTint;
         void Hud(Game game)
         {
-            Box(0,0,480,33,Ink);
-            Box(0,32,480,1,game.Area.Accent,144);
-            Box(126,4,49,25,0x1d2638);
-            Box(126,4,2,25,Catalog.Charms[(int)game.Active].Color);
+            int tint=Catalog.Charms[(int)game.Active].Color;
+            int atRow=(Height-33)*Scale*RasterWidth;
+            if(hudBase==null || hudTint!=tint)
+            {
+                hudBase??=new uint[33*Scale*RasterWidth];
+                hudTint=tint;
+                var bar=At(0,0);
+                Box(0,0,480,33,Ink);
+                bar.Round(3,2,119,28,9,0x35263e,.7f,0x654258);
+                bar.Round(126,3,49,26,8,0x392941,1,tint);
+                bar.Round(419,2,59,28,8,0x35263e,.7f,0x654258);
+                bar.M(0,32).L(480,32).S(0xba8562,.85f);
+                Array.Copy(Frame,atRow,hudBase,0,hudBase.Length);
+            }
+            else Array.Copy(hudBase,0,Frame,atRow,hudBase.Length);
             for(int i=0;i<Catalog.LastFloor;i++)
-                Box(213+i*13,26,10,2,i<game.Floor?game.Area.Accent:0x38405b);
-            Box(419,0,1,32,game.Area.Accent,90);
-            if(game.MaxHp>10) Sprite(Heart,16,11,Red,0x95243e,0);
+                At(0,0).Round(213+i*13,26,10,2,1,i<game.Floor?game.Area.Accent:0x58465c,0);
+            if(game.MaxHp>10) HeartAt(16,11,Red);
             else for (int i = 0; i < game.MaxHp; i++)
-                Sprite(Heart,16+11*i,11,i < game.Hp ? Red : 0x434456,0x95243e,0);
+                HeartAt(16+11*i,11,i < game.Hp ? Red : 0x434456);
             Coin(16,24);
             Bomb(54,24);
             int at = 0;
@@ -473,7 +477,7 @@ namespace DesktopRogue
                     at++;
                 }
             for (int j=0; j<Game.MaxCharge; j++)
-                Box(138+j*10,23,8,3,j<game.Charge ? Catalog.Charms[(int)game.Active].Color : 0x474554);
+                At(138+j*10,23).Round(0,0,8,3,1.5f,j<game.Charge?tint:0x57455f,0);
             foreach (var room in game.Rooms)
             {
                 if (!Visible(room)) continue;
@@ -498,15 +502,17 @@ namespace DesktopRogue
                 for (int side = -1; side < 2; side+=2)
                 {
                     Box(240+side*104-18,103,36,1,Gold,172);
-                    Sprite(Gem,240+side*87,103,Gold,0xd37730,0);
+                    GemAt(240+side*87,103,Gold);
                 }
             }
             Box(0,282,480,18,Ink);
             if (game.Here.Guardian && !game.Here.Clear)
             {
                 var boss = game.Here.Enemies[0];
-                Box(154,288,236,6,0x442337);
-                Box(154,288,236*boss.Hp/boss.MaxHp,6,boss.Ascended?accent:Red);
+                var gauge=At(154,288);
+                gauge.Round(0,0,236,6,3,0x442337,.65f,0x96706e);
+                float hp=236f*boss.Hp/boss.MaxHp;
+                if(hp>0) gauge.Round(0,0,hp,6,Math.Min(3,hp/2),boss.Ascended?accent:Red,0);
                 Box(271,286,2,10,Gold);
                 for(int j=1;j<10;j++) Box(154+j*236/10,288,1,6,Ink,115);
             }

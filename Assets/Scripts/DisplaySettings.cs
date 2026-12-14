@@ -11,10 +11,16 @@ namespace DesktopRogue
         {
             get
             {
-                if(!font) font=Resources.Load<Font>("EmberLanternSC");
-                if(!font) font=UnityEngine.Font.CreateDynamicFontFromOSFont(new[] {
-                    "Microsoft YaHei UI","Microsoft YaHei","SimHei","Noto Sans CJK SC","PingFang SC","Arial"
-                },24);
+                if(font) return font;
+                var installed=UnityEngine.Font.GetOSInstalledFontNames();
+                foreach(string name in new[]{"Microsoft YaHei UI","Microsoft YaHei","Noto Sans CJK SC","PingFang SC"})
+                    if(System.Array.IndexOf(installed,name)>=0)
+                    {
+                        font=UnityEngine.Font.CreateDynamicFontFromOSFont(name,32);
+                        if(font) return font;
+                    }
+                font=Resources.Load<Font>("EmberLanternSC");
+                if(!font) font=UnityEngine.Font.CreateDynamicFontFromOSFont(new[]{"SimHei","Arial"},24);
                 return font;
             }
         }

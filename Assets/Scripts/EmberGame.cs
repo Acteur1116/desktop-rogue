@@ -99,7 +99,7 @@ namespace DesktopRogue
         [SerializeField, Range(0, 1)] float shakeStrength = 1;
 
         const int Ppu = 100;
-        readonly PixelScene view = new PixelScene();
+        readonly PixelScene view = new PixelScene(PixelScene.PrintScale);
         Game game;
         readonly Preferences prefs=new Preferences();
         SaveStore[] slots;
@@ -129,17 +129,17 @@ namespace DesktopRogue
             if (!sceneCamera) sceneCamera = Camera.main;
             if (!sceneCamera) throw new InvalidOperationException("Assign the scene camera to EmberGame.");
             sceneCamera.orthographic = true;
-            texture = new Texture2D(PixelScene.Width, PixelScene.Height, TextureFormat.RGBA32, false)
+            texture = new Texture2D(view.RasterWidth, view.RasterHeight, TextureFormat.RGBA32, false)
             {
                 name = "Ember Hollow • Frame",
-                filterMode = FilterMode.Point,
+                filterMode = FilterMode.Bilinear,
                 wrapMode = TextureWrapMode.Clamp
             };
             screenSprite = Sprite.Create(texture, new Rect(0,0,texture.width,texture.height),
-                new Vector2(.5f,.5f), Ppu, 0, SpriteMeshType.FullRect);
+                new Vector2(.5f,.5f), Ppu*view.Scale, 0, SpriteMeshType.FullRect);
             surface = gameObject.AddComponent<SpriteRenderer>();
             surface.sprite = screenSprite;
-            labels=new GameLabels(chineseFont ? chineseFont : DisplaySettings.Font);
+            labels=new GameLabels(DisplaySettings.Font ? DisplaySettings.Font : chineseFont);
             slots=SessionBridge.OpenSlots();
             activeSlot=SessionBridge.ActiveSlot;
             sounds=new SoundBank(gameObject);

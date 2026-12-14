@@ -6,16 +6,27 @@ namespace DesktopRogue
     internal sealed partial class PixelScene
     {
         public const int Width = 480, Height = 300;
-        const int Ink = 0x10131f, Gold = 0xffd582, Mint = 0x6fffe0, Red = 0xff5362;
-        public readonly uint[] Frame = new uint[Width * Height];
+        const int Ink = 0x241c32, Gold = 0xffd580, Mint = 0x8af0cb, Red = 0xff545f;
+        public const int PrintScale=3;
+        public readonly int Scale;
+        public int RasterWidth => Width*Scale;
+        public int RasterHeight => Height*Scale;
+        public readonly uint[] Frame;
+        public PixelScene(int scale=1)
+        {
+            Scale=scale;
+            pitch=RasterWidth;
+            rows=RasterHeight;
+            Frame=pixels=new uint[pitch*rows];
+        }
         uint[] arena=Array.Empty<uint>();
-        int pitch=Width,rows=Height,offsetX,offsetY;
+        int pitch,rows,offsetX,offsetY;
         void CacheTerrain(Room room)
         {
             offsetX=room.PanX;
             offsetY=room.PanY;
-            pitch=Width+2*offsetX;
-            rows=Height+2*offsetY;
+            pitch=(Width+2*offsetX)*Scale;
+            rows=(Height+2*offsetY)*Scale;
             if(arena.Length<pitch*rows) arena=new uint[pitch*rows];
             pixels=arena;
         }
@@ -29,16 +40,16 @@ namespace DesktopRogue
             if(dx==0 && dy==0) Array.Copy(arena,Frame,Frame.Length);
             else
             {
-                int start=(dy+offsetY)*(Width+2*dx)+dx-offsetX;
-                for(int y=0;y<Height;y++)
-                    Array.Copy(arena,start+y*(Width+2*dx),Frame,y*Width,Width);
+                int stride=(Width+2*dx)*Scale;
+                int start=((dy+offsetY)*stride+dx-offsetX)*Scale;
+                for(int y=0;y<RasterHeight;y++)
+                    Array.Copy(arena,start+y*stride,Frame,y*RasterWidth,RasterWidth);
             }
-            pitch=Width;
-            rows=Height;
+            pitch=RasterWidth;
+            rows=RasterHeight;
             pixels=Frame;
         }
         uint[] pixels;
-        int originX, originY, rotation;
 
         static uint Pack(int color)
         {
@@ -56,15 +67,9 @@ namespace DesktopRogue
 
         void Box(int x, int y, int w, int h, int color, int alpha = 255)
         {
-            // Door primitives use a local coordinate system rotated in quarter turns.
-            switch (rotation)
-            {
-                case 1: (x, y, w, h) = (-y-h, x, h, w); break;
-                case 2: (x, y) = (-x-w, -y-h); break;
-                case 3: (x, y, w, h) = (y, -x-w, h, w); break;
-            }
-            x += originX+offsetX;
-            y += originY+offsetY;
+            x=(x+offsetX)*Scale;
+            y=(y+offsetY)*Scale;
+            w*=Scale; h*=Scale;
             int right = Math.Min(pitch, x+w), bottom = Math.Min(rows, y+h);
             x = Math.Max(0,x);
             if (x >= right) return;
@@ -79,12 +84,7 @@ namespace DesktopRogue
 
         void Oval(int x, int y, int rx, int ry, int color, int alpha = 255)
         {
-            for (int row = -ry; row < ry; row++)
-            {
-                double t = (row + .5) / ry;
-                int half = (int)Math.Round(rx * Math.Sqrt(1 - t*t));
-                Box(x-half, y+row, half*2, 1, color, alpha);
-            }
+            Wash((x+offsetX)*Scale,(y+offsetY)*Scale,rx*Scale,ry*Scale,Pack(color),alpha);
         }
 
         void LampLight(int x,int y,int radius,int color)
@@ -96,7 +96,7 @@ namespace DesktopRogue
 
         void Glow(int x, int y, int r, int color)
         {
-            x+=offsetX; y+=offsetY;
+            x=(x+offsetX)*Scale; y=(y+offsetY)*Scale; r*=Scale;
             uint src = Pack(color);
             for (int dy = Math.Max(-r,-y); dy <= r && y+dy < rows; dy++)
             for (int dx = Math.Max(-r,-x); dx <= r && x+dx < pitch; dx++)
@@ -110,13 +110,15 @@ namespace DesktopRogue
 
         void Ring(int x, int y, int r, int color)
         {
-            for (int dy = -r; dy <= r; dy++)
+            float cx=(x+offsetX)*Scale,cy=(y+offsetY)*Scale;
+            float outer=r*Scale,inner=Math.Max(0,outer-1.55f*Scale);
+            for(int j=(int)(cy-outer);j<cy+outer;j++)
             {
-                int dx = (int)Math.Sqrt(r*r - dy*dy);
-                int inner = (int)Math.Sqrt(Math.Max(0, (r-2)*(r-2) - dy*dy));
-                int span = dx - inner + 1;
-                Box(x-dx,y+dy,span,1,color);
-                Box(x+inner,y+dy,span,1,color);
+                float dy=j+.5f-cy;
+                float w=(float)Math.Sqrt(outer*outer-dy*dy);
+                float gap=(float)Math.Sqrt(Math.Max(0,inner*inner-dy*dy));
+                SpanRow(j,cx-w,cx-gap,Pack(color),255);
+                SpanRow(j,cx+gap,cx+w,Pack(color),255);
             }
         }
     }

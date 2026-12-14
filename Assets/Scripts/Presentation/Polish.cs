@@ -39,20 +39,14 @@ namespace DesktopRogue
 
         void Bezel(int x,int y,int w,int h,int tint)
         {
-            Box(x-2,y-2,w+4,h+6,0x070915,230);
-            Box(x,y,w,h,tint,160);
-            Box(x+1,y+1,w-2,h-2,0x141b2d);
-            Box(x+4,y+4,w-8,h-8,tint,16);
-            Box(x+8,y+5,w-16,1,tint,66);
-            for(int dx=0;dx<=1;dx++)
-            for(int dy=0;dy<=1;dy++)
+            var a=At(x,y);
+            a.Round(-2,-1,w+4,h+5,11,Line,1.6f);
+            a.Round(0,0,w,h,10,0x302438,1.25f,tint);
+            a.Round(3,3,w-6,h-6,8,0x231d33,.65f,Mix(tint,Line,146));
+            for(int s=0;s<=1;s++)
             {
-                int u=x+dx*(w-1),v=y+dy*(h-1);
-                Box(u-dx*13,v,14,1,Gold);
-                Box(u,v-dy*13,1,14,Gold);
-                Inlay(u,v,4,Ink,255);
-                Inlay(u,v,3,tint,255);
-                Box(u-1,v-1,2,2,0xffefbe);
+                a.Star(7+s*(w-14),7,3,Gold);
+                a.Star(7+s*(w-14),h-7,3,Gold);
             }
         }
 

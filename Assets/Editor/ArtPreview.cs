@@ -9,6 +9,52 @@ namespace DesktopRogue
     // Render the actual pixel layer in isolation, without entering play mode or opening a save.
     internal static class ArtPreview
     {
+        [MenuItem("Ember Hollow/Export Storybook")]
+        public static void Storybook()
+        {
+            GameContent.Load();
+            Directory.CreateDirectory("Logs");
+            Showcase();
+            var view=new PixelScene(PixelScene.PrintScale);
+            var game=new Game(1604){ Intro=false, Time=2.5f, Invincible=0 };
+            view.NightSky();
+            Save("Moon",view.RasterWidth,view.RasterHeight,view.Frame);
+            void Render(string name)
+            {
+                view.Draw(game);
+                Save(name,view.RasterWidth,view.RasterHeight,view.Frame);
+            }
+            // Export only painted layers. In play, text is drawn separately by GameLabels.
+            void Strip(string label,int start,int height)
+            {
+                var pixels=new uint[height*view.Scale*view.RasterWidth];
+                System.Array.Copy(view.Frame,(PixelScene.Height-start-height)*view.Scale*view.RasterWidth,pixels,0,pixels.Length);
+                Save(label,view.RasterWidth,height*view.Scale,pixels);
+            }
+            game.State=Phase.Select;
+            Render("Party");
+            Strip("Cast",68,88);
+            game.State=Phase.Playing;
+            game.Player=Room.Center;
+            game.Here=game.Rooms.First(r=>r.Kind==RoomKind.Battle && r.Shape==RoomShape.Standard);
+            Render("Battle");
+            Strip("Cellar",33,249);
+            var watch=System.Diagnostics.Stopwatch.StartNew();
+            for(int i=0;i<40;i++) { game.Time+=.016f; view.Draw(game); }
+            File.WriteAllText("Logs/ArtTiming.txt",(watch.Elapsed.TotalMilliseconds/40).ToString());
+            var scout=new Game(1604,Hero.Weaver){ Intro=false, Invincible=0 };
+            scout.Here=scout.Rooms.First(r=>r.Kind==RoomKind.Battle && r.Shape==RoomShape.Elbow);
+            scout.Player=new V(240-scout.Here.PanX,168-scout.Here.PanY);
+            view.Draw(scout);
+            Strip("Turning",33,249);
+            game.Player=new V(145,190);
+            foreach(var kind in new[]{RoomKind.Boss,RoomKind.Bazaar,RoomKind.Eclipse})
+            {
+                game.Here=game.Rooms.Single(r=>r.Kind==kind);
+                Render("Paint"+kind);
+            }
+        }
+
         [MenuItem("Ember Hollow/Export Room Previews")]
         public static void Export()
         {
@@ -185,25 +231,23 @@ namespace DesktopRogue
 
         static void Showcase()
         {
-            var view=new PixelScene();
+            var view=new PixelScene(4);
             var g=new Game(32){Intro=false};
-            g.Book=0;
-            view.Draw(g);
             const int cell=72,w=cell*13,h=cell*5;
             var pixels=new uint[w*h];
             for(int i=0;i<65;i++)
             {
                 int id=i<50?i:i-50;
-                for(int y=0;y<18;y++)
-                for(int x=0;x<18;x++)
-                    view.Frame[(150+y)*480+230+x]=x==0 || y==0?0xff201412:
-                        i>=50?0xff37304b:(i/13+i)%2==0?0xff39291f:0xff31241b;
-                view.Icon(id,i>=50,239,141);
                 for(int y=0;y<cell;y++)
                 for(int x=0;x<cell;x++)
-                    pixels[((4-i/13)*cell+y)*w+i%13*cell+x]=view.Frame[(150+y/4)*480+230+x/4];
+                    view.Frame[y*view.RasterWidth+x]=x<2 || y<2?0xff201412:
+                        i>=50?0xff453452:(i/13+i)%2==0?0xff402c39:0xff352534;
+                view.Icon(id,i>=50,9,PixelScene.Height-9,1);
+                for(int y=0;y<cell;y++)
+                    System.Array.Copy(view.Frame,y*view.RasterWidth,pixels,((4-i/13)*cell+y)*w+i%13*cell,cell);
             }
             Save("Items",w,h,pixels);
+            view=new PixelScene();
             g.Book=-1;
             foreach(var item in new[]{Relic.Crown,Relic.Halo,Relic.Mail,Relic.Ruby,Relic.Quill})
                 g.Inventory[(int)item]=1;

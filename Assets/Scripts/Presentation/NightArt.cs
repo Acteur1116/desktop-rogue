@@ -4,54 +4,6 @@ namespace DesktopRogue
 {
     internal sealed partial class PixelScene
     {
-        static readonly string[] WeaverMask={
-            "    g         g    ",
-            "   gg    w    gg   ",
-            "   ag   gwg   ga   ",
-            "   aag ggwgg gaa   ",
-            "   baagbbbbbgaab   ",
-            "    bacccacccab    ",
-            "   #baccaaaccab#   ",
-            "  #bcaaawwwaaacb#  ",
-            "  #caawwgggwwaac#  ",
-            "  #cabdddwdddbac#  ",
-            "  #abddgwwwgddba#  ",
-            "   #bdgggwgggdb#   ",
-            "   #bdgddwddgdb#   ",
-            "    #abddgddba#    ",
-            "     #abbbbba#     ",
-            "      g#aaa#g      ",
-            "      g #g# g      ",
-            "         g         "
-        };
-
-        void EclipseSprite(int x,int y,int frame,bool hit,bool phase)
-        {
-            int hue=phase?0xf25b85:0xb983ff;
-            int wing=StepOffset[frame];
-            Glow(x,y,41,hue);
-            for(int side=-1;side<=1;side+=2)
-            {
-                for(int k=0;k<3;k++)
-                {
-                    int u=x+side*(25+k*4),v=y-11+k*11+wing*(k+1);
-                    for(int i=0;i<16;i++)
-                    {
-                        int h=i<7?i-4:2-(i-7)*(i-7)/6;
-                        Box(u-side*i,v+h,3,7,Ink);
-                        Box(u-side*i,v+h+1,2,3,i<5?Gold:hue);
-                        Box(u-side*i,v+h+4,2,2,0x63367e);
-                    }
-                    Inlay(u,v-5,4,Gold,255);
-                    Inlay(u,v-5,2,0x522065,255);
-                }
-                int tx=x+side*11;
-                for(int j=0;j<12;j++)
-                    Box(tx+(int)(2*Math.Sin(j*.45+frame)),y+9+j,2,2,0xc691ff);
-            }
-            Sprite(WeaverMask,x,y,hue,0x613369,0xe1c1ff,2,hit);
-        }
-
         void EliteMark(Enemy e,int x,int y)
         {
             int hue=e.Mutation==1?Mint:e.Mutation==2?0xffa450:0xe19aff;
@@ -71,22 +23,18 @@ namespace DesktopRogue
         {
             int jewel=kind==0?0xf17054:kind==1?0x84d6ff:0xc984ff;
             Glow(x,y,19,jewel);
-            Box(x-11,y-8,22,16,Ink);
-            Box(x-9,y-10,18,3,Ink);
-            Box(x-10,y-6,20,12,0x713a32);
-            Box(x-9,y-8,18,5,0xc5693b);
-            Box(x-8,y-8,16,1,0xffca76);
-            Box(x-10,y-2,20,2,Ink);
-            for(int i=-7;i<=7;i+=14)
+            var a=At(x,y);
+            a.Round(-11,-9,22,16,4,0x944328,1.7f);
+            a.Round(-11,-10,22,9,4,0xe6894d,1.5f);
+            for(int s=-1;s<=1;s+=2)
             {
-                Box(x+i-1,y-8,3,14,0x85472c);
-                Box(x+i-1,y-8,2,13,Gold);
-                Box(x+i-1,y+2,2,1,Ink);
+                a.Round(s*7-1.6f,-9,3.2f,15,1.6f,Gold,.85f);
+                a.D(7*s,3,.7f,.7f,Line);
             }
-            Inlay(x,y-1,5,Ink,255);
-            Inlay(x,y-1,4,Gold,255);
-            Inlay(x,y-1,3,jewel,255);
-            Box(x-1,y-3,1,2,0xfffadd);
+            a.M(-10,-2).L(10,-2).S(Line,1.6f);
+            a.D(0,-1,4.6f,4.6f,Gold,1);
+            a.D(0,-1,3.2f,3.2f,jewel,.85f);
+            a.D(-1,-2,1,1,Paper);
         }
 
         void NightDecor(Game g)
@@ -125,23 +73,16 @@ namespace DesktopRogue
                     Block(x+s*40-3,137,6,44,0x7a443b);
                     int py=146+(int)(2*Math.Sin(g.Time*3+s));
                     Glow(x+s*32,py,18,0xff6948);
-                    Box(x+s*32-4,py-6,9,13,Ink);
-                    Box(x+s*32-3,py-4,7,9,0xf15f53);
-                    Box(x+s*32-1,py-4,3,9,Gold);
+                    Lantern(At(x+s*32,py,1.45f),0,0);
                 }
-                for(int j=0;j<14;j++)
+                var a=At(x,130);
+                for(int j=-4;j<=4;j++)
                 {
-                    int w=30+j;
-                    Box(x-w-2,117+j,w*2+4,4,Ink);
-                    for(int i=-4;i<=4;i++)
-                    {
-                        int u=x+i*w/4;
-                        int c=i%2!=0?0xe8b77e:sign<0?0x9b4862:0x2c8c87;
-                        Box(u-w/8,117+j,w/4+1,1,c);
-                        if(j==13) Oval(u,131,6,5,c);
-                    }
+                    int c=j%2!=0?0xffdea0:sign<0?0xc34a6a:0x36a09c;
+                    float u=j*10;
+                    a.M(j*7-3.5f,-15).L(j*7+3.5f,-15).L(u+5,0).C(u+5,9,u-5,9,u-5,0).F(c,1.1f);
                 }
-                Box(x-48,129,96,2,Gold);
+                a.M(-44,0).Q(0,2,44,0).S(Gold,.85f);
                 Block(x-28,175,56,8,0x995336);
                 Box(x-26,176,52,2,Gold);
             }
