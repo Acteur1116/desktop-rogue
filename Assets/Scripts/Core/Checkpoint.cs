@@ -19,7 +19,7 @@ namespace DesktopRogue
             w.Write(Seed);
             w.Write((int)Character);
             w.Write(Floor);
-            w.Write(Branches | (classic?0:ExpandedMap) | (singleCell?0:MultiCell) | (annexes?Annexes:0) | (stars?StarMap:0) | (Night?NightMap:0) | (Ecology?EcologyMap:0) | (Packs?PackMap:0));
+            w.Write(Branches | (ArtRank<<23) | (HeartRank<<25) | (classic?0:ExpandedMap) | (singleCell?0:MultiCell) | (annexes?Annexes:0) | (stars?StarMap:0) | (Night?NightMap:0) | (Ecology?EcologyMap:0) | (Packs?PackMap:0));
             // A negative index signals that the optional final room has been visited.
             bool trial=Rooms.Find(r=>r.Kind==RoomKind.Trial).Visited;
             int index=Rooms.IndexOf(Here);
@@ -78,6 +78,8 @@ namespace DesktopRogue
             int seed=r.ReadInt32();
             var hero=(Hero)Number(Catalog.Heroes.Length-1);
             int floor=Number(Catalog.LastFloor,1), flags=r.ReadInt32();
+            int art=(flags>>23)&3, heart=(flags>>25)&3;
+            flags &= ~(15<<23);
             int branches=flags & ~(ExpandedMap|MultiCell|Annexes|StarMap|NightMap|EcologyMap|PackMap);
             if(branches<0 || branches>=(1<<(floor-1))) throw new InvalidDataException("Invalid route.");
             var game=new Game(seed,hero,(flags & ExpandedMap)==0,(flags & MultiCell)==0,(flags & Annexes)!=0,(flags & StarMap)!=0,(flags & NightMap)!=0,(flags & EcologyMap)!=0,(flags & PackMap)!=0);
@@ -96,6 +98,9 @@ namespace DesktopRogue
             game.Player=Position(game.Here);
             game.Hp=Number(100,1); game.MaxHp=Number(100,game.Hp); game.Shield=Number(100);
             game.Coins=Number(10000); game.Bombs=Number(1000); game.Kills=Number(10000);
+            if(art+heart>game.Rank) throw new InvalidDataException("Invalid mastery ranks.");
+            game.ArtRank=art;
+            game.HeartRank=heart;
             game.Active=(Charm)Number(Catalog.Charms.Length-1);
             game.Charge=Number(MaxCharge);
             game.Time=Scalar(0,float.MaxValue); game.Haste=Scalar(float.MinValue,200);
@@ -179,7 +184,7 @@ namespace DesktopRogue
                 game.Inventory[last]=Number(100,1);
             }
             // Retain missing HP when a designer changes base health or Wick strength.
-            int max=game.Stats.Hp+game.Bonus(Relic.Wick);
+            int max=game.Stats.Hp+game.HeartRank+game.Bonus(Relic.Wick);
             game.Hp=Math.Max(1,max-(game.MaxHp-game.Hp));
             game.MaxHp=max;
             if(!game.Here.Visited || !game.Here.Clear || game.Blocked(game.Player,7) ||

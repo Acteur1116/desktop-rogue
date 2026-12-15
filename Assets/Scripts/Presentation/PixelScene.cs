@@ -35,6 +35,28 @@ namespace DesktopRogue
         {
             if (cached != game.Here) BuildArena(game);
             Follow(game);
+            if(game.StudyRow>=0)
+            {
+                offsetX=offsetY=0;
+                Box(0,0,Width,Height,Ink);
+                for(int i=0;i<2;i++)
+                {
+                    int x=16+228*i;
+                    Box(x,42,220,43,i==game.StudyRow?0x39425b:0x202b40);
+                    Box(x,42,220,2,i==game.StudyRow?Gold:0x455168);
+                    GemAt(x+15,56,i==0?game.Stats.Color:0xff978b);
+                }
+                for(int i=0;i<Game.Links.Length;i++)
+                {
+                    int y=121+i*26;
+                    var link=Game.Links[i];
+                    Box(16,y-12,448,24,game.Linked(i)?0x193c40:i%2==0?0x202b40:0x182337);
+                    Box(16,y-12,3,24,Catalog.Heroes[i].Color);
+                    Icon((int)link.a,false,93,y,2);
+                    Icon((int)link.b,false,166,y,2);
+                }
+                return;
+            }
             if(game.Book>=0 || game.State==Phase.Select) offsetX=offsetY=0;
             if(game.Book>=0)
             {

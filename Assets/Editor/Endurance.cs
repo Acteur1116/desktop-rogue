@@ -5,7 +5,7 @@ using System.Text;
 
 namespace DesktopRogue
 {
-    // This driver can inspect the map, but advances a run exclusively via Tick inputs.
+    // The driver inspects the map, spends points in safe rooms and moves via Tick inputs.
     internal static class Endurance
     {
         static readonly V[] Moves={new V(1,0),new V(0,1),new V(-1,0),new V(0,-1),
@@ -123,6 +123,7 @@ namespace DesktopRogue
             V move=default;
             for(int tick=0;tick<48000 && g.State==Phase.Playing;tick++)
             {
+                if(g.Here.Clear && g.Points>0) g.Learn(g.ArtRank==1 && g.HeartRank==0);
                 if(previous!=g.Here) { previous=g.Here; entered=tick; walking=0; }
                 if(tick-entered>3600)
                 {
@@ -190,7 +191,10 @@ namespace DesktopRogue
                     int d=Array.IndexOf(g.Here.Exits,next);
                     if(d<0) throw new InvalidOperationException("Off route");
                     V goal=g.Here.Door(d)-Room.Directions[d]*12;
-                    if((goal-g.Player).Length<10) move=Room.Directions[d];
+                    // Near a doorway, the four-tick grid can oscillate either side of the
+                    // staging point. If already in the door radius, walk straight out.
+                    if((goal-g.Player).Length<10 || (walking>300 && (g.Here.Door(d)-g.Player).Length<18))
+                        move=Room.Directions[d];
                     else if(tick%4==0 || tick==entered) move=walking>180?GridStep(g,goal):Navigate(g,goal);
                     g.Tick(move,default,tick-entered>800 && tick%240==0 && g.Here.Rocks.Count>0);
                 }

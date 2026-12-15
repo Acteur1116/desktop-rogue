@@ -67,8 +67,60 @@ namespace DesktopRogue
             Check(g.Shots.Count==2 && g.Shots[1].Speed.Y<0,"buffered tap");
         }
 
+        static void Mastery()
+        {
+            for(int i=0;i<Game.Links.Length;i++)
+            {
+                var g=new Game(915,(Hero)i) { Kills=17 };
+                Check(!g.Learn(false),"early learning");
+                g.Kills=18;
+                Check(g.Learn(false) && g.Interval(i)==8 && !g.Learn(true),"first rank");
+                g.Kills=65;
+                g.Hp--;
+                Check(g.Learn(true) && g.MaxHp==g.Stats.Hp+1 && g.Hp==g.Stats.Hp,"heart rank");
+                var link=Game.Links[i];
+                Give(g,link.a,link.a);
+                Check(!g.Linked(i),"duplicate ingredient");
+                Give(g,link.b);
+                Check(g.Interval(i)==7,"native link");
+                g.Kills=115;
+                var bytes=g.Snapshot();
+                g=Game.Restore(bytes);
+                Check(g.Points==1 && g.HeartRank==1 && g.Interval(i)==7 &&
+                    g.Snapshot().SequenceEqual(bytes),"mastery save");
+                Check(g.Learn(false) && g.Interval(i)==5 && !g.Learn(true),"rank cap");
+                bytes[15]|=7;
+                try { Game.Restore(bytes); Check(false,"overspent save"); }
+                catch(System.IO.InvalidDataException) { }
+
+                g=new Game(916,(Hero)((i+1)%6)) { Kills=115 };
+                Give(g,link.b,link.a);
+                Target(g,390);
+                Check(!g.Learn(false) && g.Interval(i)==9,"borrowed art");
+                int shots=0;
+                for(int tick=0;tick<300 && shots<9;tick++)
+                {
+                    g.Tick(default,Right,false);
+                    if((g.Events&Cue.Shot)!=0) shots++;
+                    if(shots<9) Check(g.Ripples.Count==0,"premature signature");
+                }
+                Check(shots==9 && g.Ripples.Any(r=>r.color==Catalog.Heroes[i].Color),"signature "+i);
+                Check(i switch {
+                    0 => g.Beams.Any(b=>b.Color==0xffda63),
+                    1 => g.Shots.Count(s=>s.Secondary && s.Bounces==2)==2,
+                    2 => g.Shots.Any(s=>s.Secondary && s.Pierces==3),
+                    3 => g.Beams.Count>0,
+                    4 => g.Shots.Count(s=>s.Icy)==3,
+                    _ => g.Shots.Count(s=>s.Secondary)==8
+                },"signature effect "+i);
+                g.StudyRow=i%2;
+                new PixelScene().Draw(g);
+            }
+        }
+
         public static void Run()
         {
+            Mastery();
             Resonances();
             Check(Catalog.Items.Length==50 && Catalog.Charms.Length==15,"content count");
             var rng=new Random(553);

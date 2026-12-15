@@ -141,6 +141,7 @@ namespace DesktopRogue
         void OnVolley()
         {
             volleys++;
+            Signatures();
             int damage=Damage+(Ready?Bonus(Relic.Focus):0);
             idle=0;
             // A focused third volley against a keeper. Weaver already has a three-shot burst.

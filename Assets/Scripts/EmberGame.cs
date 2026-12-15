@@ -344,6 +344,32 @@ namespace DesktopRogue
             }
             if(cursor>=0) { ChooseSlot(); return; }
             if(prefs.Open) { prefs.Update(); if(!prefs.Open) sounds.Play(Cue.Menu); Present(); return; }
+            if(game.StudyRow>=0)
+            {
+                if(Input.GetKeyDown(KeyCode.F3) || Input.GetKeyDown(KeyCode.Escape)) game.StudyRow=-1;
+                else if(Input.GetKeyDown(KeyCode.LeftArrow) || Input.GetKeyDown(KeyCode.A)) game.StudyRow=0;
+                else if(Input.GetKeyDown(KeyCode.RightArrow) || Input.GetKeyDown(KeyCode.D)) game.StudyRow=1;
+                else if((Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter)) && game.Learn(game.StudyRow==1))
+                {
+                    SaveSafe();
+                    sounds.Play(Cue.Unlock);
+                    Present();
+                    return;
+                }
+                else return;
+                sounds.Play(Cue.Menu);
+                Present();
+                return;
+            }
+            if(Input.GetKeyDown(KeyCode.F3) && !journal && game.Book<0)
+            {
+                confirm="";
+                game.StudyRow=0;
+                ClearInput();
+                sounds.Play(Cue.Menu);
+                Present();
+                return;
+            }
             if(Input.GetKeyDown(KeyCode.F1) && !journal && game.Book<0)
             {
                 if(game.State==Phase.Playing) { game.Pause(); SaveSafe(); }
@@ -468,7 +494,7 @@ namespace DesktopRogue
             pendingFire=default;
             while (accumulated >= Game.Step)
             {
-                int floor=game.Floor;
+                int floor=game.Floor, rank=game.Rank;
                 game.Tick(move,fire,bomb,activate);
                 fire=held;
                 Cue cues=game.Events;
@@ -481,6 +507,11 @@ namespace DesktopRogue
                         game.Notify(reward);
                         cues|=Cue.Unlock;
                     }
+                }
+                if(game.Rank>rank && game.State==Phase.Playing)
+                {
+                    game.Notify("灯火成长  ·  清房后按 F3 分配点数",2.6f);
+                    cues|=Cue.Unlock;
                 }
                 sounds.Play(cues);
                 accumulated -= Game.Step;
