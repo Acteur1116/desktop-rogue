@@ -8,6 +8,8 @@
 /Recordings/
 /.vs/
 /.idea/
+/.luaaddin/
+/.vscode/launch.json
 *.csproj
 *.sln
 *.user

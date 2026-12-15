@@ -22,6 +22,16 @@ if ($LASTEXITCODE -ne 0) { throw "构建失败，请查看 Logs/BuildWindows.log
 
 如果批处理返回许可客户端连接错误，先核对 Unity 的启动环境和许可服务，也可以在已经正常打开的编辑器里执行上述菜单。若出现 Missing Script，请核对 `EmberGame.cs.meta` 的 GUID 与场景中的 `m_Script`，并确认没有脚本编译错误。
 
+### 对比逐局结果
+
+构建会生成基础组和全路线组。再执行 **Ember Hollow → Simulate 96 Holdout Runs**，确认 `Logs` 中三份 CSV 均来自本轮，然后在项目根目录运行以下命令。
+
+```powershell
+.\tools\Compare-Runs.ps1 -Baseline v1.8.0
+```
+
+脚本只读取已有文件，按顺序比较表头与每局各字段，忽略换行格式。每组最多显示前三处差异，有差异时抛错。先按种子复现，再判断是否为预期改动。新版本确认后将三份新报告以新版本号存入 `docs/`，保留旧版数据。
+
 ## 自动检查
 
 | 编号 | 范围 | 核心断言 |
